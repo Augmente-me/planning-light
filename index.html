@@ -677,6 +677,7 @@ tr.foot.ca small{display:block;font-size:10.5px;font-weight:600;margin-top:2px}
 tr.foot.ca small.up{color:var(--g)}tr.foot.ca small.down{color:var(--bad)}
 .ppl{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ppl.hi{background:#dcf5e8;color:#147a4a}.ppl.lo{background:#fdf0d5;color:#a15c00}.ppl.mid{background:#efedff;color:#5546c8}.ppl.wk{background:#1d2340;color:#fff}
+.rv .rvt{font-size:9.5px;line-height:1.25;color:var(--mut,#777);font-weight:400;white-space:nowrap;margin-top:2px}
 </style>
 </head>
 <body>
@@ -2240,11 +2241,19 @@ function plParse({texts,imgs},defMon){
     const k=(n*sxm-sx*sm)/(n*sxx-sx*sx),b0=(sm-k*sx)/n;const toMin=x=>k*x+b0;
     const labY=labs.length?texts.find(t=>/^\d{2}:\d{2}$/.test(t.s)&&t.y<h.y&&t.y>h.y-16).y:h.y;
     const xMin=Math.min(...labs.map(l=>l.c))-12,xMax=Math.max(...labs.map(l=>l.c))+40;
-    const names=texts.filter(t=>t.y<labY-1&&t.y>nextY+1&&t.x<xMin&&/[A-Za-z]/.test(t.s)&&!/^nom\s*-/i.test(t.s)).sort((a,b)=>b.y-a.y);
+    // noms : morceaux d'un même nom regroupés par ligne
+    const raw=texts.filter(t=>t.y<labY-1&&t.y>nextY+1&&t.x<xMin&&/[A-Za-z]/.test(t.s)&&!/^nom\s*-/i.test(t.s)).sort((a,b)=>b.y-a.y||a.x-b.x);
+    const names=[];raw.forEach(t=>{const l=names[names.length-1];if(l&&Math.abs(l.y-t.y)<1.5){l.s+=' '+t.s}else names.push({s:t.s,x:t.x,y:t.y,w:t.w})});
+    if(!names.length)return;
+    // bandes de cases (vides comprises) : une bande = une ligne de collaborateur
+    const blockImgs=imgs.filter(i=>i.w<20&&i.h<20&&i.x>=xMin-10&&i.x<=xMax&&i.y+i.h/2<labY&&i.y+i.h/2>nextY);
+    const strips=[];blockImgs.map(i=>i.y+i.h/2).sort((a,b)=>b-a).forEach(y=>{const l=strips[strips.length-1];if(l&&Math.abs(l.y-y)<1.5){l.n++}else strips.push({y,n:1})});
+    const pitch=names.length>1?Math.abs(names[0].y-names[names.length-1].y)/(names.length-1):10;
+    // décalage bande ↔ nom : la bande du haut est toujours la 1re ligne de noms
+    const off=strips.length?strips[0].y-names[0].y:0;
+    const rowOf=y=>{let bi=-1,bd=1e9;names.forEach((nm,ni)=>{const d=Math.abs(y-off-nm.y);if(d<bd){bd=d;bi=ni}});return bd<=Math.max(2,pitch*0.45)?bi:-1};
     names.forEach((nm,ri)=>{
-      const yTop=ri>0?(names[ri-1].y+nm.y)/2:labY,yBot=ri<names.length-1?(nm.y+names[ri+1].y)/2:nm.y-6;
-      const inRow=y=>y<yTop-0.5&&y>yBot-0.5;
-      const cells=imgs.filter(i=>i.id!==emptyId&&i.w<20&&inRow(i.y+i.h/2)&&i.x>=xMin-10&&i.x<=xMax).map(i=>Math.round((toMin(i.x+i.w/2)-7.5)/15)*15).sort((a,b)=>a-b);
+      const cells=imgs.filter(i=>i.id!==emptyId&&i.w<20&&i.h<20&&i.x>=xMin-10&&i.x<=xMax&&i.y+i.h/2<labY&&i.y+i.h/2>nextY&&rowOf(i.y+i.h/2)===ri).map(i=>Math.round((toMin(i.x+i.w/2)-7.5)/15)*15).sort((a,b)=>a-b);
       const rowTxt=texts.filter(t=>Math.abs(t.y-nm.y)<2.5&&t.x>xMin-5&&t!==nm);
       const hrs=rowTxt.find(t=>/^\d{1,2},\d{2}$/.test(t.s)&&t.x>xMax-50);
       const words=rowTxt.filter(t=>!/^\d{1,2},\d{2}$/.test(t.s)).map(t=>t.s.toUpperCase());
@@ -2256,6 +2265,7 @@ function plParse({texts,imgs},defMon){
         const f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
         day.status=status==='R'?'T':status;day.start=f(iv[0][0]);day.end=f(iv[iv.length-1][1]);
         if(iv.length>1){let gi=0,gm=-1;for(let j=1;j<iv.length;j++){const g=iv[j][0]-iv[j-1][1];if(g>gm){gm=g;gi=j}}day.pauseStart=f(iv[gi-1][1]);day.pauseEnd=f(iv[gi][0])}
+        if(iv.length>2)note=(note?note+' · ':'')+'Plages : '+iv.map(v=>f(v[0])+'-'+f(v[1])).join(', ');
         if(note)day.note=note}
       else if(note)day.note=note;
       const key=plNorm(nm.s);if(!people[key]){people[key]={name:nm.s,days:Array.from({length:7},()=>({status:'R'}))};order.push(key)}
@@ -2320,7 +2330,7 @@ function openPhoto(defMon){
     } else {
       const blocks=res.map((r,ri)=>{const k=mondayOf(r.monday||defMon);
         const rows=r.collaborators.map(c=>{let tw=0;const cells=c.days.map(d=>{const h=dur(d);tw+=h;const bad=d.hours!=null&&COUNT.has(d.s)&&Math.abs((+d.hours||0)-h)>0.01;
-            return `<td style="${bad?'color:var(--bad);font-weight:700':''}">${COUNT.has(d.s)?fh(h):'<span class="muted">'+(d.s==='R'?'R':SHORT(d.s))+'</span>'}${bad?' ⚠':''}</td>`}).join('');
+            return `<td style="${bad?'color:var(--bad);font-weight:700':''}">${COUNT.has(d.s)?fh(h):'<span class="muted">'+(d.s==='R'?'R':SHORT(d.s))+'</span>'}${bad?' ⚠':''}${COUNT.has(d.s)&&d.d&&d.f?`<div class="rvt">${d.d}–${d.pd&&d.pf?d.pd+'<br>'+d.pf+'–':''}${d.f}</div>`:''}${d.note&&/Plages/.test(d.note)?'<div class="rvt" style="color:var(--bad)">3 plages</div>':''}</td>`}).join('');
           const wb=c.weekHours!=null&&Math.abs(c.weekHours-tw)>0.01;
           return `<tr><td><b>${esc(c.name)}</b>${c.match?'':' <span class="muted" style="font-size:11px">· nouveau</span>'}</td>${cells}<td style="${wb?'color:var(--bad)':''}"><b>${fh(tw)}</b>${wb?' ⚠':''}</td></tr>`}).join('');
         const nb=mism(r);
