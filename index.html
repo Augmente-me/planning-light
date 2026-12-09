@@ -710,6 +710,20 @@ button.trw:hover{background:rgba(236,164,64,.06)}
 .trer .in{text-align:right;padding:8px 10px}
 .trer i{position:static;height:24px;border-radius:6px;font-style:normal;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#7a4a10;background:rgba(20,26,46,.04);border:0}
 .trer i.l3{color:#fff}
+
+/* saisie objectifs / N-1 compacte */
+.plist{margin-top:10px}
+.pr.pre{padding:3px 2px}
+.pr.pre label small,.pr.pre .pp small{display:none}
+.pr.pre .pd{display:flex;align-items:baseline;gap:6px}.pr.pre .pd small{display:inline;font-size:11px}
+.pr.pre .pin{padding:4px 8px;font-size:13px;border-radius:7px;height:30px}
+.pr.pre .pp{display:flex;justify-content:flex-end;align-items:baseline;gap:6px}.pr.pre .pp b{font-size:13px}.pr.pre .pp em{display:inline!important;font-size:10.5px}
+.pr.phd{padding:0 2px 4px;font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);background:transparent!important}
+.pr.tot{padding:7px 8px;margin-top:4px}.pr.tot small{display:inline;margin-right:4px}
+.pr.tot>span{display:flex;justify-content:flex-end;align-items:baseline;gap:4px}.pr.tot>.pd{justify-content:flex-start}
+@media (min-width:900px){.sperf .pr{grid-template-columns:minmax(0,1fr) 130px 130px 130px;gap:10px}}
+.pr.pre .pp em{white-space:nowrap}
+@media (max-width:520px){.pr.pre .pp{flex-direction:column;align-items:flex-end;gap:0;line-height:1.15}}
 </style>
 </head>
 <body>
@@ -1416,7 +1430,7 @@ function perfCard(){const c=CA();
   const w=weekCA();
   return `<section class="card"><div class="sh"><h2>Performance de la semaine</h2><span class="muted" style="font-size:12px">${fh(w.h)} planifiées</span></div>
   <div class="tiles">${weekKpis()}</div>
-  <div class="plist">${rows}<div class="pr tot" id="ptot"><span class="pd"><b>Semaine</b><small>${fh(w.h)}</small></span><span><small>Obj.</small>${w.obj==null?'—':Math.round(w.obj).toLocaleString('fr-FR')}</span><span><small>N-1</small>${w.n1==null?'—':Math.round(w.n1).toLocaleString('fr-FR')}</span><span class="pp"><small>€/h obj.</small>${div(w.obj,w.hp)==null?'—':Math.round(div(w.obj,w.hp))}</span></div></div>
+  <div class="plist"><div class="pr phd"><span class="pd">Jour</span><span>Objectif €</span><span>CA N-1 €</span><span>€/h obj.</span></div>${rows}<div class="pr tot" id="ptot"><span class="pd"><b>Semaine</b><small>${fh(w.h)}</small></span><span><small>Obj.</small>${w.obj==null?'—':Math.round(w.obj).toLocaleString('fr-FR')}</span><span><small>N-1</small>${w.n1==null?'—':Math.round(w.n1).toLocaleString('fr-FR')}</span><span class="pp"><small>€/h obj.</small>${div(w.obj,w.hp)==null?'—':Math.round(div(w.obj,w.hp))}</span></div></div>
   <p class="hint">Saisissez les objectifs et le CA N-1 directement ici. Productivité = objectif CA ÷ heures productives (heures planifiées hors HNP). Touchez un jour pour l'ouvrir.</p></section>`;}
 
 function segsInner(e,A,span,trackPx){
