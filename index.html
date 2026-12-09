@@ -693,6 +693,15 @@ tr.foot.ca small.up{color:var(--g)}tr.foot.ca small.down{color:var(--bad)}
 .legend .trc{position:static;display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle;border:0}
 .trl,.trr{position:absolute;top:24px;font-size:9.5px;color:var(--mut)}.trl{left:0}.trr{right:0}
 .trp{font-weight:600;color:#b8650f;text-align:right;white-space:nowrap}
+
+/* HNP */
+.hnpb{position:absolute;top:6px;bottom:6px;border-radius:6px;z-index:4;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#5b4a8a;white-space:nowrap;overflow:hidden;
+  background:repeating-linear-gradient(135deg,rgba(150,130,210,.38) 0 5px,rgba(150,130,210,.18) 5px 10px);border:1.5px solid rgba(120,100,190,.75);cursor:pointer}
+.hnpb span{background:rgba(255,255,255,.75);border-radius:4px;padding:0 4px}
+.hnpt{font-style:normal;font-size:9px;font-weight:700;color:#6a58a6;background:rgba(150,130,210,.16);border-radius:4px;padding:0 4px;margin-left:4px}
+.lghnp{background:repeating-linear-gradient(135deg,rgba(150,130,210,.6) 0 3px,rgba(150,130,210,.25) 3px 6px)!important;border:1px solid rgba(120,100,190,.75)}
+.chn{font-size:10px;font-weight:600;color:#6a58a6;margin-top:2px}
+.hnr td{color:#6a58a6;font-size:12px}
 </style>
 </head>
 <body>
@@ -1258,12 +1267,19 @@ function openBackupFile(onDone){const inp=document.createElement('input');inp.ty
   inp.click()}
 const toM=t=>{if(!t)return null;const[a,b]=t.split(':').map(Number);return a*60+b};
 const fromM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+/* HNP : 3e tranche non productive (réunion, gestion magasin) */
+const HNPM={REU:'Réunion',GES:'Gestion magasin'};
+const HNP_OFF=new Set(['CP','MAL','FER']);
+function mainIv(e){if(!e||!COUNT.has(e.s)||!e.d||!e.f)return [];const d=toM(e.d),f=toM(e.f);
+  if(e.pd&&e.pf){const a=toM(e.pd),b=toM(e.pf);return [[d,Math.min(a,f)],[Math.max(b,d),f]].filter(x=>x[1]>x[0])}return f>d?[[d,f]]:[]}
+function hnpIv(e){if(!e||!e.hd||!e.hf||HNP_OFF.has(e.s))return null;const a=toM(e.hd),b=toM(e.hf);return b>a?[a,b]:null}
 function dur(e){
-  if(!e||!COUNT.has(e.s)||!e.d||!e.f)return 0;
-  let m=toM(e.f)-toM(e.d);
-  if(e.pd&&e.pf)m-=Math.max(0,toM(e.pf)-toM(e.pd));
+  const iv=mainIv(e),h=hnpIv(e);let m=iv.reduce((x,v)=>x+v[1]-v[0],0);
+  if(h)m+=h[1]-h[0]-iv.reduce((x,v)=>x+Math.max(0,Math.min(v[1],h[1])-Math.max(v[0],h[0])),0);
   return Math.max(0,m)/60;
 }
+function hnp(e){const h=hnpIv(e);return h?(h[1]-h[0])/60:0}
+const hnpLab=e=>{const h=hnpIv(e);return h?`${HNPM[e.hm]||'HNP'} ${hh(e.hd)}–${hh(e.hf)}`:''};
 function fh(h){if(!h)return '0h';const m=Math.round(h*60);const H=Math.floor(m/60),M=m%60;return H+'h'+(M?String(M).padStart(2,'0'):'')}
 function fe(h){const s=h>0?'+':h<0?'−':'';return s+fh(Math.abs(h))}
 function dateOf(i){const d=new Date(WK().monday+'T12:00:00');d.setDate(d.getDate()+i);return d}
@@ -1289,11 +1305,14 @@ function cBadge(c){const t=todayK();
   return `<span class="bdg ${n<=14?'warn':''}">${n===0?'Dernier jour aujourd\'hui':n<=14?'Fin dans '+n+' j · '+dLong(c.end):'Jusqu\'au '+dLong(c.end)}</span>`;}
 
 function dayTotal(i){return TEAM().reduce((a,c)=>a+dur(P(c)[i]),0)}
+function dayHNP(i){return TEAM().reduce((a,c)=>a+hnp(P(c)[i]),0)}
+function dayProd(i){return Math.max(0,dayTotal(i)-dayHNP(i))}
 function weekOf(c){return P(c).reduce((a,e)=>a+dur(e),0)}
 function present(e,t){
   if(!e||e.s!=='T'&&e.s!=='FOR'&&e.s!=='REU'||!e.d||!e.f)return false;
   const d=toM(e.d),f=toM(e.f);if(!(t>=d&&t<f))return false;
   if(e.pd&&e.pf&&t>=toM(e.pd)&&t<toM(e.pf))return false;
+  const h=hnpIv(e);if(h&&t>=h[0]&&t<h[1])return false;
   return true;
 }
 
@@ -1350,7 +1369,7 @@ function renderHeader(){
 
 function rangeFor(i){
   let a=toM(WK().hours[i][0]||'10:00'),b=toM(WK().hours[i][1]||'19:00');
-  TEAM().forEach(c=>{const e=P(c)[i];if(COUNT.has(e.s)&&e.d&&e.f){a=Math.min(a,toM(e.d));b=Math.max(b,toM(e.f))}});
+  TEAM().forEach(c=>{const e=P(c)[i];if(COUNT.has(e.s)&&e.d&&e.f){a=Math.min(a,toM(e.d));b=Math.max(b,toM(e.f))}const h=hnpIv(e);if(h){a=Math.min(a,h[0]);b=Math.max(b,h[1])}});
   a=Math.floor(a/60)*60;b=Math.ceil(b/60)*60;if(b-a<360)b=a+360;
   return [a,b];
 }
@@ -1365,11 +1384,11 @@ const pct=v=>v==null?'—':v>9.99?'> +999 %':v<-0.999?'−100 %':(v>0?'+':'')+(v
 const caWarn=(o,n)=>o!=null&&n!=null&&n>0&&(o/n>2||o/n<0.5)?'Écart inhabituel avec N-1 : vérifie la saisie':'';
 const div=(a,b)=>a!=null&&b?a/b:null;
 function weekCA(){const c=CA();const sum=k=>{const v=c.map(x=>x[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null};
-  const h=DAYS.reduce((a,_,i)=>a+dayTotal(i),0);
-  return {obj:sum('obj'),n1:sum('n1'),h};}
+  const h=DAYS.reduce((a,_,i)=>a+dayTotal(i),0),hn=DAYS.reduce((a,_,i)=>a+dayHNP(i),0);
+  return {obj:sum('obj'),n1:sum('n1'),h,hn,hp:Math.max(0,h-hn)};}
 function tile(l,v,cls,sub){return `<div class="tile ${cls||''}"><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`}
-function dayKpis(i){const c=CA()[i],h=dayTotal(i);const on1=c.obj!=null&&c.n1?c.obj/c.n1-1:null;
-  return tile('Productivité objectif',eurh(div(c.obj,h)),'hl',`${eur(c.obj)} ÷ ${fh(h)}`)
+function dayKpis(i){const c=CA()[i],h=dayProd(i),hn=dayHNP(i);const on1=c.obj!=null&&c.n1?c.obj/c.n1-1:null;
+  return tile('Productivité objectif',eurh(div(c.obj,h)),'hl',`${eur(c.obj)} ÷ ${fh(h)}${hn?' (hors '+fh(hn)+' HNP)':''}`)
    +tile('Objectif vs N-1',pct(on1),on1==null?'':caWarn(c.obj,c.n1)?'warnt':on1>=0?'up':'down',caWarn(c.obj,c.n1)||(c.n1!=null?`N-1 : ${eur(c.n1)}`:'CA N-1 à saisir'));}
 function caCard(i){const c=CA()[i];const d=dateOf(i);
   const f=(k,l)=>`<label class="caf"><span>${l}</span><input class="in" inputmode="decimal" data-ca="${k}" value="${c[k]==null?'':String(c[k]).replace('.',',')}" placeholder="0"><em>€</em></label>`;
@@ -1377,10 +1396,10 @@ function caCard(i){const c=CA()[i];const d=dateOf(i);
   <div class="cain">${f('obj','Objectif')}${f('n1','CA N-1')}</div>
   <div class="tiles" id="kpiDay">${dayKpis(i)}</div></section>`;}
 function weekKpis(){const w=weekCA();const on1=w.obj&&w.n1?w.obj/w.n1-1:null;
-  return tile('Productivité objectif semaine',eurh(div(w.obj,w.h)),'hl',`${eur(w.obj)} ÷ ${fh(w.h)}`)
+  return tile('Productivité objectif semaine',eurh(div(w.obj,w.hp)),'hl',`${eur(w.obj)} ÷ ${fh(w.hp)}${w.hn?' (hors '+fh(w.hn)+' HNP)':''}`)
    +tile('Objectif vs N-1',pct(on1),on1==null?'':caWarn(w.obj,w.n1)?'warnt':on1>=0?'up':'down',caWarn(w.obj,w.n1)||(w.n1!=null?`N-1 : ${eur(w.n1)}`:'CA N-1 à saisir'));}
 function perfCard(){const c=CA();
-  const rows=DAYS.map((d,i)=>{const h=dayTotal(i),x=c[i];const p=div(x.obj,h);
+  const rows=DAYS.map((d,i)=>{const h=dayTotal(i),x=c[i];const p=div(x.obj,dayProd(i));
     const v=k=>x[k]==null?'':String(x[k]).replace('.',',');const on1=x.obj!=null&&x.n1?x.obj/x.n1-1:null;
     return `<div class="pr pre"><button class="pd" data-goday="${i}" title="Ouvrir le ${DAYS[i].toLowerCase()}"><b>${SH[i]} ${dateOf(i).getDate()}</b><small>${fh(h)}</small></button>
     <label><small>Obj. €</small><input class="pin" inputmode="decimal" data-wca="${i}:obj" value="${v('obj')}" placeholder="—" aria-label="Objectif ${DAYS[i]}"></label>
@@ -1389,8 +1408,8 @@ function perfCard(){const c=CA();
   const w=weekCA();
   return `<section class="card"><div class="sh"><h2>Performance de la semaine</h2><span class="muted" style="font-size:12px">${fh(w.h)} planifiées</span></div>
   <div class="tiles">${weekKpis()}</div>
-  <div class="plist">${rows}<div class="pr tot" id="ptot"><span class="pd"><b>Semaine</b><small>${fh(w.h)}</small></span><span><small>Obj.</small>${w.obj==null?'—':Math.round(w.obj).toLocaleString('fr-FR')}</span><span><small>N-1</small>${w.n1==null?'—':Math.round(w.n1).toLocaleString('fr-FR')}</span><span class="pp"><small>€/h obj.</small>${div(w.obj,w.h)==null?'—':Math.round(div(w.obj,w.h))}</span></div></div>
-  <p class="hint">Saisissez les objectifs et le CA N-1 directement ici. Productivité = objectif CA ÷ heures planifiées. Touchez un jour pour l'ouvrir.</p></section>`;}
+  <div class="plist">${rows}<div class="pr tot" id="ptot"><span class="pd"><b>Semaine</b><small>${fh(w.h)}</small></span><span><small>Obj.</small>${w.obj==null?'—':Math.round(w.obj).toLocaleString('fr-FR')}</span><span><small>N-1</small>${w.n1==null?'—':Math.round(w.n1).toLocaleString('fr-FR')}</span><span class="pp"><small>€/h obj.</small>${div(w.obj,w.hp)==null?'—':Math.round(div(w.obj,w.hp))}</span></div></div>
+  <p class="hint">Saisissez les objectifs et le CA N-1 directement ici. Productivité = objectif CA ÷ heures productives (heures planifiées hors HNP). Touchez un jour pour l'ouvrir.</p></section>`;}
 
 function segsInner(e,A,span,trackPx){
   const col=e.s==='T'?colorOf(e.d):'#555';const P2=m=>((m-A)/span*100)+'%';const W2=(a,b)=>((toM(b)-toM(a))/span*100);
@@ -1484,13 +1503,15 @@ function renderJour(){
     const e=P(c)[i];let inner='';
     if(h&&h[0])inner+=`<div class="open" style="left:${pct(toM(h[0]))};width:${(toM(h[1])-toM(h[0]))/span*100}%"></div>`;
     if(COUNT.has(e.s)){const a=Math.max(A,pkA),b=Math.min(B,pkB);if(b>a)inner+=`<div class="pkb" style="left:${pct(a)};width:${(b-a)/span*100}%"></div>`}
+    const hI=hnpIv(e);
     if(e.s==='T'||e.s==='FOR'||e.s==='REU'){
       if(e.d&&e.f)inner+=segsInner(e,A,span,trackPx);
-    }else inner+=e.s==='R'&&outDay(c,i)?`<div class="stat off">Hors contrat</div>`:`<div class="stat ${e.s==='FER'?'fer':e.s!=='R'?'abs':''} st-${e.s}">${ST[e.s]}</div>`;
+    }else if(hI&&e.s==='R'){}else inner+=e.s==='R'&&outDay(c,i)?`<div class="stat off">Hors contrat</div>`:`<div class="stat ${e.s==='FER'?'fer':e.s!=='R'?'abs':''} st-${e.s}">${ST[e.s]}</div>`;
+    if(hI){const w=(hI[1]-hI[0])/span*100,px=w/100*trackPx,lt=HNPM[e.hm]||'HNP';inner+=`<div class="hnpb" data-c="${ci}" style="left:${pct(hI[0])};width:${w}%" title="HNP · ${esc(hnpLab(e))}">${px>lt.length*6+10?'<span>'+lt+'</span>':px>30?'<span>HNP</span>':''}</div>`}
     const lab=e.s==='FOR'||e.s==='REU'?ST[e.s]:(e.s==='T'&&e.d?e.d+' → '+e.f:'');
     const parts=c.name.trim().split(/\s+/);const nom=parts.filter(p=>p===p.toUpperCase()).join(' ')||parts[0];const pre=parts.filter(p=>p!==p.toUpperCase()).join(' ');
     const lab2=compact?(e.s==='FOR'||e.s==='REU'?ST[e.s]:''):lab;
-    return `<div class="grow" data-c="${ci}"><div class="gname" title="${esc(c.name)}"><b>${esc(nom)}</b><small>${esc(pre)}${pre&&lab2?' · ':''}${esc(lab2)}</small>${e.note?`<div class="gnote">${esc(e.note)}</div>`:''}</div><div class="gtrack" data-c="${ci}" data-a="${A}" data-b="${B}" style="--hp:${100/hrs}%">${inner}</div><div class="gh"><span class="ghd">${dur(e)?fh(dur(e)):'—'}${COUNT.has(e.s)||e.s!=='R'?`<button class="clr" data-clr="${ci}" aria-label="Effacer les horaires du jour" title="Effacer">✕</button>`:''}</span>${cumulTag(c,i)}</div></div>`;
+    return `<div class="grow" data-c="${ci}"><div class="gname" title="${esc(c.name)}"><b>${esc(nom)}</b><small>${esc(pre)}${pre&&lab2?' · ':''}${esc(lab2)}</small>${e.note?`<div class="gnote">${esc(e.note)}</div>`:''}</div><div class="gtrack" data-c="${ci}" data-a="${A}" data-b="${B}" style="--hp:${100/hrs}%">${inner}</div><div class="gh"><span class="ghd">${dur(e)?fh(dur(e)):'—'}${hI?`<em class="hnpt" title="dont ${fh(hnp(e))} HNP">HNP</em>`:''}${COUNT.has(e.s)||e.s!=='R'?`<button class="clr" data-clr="${ci}" aria-label="Effacer les horaires du jour" title="Effacer">✕</button>`:''}</span>${cumulTag(c,i)}</div></div>`;
   }).join('');
   // presence
   let bars='';
@@ -1510,7 +1531,7 @@ function renderJour(){
       <button class="pill" id="hrsBtn">${h&&h[0]?'Ouvert '+h[0].replace(':','h')+' – '+h[1].replace(':','h'):'Magasin fermé'} ✎</button></div>
     <div class="axis">${axis}</div>
     ${rows}
-    <div class="legend">${hasT?'<span><i class="axh l1"></i><i class="axh l2"></i><i class="axh l3"></i>Trafic moyen → très fort</span>':''}<span><i class="lgpk"></i>Pic ${PEAKTXT(i)}</span><button class="lgbtn" id="trafBtn">${S.traffic?'Trafic ✎':'+ Trafic Excel'}</button><span><i style="background:var(--v)"></i>Arrivée avant 11h</span><span><i style="background:var(--g)"></i>11h – 13h</span><span><i style="background:var(--c)"></i>Après 13h</span></div>
+    <div class="legend">${hasT?'<span><i class="axh l1"></i><i class="axh l2"></i><i class="axh l3"></i>Trafic moyen → très fort</span>':''}<span><i class="lgpk"></i>Pic ${PEAKTXT(i)}</span><button class="lgbtn" id="trafBtn">${S.traffic?'Trafic ✎':'+ Trafic Excel'}</button><span><i style="background:var(--v)"></i>Arrivée avant 11h</span><span><i style="background:var(--g)"></i>11h – 13h</span><span><i style="background:var(--c)"></i>Après 13h</span>${TEAM().some(c=>hnpIv(P(c)[i]))?'<span><i class="lghnp"></i>HNP (réunion, gestion)</span>':''}</div>
   </section>
   <section class="card pcard" style="--nw:${nw}px;--hw:${hw}px">
     <div class="sh"><h2 style="font-size:13px">Présence par 30 min</h2><span class="muted" style="font-size:12px">Total ${fh(dayTotal(i))}</span></div>
@@ -1537,7 +1558,8 @@ function renderSemaine(){
     const cells=P(c).map((e,i)=>{
       let t;
       if(COUNT.has(e.s)&&e.d)t=`<div class="ct">${e.d.replace(':00','h').replace(':','h')}–${e.f.replace(':00','h').replace(':','h')}</div><div class="ch">${e.s!=='T'?ST[e.s]+' · ':''}${fh(dur(e))}</div>${pauseTag(e)}`;
-      else t=`<div class="cr">${e.s==='R'?(outDay(c,i)?'<span class="hc">HORS CONTRAT</span>':'REPOS'):SHORT(e.s)}</div>`;
+      else t=`<div class="cr">${e.s==='R'?(outDay(c,i)?'<span class="hc">HORS CONTRAT</span>':'REPOS'):SHORT(e.s)}</div>`+(hnpIv(e)?`<div class="ch">${fh(dur(e))}</div>`:'');
+      if(hnpIv(e))t+=`<div class="chn">${esc(hnpLab(e))}</div>`;
       return `<td class="cell" data-c="${ci}" data-d="${i}">${t}</td>`;
     }).join('');
     const w=weekOf(c),ec=w-(+c.contract||0);const pw=P(c).reduce((a,e)=>a+pauseOf(e),0);
@@ -1546,16 +1568,16 @@ function renderSemaine(){
   }).join('');
   const tot=TEAM().reduce((a,c)=>a+weekOf(c),0),ct=TEAM().reduce((a,c)=>a+(+c.contract||0),0);
   const foot=`<tr class="foot"><td>Total</td>${SH.map((s,i)=>`<td>${fh(dayTotal(i))}</td>`).join('')}<td class="pz">${fh(TEAM().reduce((a,c)=>a+P(c).reduce((x,e)=>x+pauseOf(e),0),0))}</td><td>${fh(tot)}</td><td>${fh(ct)}</td><td class="${tot-ct>0?'pos':tot-ct<0?'neg':''}">${tot-ct?fe(tot-ct):'='}</td></tr>`;
-  const cw=CA(),wc=weekCA(),wp=div(wc.obj,wc.h),eu=v=>v==null?'—':Math.round(v).toLocaleString('fr-FR')+' €';
+  const cw=CA(),wc=weekCA(),wp=div(wc.obj,wc.hp),eu=v=>v==null?'—':Math.round(v).toLocaleString('fr-FR')+' €';
   const objRow=`<tr class="foot ca"><td>Objectif CA</td>${SH.map((s,i)=>{const x=cw[i],e=x.obj!=null&&x.n1?x.obj/x.n1-1:null;
       return `<td data-goday="${i}">${eu(x.obj)}${e==null?'':`<small class="${e>=0?'up':'down'}">${pct(e)} vs N-1</small>`}</td>`}).join('')}<td></td><td>${eu(wc.obj)}${wc.obj&&wc.n1?`<small class="${wc.obj>=wc.n1?'up':'down'}">${pct(wc.obj/wc.n1-1)} vs N-1</small>`:''}</td><td></td><td></td></tr>`;
-  const prodRow=`<tr class="foot ca prod"><td>Productivité obj.</td>${SH.map((s,i)=>{const p=div(cw[i].obj,dayTotal(i));
+  const prodRow=`<tr class="foot ca prod"><td>Productivité obj.</td>${SH.map((s,i)=>{const p=div(cw[i].obj,dayProd(i));
       const k=p==null||wp==null?'':p>=wp*1.05?'hi':p<=wp*0.95?'lo':'mid';
       return `<td data-goday="${i}">${p==null?'—':`<span class="ppl ${k}">${Math.round(p)} €/h</span>`}</td>`}).join('')}<td></td><td>${wp==null?'—':`<span class="ppl wk">${Math.round(wp)} €/h</span>`}</td><td></td><td></td></tr>`;
   const all=[];SH.forEach((s,i)=>dayAlerts(i).forEach(a=>all.push([a[0],s+' — '+a[1]])));
   TEAM().forEach(c=>{const w=weekOf(c);if(w>48)all.push(['bad',c.name+' : '+fh(w)+' (> 48h)']);const n=P(c).filter(e=>COUNT.has(e.s)).length;if(n>6)all.push(['bad',c.name+' : aucun jour de repos'])});
   return `<div class="sgrid"><div class="sperf">${perfCard()}</div><section class="stab"><div class="sh"><h2>Vue semaine</h2><span class="shr"><span class="muted" style="font-size:12px">Touchez une case pour modifier</span><button class="pill optb" id="optBtn">✨ Planning type optimisé</button></span></div>
-  <div class="tw"><table>${head}${body}${foot}${objRow}${prodRow}</table></div><p class="hint" style="margin:8px 2px 0">Productivité = objectif CA du jour ÷ heures planifiées. Vert : au-dessus de la moyenne de la semaine, orange : en dessous. Les objectifs se saisissent dans « Performance de la semaine ».</p></section>
+  <div class="tw"><table>${head}${body}${foot}${wc.hn?`<tr class="foot hnr"><td>dont HNP</td>${SH.map((x,i)=>`<td>${dayHNP(i)?fh(dayHNP(i)):'—'}</td>`).join('')}<td class="pz"></td><td>${fh(wc.hn)}</td><td></td><td></td></tr>`:''}${objRow}${prodRow}</table></div><p class="hint" style="margin:8px 2px 0">Productivité = objectif CA du jour ÷ heures productives (hors HNP). Vert : au-dessus de la moyenne de la semaine, orange : en dessous. Les objectifs se saisissent dans « Performance de la semaine ».</p></section>
   <section class="salert"><div class="sh"><h2>Alertes de la semaine</h2><span class="muted" style="font-size:12px">${all.length}</span></div>
   <div class="alerts">${all.length?all.map(a=>`<div class="al ${a[0]==='bad'?'bad':''}">${a[0]==='bad'?'✕':'!'}<span>${esc(a[1])}</span></div>`).join(''):'<div class="al ok">✓<span>Aucune alerte</span></div>'}</div></section></div>`;
 }
@@ -1594,8 +1616,9 @@ function weekStats(k){const w=S.weeks[k];const a=k,b=addDays(k,6);
   const team=S.collabs.filter(c=>inRange(c,a,b)||has(c));
   const hrs=c=>(w.plan[c.id]||[]).reduce((x,e)=>x+dur(e),0);
   const h=team.reduce((x,c)=>x+hrs(c),0),ct=team.reduce((x,c)=>x+(+c.contract||0),0);
+  const hn=team.reduce((x,c)=>x+(w.plan[c.id]||[]).reduce((y,e)=>y+hnp(e),0),0),hp=Math.max(0,h-hn);
   const sumCA=f=>{const v=(w.ca||[]).map(d=>d&&d[f]).filter(x=>x!=null);return v.length?v.reduce((x,y)=>x+y,0):null};
-  return {k,w,team,hrs,h,ct,obj:sumCA('obj'),n1:sumCA('n1')};}
+  return {k,w,team,hrs,h,hn,hp,ct,obj:sumCA('obj'),n1:sumCA('n1')};}
 const sgn=v=>v>0.001?'pos':v<-0.001?'neg':'';
 let mMode='syn',calMonth=null,calPerson=null;
 try{mMode=localStorage.getItem(KEY+'-mm')||'syn'}catch(e){}
@@ -1645,13 +1668,13 @@ function renderCal(){
 function renderSyn(){
   const ks=multiKeys();const st=ks.map(weekStats);
   const n=st.length;const H=st.reduce((a,x)=>a+x.h,0),CT=st.reduce((a,x)=>a+x.ct,0);
-  const objW=st.filter(x=>x.obj!=null);const OBJ=objW.reduce((a,x)=>a+x.obj,0),HO=objW.reduce((a,x)=>a+x.h,0);
+  const objW=st.filter(x=>x.obj!=null);const OBJ=objW.reduce((a,x)=>a+x.obj,0),HO=objW.reduce((a,x)=>a+x.hp,0);
   const maxH=Math.max(1,...st.map(x=>Math.max(x.h,x.ct)));
   const chips=[['4','4 sem.'],['8','8 sem.'],['12','12 sem.'],['all','Tout']].map(([v,l])=>`<button class="chip ${mRange===v?'on':''}" data-mr="${v}">${l}</button>`).join('');
   const bars=st.map(x=>`<button class="mb ${x.k===S.cur?'cur':''}" data-wk="${x.k}" title="S${x.w.week} : ${fh(x.h)}">
       <span class="mbt"><i class="mbh" style="height:${x.h/maxH*100}%"></i><i class="mbc" style="bottom:${x.ct/maxH*100}%"></i></span><small>S${x.w.week}</small></button>`).join('');
   const cards=st.slice().reverse().map(x=>{const d0=new Date(x.k+'T12:00:00'),d6=new Date(addDays(x.k,6)+'T12:00:00');const ec=x.h-x.ct;
-    const prod=div(x.obj,x.h);const on1=x.obj&&x.n1?x.obj/x.n1-1:null;
+    const prod=div(x.obj,x.hp);const on1=x.obj&&x.n1?x.obj/x.n1-1:null;
     return `<button class="wc ${x.k===S.cur?'cur':''}" data-wk="${x.k}">
       <div class="wch"><b>Semaine ${x.w.week}</b><span>${dFR(d0)} – ${dFR(d6)}</span>${x.k===S.cur?'<em>Ouverte</em>':''}</div>
       <div class="wcg">
@@ -1885,7 +1908,7 @@ function exportBlock(){
 /* ---------- Exports ---------- */
 function paCode(){
   const w=WK();
-  const o={m:w.monday,s:S.store,c:TEAM().map(c=>({n:c.name,h:+c.contract||0,t:c.type||'CDI',j:P(c).map(e=>[e.s||'R',e.d||'',e.pd||'',e.pf||'',e.f||''])}))};
+  const o={m:w.monday,s:S.store,c:TEAM().map(c=>({n:c.name,h:+c.contract||0,t:c.type||'CDI',j:P(c).map(e=>{const a=[e.s||'R',e.d||'',e.pd||'',e.pf||'',e.f||''];if(hnpIv(e))a.push(e.hd,e.hf,e.hm||'');return a})}))};
   return 'PLA1:'+JSON.stringify(o);
 }
 async function copyForPA(){
@@ -1902,9 +1925,9 @@ let DL=null;
 const fileBase=()=>`Planning_S${WK().week}_${S.store.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'magasin'}`;
 const dFR=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
 function segsText(e){
-  if(!COUNT.has(e.s)||!e.d||!e.f)return e.s==='R'?'REPOS':ST[e.s].toUpperCase();
+  if(!COUNT.has(e.s)||!e.d||!e.f)return (e.s==='R'?'REPOS':ST[e.s].toUpperCase())+(hnpIv(e)?' + HNP '+hnpLab(e):'');
   const t=`${e.d} – ${e.f}`+(e.pd&&e.pf?` (pause ${e.pd} – ${e.pf})`:' (sans pause)');
-  return (e.s!=='T'?ST[e.s]+' ':'')+t;
+  return (e.s!=='T'?ST[e.s]+' ':'')+t+(hnpIv(e)?' + HNP '+hnpLab(e):'');
 }
 async function saveFile(name,data){
   if(!DL){try{const type=name.endsWith('.pdf')?'application/pdf':name.endsWith('.json')?'application/json':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -1970,17 +1993,20 @@ function buildXLSX(){
     const refs=DAYS.map((_,i)=>col(1+i*2)+(r+1)).join(',');const tv=ca.reduce((a,x)=>a+(x[k]||0),0);
     set(r,cT,tv,{...EU,font:{name:'Arial',sz:10,bold:true}},`SUM(${refs})`);});
   const hr=c=>col(c)+(rT+1);
-  const pRows=[['Productivité objectif (€/h)',0,EH],['Objectif vs N-1',1,PC]];
+  const pRows=[['Productivité objectif hors HNP (€/h)',0,EH],['Objectif vs N-1',1,PC]];
   pRows.forEach(([l,m,st],j)=>{const r=r0+2+j;set(r,0,l,lab);
     DAYS.forEach((_,i)=>{const c=1+i*2;const ob=col(c)+(r0+1),n1=col(c)+(r0+2);let f,v;
-      if(m===0){f=`IF(OR(${ob}="",${hr(c+1)}=0),"",${ob}/${hr(c+1)})`;v=div(ca[i].obj,dayTotal(i))}
+      if(m===0){const hn=col(c)+(r0+5);f=`IF(OR(${ob}="",${hr(c+1)}-N(${hn})<=0),"",${ob}/(${hr(c+1)}-N(${hn})))`;v=div(ca[i].obj,dayProd(i))}
       else{f=`IF(OR(${ob}="",${n1}="",${n1}=0),"",${ob}/${n1}-1)`;v=ca[i].obj!=null&&ca[i].n1?ca[i].obj/ca[i].n1-1:null}
       set(r,c,v==null?'':v,st,f);set(r,c+1,'',st);merges.push({s:{r,c},e:{r,c:c+1}})});
     const w=weekCA(),ob=col(cT)+(r0+1),n1=col(cT)+(r0+2);let f,v;
-    if(m===0){f=`IF(${hr(cT)}=0,"",${ob}/${hr(cT)})`;v=div(w.obj,w.h)}
+    if(m===0){const hn=col(cT)+(r0+5);f=`IF(${hr(cT)}-N(${hn})<=0,"",${ob}/(${hr(cT)}-N(${hn})))`;v=div(w.obj,w.hp)}
     else{f=`IF(OR(${ob}=0,${n1}=0),"",${ob}/${n1}-1)`;v=w.obj&&w.n1?w.obj/w.n1-1:null}
     set(r,cT,v==null?'':v,st,f);});
-  const lastRow=r0+2+pRows.length;
+  {const r=r0+4;set(r,0,'Heures HNP (réunion, gestion)',lab);const HN={...C,numFmt:'0.00'};
+    DAYS.forEach((_,i)=>{const c=1+i*2;set(r,c,dayHNP(i)||'',HN);set(r,c+1,'',HN);merges.push({s:{r,c},e:{r,c:c+1}})});
+    set(r,cT,weekCA().hn||0,{...HN,font:{name:'Arial',sz:10,bold:true}},`SUM(${DAYS.map((_,i)=>col(1+i*2)+(r+1)).join(',')})`)}
+  const lastRow=r0+2+pRows.length+1;
   ws['!ref']=`A1:${col(cE)}${lastRow}`;ws['!merges']=merges;
   ws['!cols']=[{wch:26},...DAYS.flatMap(()=>[{wch:22},{wch:8}]),{wch:9},{wch:9},{wch:9}];
   ws['!rows']=[{hpt:24},{hpt:6},{hpt:32},{hpt:16}];
@@ -2060,7 +2086,7 @@ function buildPDF(){
   const ca=CA(),wc=weekCA();const hasCA=ca.some(x=>x.obj!=null||x.n1!=null);
   if(hasCA){y+=11;
     const lines=[['Objectif CA',i=>eur(ca[i].obj),eur(wc.obj),0],['CA N-1',i=>eur(ca[i].n1),eur(wc.n1),0],
-      ['Productivité objectif',i=>eurh(div(ca[i].obj,dayTotal(i))),eurh(div(wc.obj,wc.h)),1]];
+      ['Productivité objectif (hors HNP)',i=>eurh(div(ca[i].obj,dayProd(i))),eurh(div(wc.obj,wc.hp)),1]];
     lines.forEach(([l,fn,wt,b],j)=>{const h6=5.6;if(b)doc.setFillColor(248,248,246),doc.rect(M,y,CW,h6,'F');
       doc.setDrawColor(235);doc.line(M,y+h6,M+CW,y+h6);doc.setFont('helvetica','bold');doc.setFontSize(7.8);doc.text(l,M+2,y+3.9);
       doc.setFont('helvetica',b?'bold':'normal');DAYS.forEach((_,i)=>{const v=fn(i).replace(/\u202f|\u00a0/g,' ');doc.text(v==='—'?'-':v,M+nameW+i*dayW+dayW/2,y+3.9,{align:'center'})});
@@ -2111,11 +2137,11 @@ function bind(){
   const $=id=>document.getElementById(id);
   document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>runExport(b.dataset.x,b));
   document.querySelectorAll('[data-wca]').forEach(inp=>{const [i,k]=inp.dataset.wca.split(':');
-    inp.oninput=()=>{CA()[+i][k]=num(inp.value);save();const x=CA()[+i],h=dayTotal(+i),p=div(x.obj,h),on1=x.obj!=null&&x.n1?x.obj/x.n1-1:null;
+    inp.oninput=()=>{CA()[+i][k]=num(inp.value);save();const x=CA()[+i],h=dayTotal(+i),p=div(x.obj,dayProd(+i)),on1=x.obj!=null&&x.n1?x.obj/x.n1-1:null;
       const a=document.getElementById('pp'+i);if(a)a.textContent=p==null?'—':Math.round(p);
       const b=document.getElementById('pv'+i);if(b){b.textContent=on1==null?'':pct(on1);b.className=on1==null?'':on1>=0?'up':'down'}
       const w=weekCA(),t=document.getElementById('ptot');
-      if(t)t.innerHTML=`<span class="pd"><b>Semaine</b><small>${fh(w.h)}</small></span><span><small>Obj.</small>${w.obj==null?'—':Math.round(w.obj).toLocaleString('fr-FR')}</span><span><small>N-1</small>${w.n1==null?'—':Math.round(w.n1).toLocaleString('fr-FR')}</span><span class="pp"><small>€/h obj.</small>${div(w.obj,w.h)==null?'—':Math.round(div(w.obj,w.h))}</span>`;
+      if(t)t.innerHTML=`<span class="pd"><b>Semaine</b><small>${fh(w.h)}</small></span><span><small>Obj.</small>${w.obj==null?'—':Math.round(w.obj).toLocaleString('fr-FR')}</span><span><small>N-1</small>${w.n1==null?'—':Math.round(w.n1).toLocaleString('fr-FR')}</span><span class="pp"><small>€/h obj.</small>${div(w.obj,w.hp)==null?'—':Math.round(div(w.obj,w.hp))}</span>`;
       const tl=document.querySelector('.sperf .tiles');if(tl)tl.innerHTML=weekKpis()};
     inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const all=[...document.querySelectorAll('[data-wca]')],j=all.indexOf(inp);(all[j+2]||all[j+1]||inp).focus()}};
     inp.onfocus=()=>inp.select()});
@@ -2184,6 +2210,7 @@ const opts=(v,empty)=>(empty?`<option value="">—</option>`:'')+TIMES.map(t=>`<
 function openEditor(ci,di){
   const c=TEAM()[ci];const e={...P(c)[di]};edit={ci,di,e};
   const sh=document.getElementById('sheet');
+  const durTxt=()=>fh(dur(e))+(hnpIv(e)?` <small class="muted">dont ${fh(hnp(e))} HNP</small>`:'');
   const draw=()=>{
     const work=COUNT.has(e.s);
     sh.innerHTML=`<div class="grab"></div>
@@ -2193,17 +2220,25 @@ function openEditor(ci,di){
     <div class="chips">${Object.keys(ST).map(k=>`<button class="chip ${e.s===k?'on':''}" data-s="${k}">${ST[k]}</button>`).join('')}</div>
     ${work?`<div class="row2"><div><label class="f">Début</label><select class="in" id="eD">${opts(e.d||'10:00')}</select></div><div><label class="f">Fin</label><select class="in" id="eF">${opts(e.f||'19:00')}</select></div></div>
     <div class="row2"><div><label class="f">Pause début</label><select class="in" id="ePd">${opts(e.pd,true)}</select></div><div><label class="f">Pause fin</label><select class="in" id="ePf">${opts(e.pf,true)}</select></div></div>`:''}
-    <label class="f">Note</label><input class="in" id="eN" value="${esc(e.note)}" placeholder="Ex. HNP, échange de repos…">
-    <div class="prev"><span>Durée</span><span id="eDur">${fh(dur(e))}</span></div>
+    ${HNP_OFF.has(e.s)?'':`<label class="f">3e tranche · HNP (heures non productives)</label>
+    <div class="chips"><button class="chip ${!e.hm?'on':''}" data-hm="">Aucune</button>${Object.keys(HNPM).map(k=>`<button class="chip ${e.hm===k?'on':''}" data-hm="${k}">${HNPM[k]}</button>`).join('')}</div>
+    ${e.hm?`<div class="row2"><div><label class="f">Début HNP</label><select class="in" id="eHd">${opts(e.hd)}</select></div><div><label class="f">Fin HNP</label><select class="in" id="eHf">${opts(e.hf)}</select></div></div>
+    <p class="hint" style="margin:4px 0 0">Comptée dans les heures et le contrat, déduite de la productivité du jour et de la semaine.</p>`:''}`}
+    <label class="f">Note</label><input class="in" id="eN" value="${esc(e.note)}" placeholder="Ex. échange de repos…">
+    <div class="prev"><span>Durée</span><span id="eDur">${durTxt()}</span></div>
     <div class="sbtns"><button class="btn ghost" id="eX">Annuler</button><button class="btn" id="eOk">Enregistrer</button></div>`;
     sh.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{e.s=b.dataset.s;if(COUNT.has(e.s)&&!e.d){e.d='10:00';e.f='19:00'}draw()});
-    const up=()=>{['eD','eF','ePd','ePf'].forEach((id,k)=>{const el=document.getElementById(id);if(el)e[['d','f','pd','pf'][k]]=el.value});
+    const up=()=>{['eD','eF','ePd','ePf','eHd','eHf'].forEach((id,k)=>{const el=document.getElementById(id);if(el)e[['d','f','pd','pf','hd','hf'][k]]=el.value});
       if(e.pd&&!e.pf){e.pf=fromM(Math.min(1380,toM(e.pd)+60));document.getElementById('ePf').value=e.pf}
-      document.getElementById('eDur').textContent=fh(dur(e))};
+      if(e.hd&&(!e.hf||toM(e.hf)<=toM(e.hd))){e.hf=fromM(Math.min(1380,toM(e.hd)+60));const el=document.getElementById('eHf');if(el)el.value=e.hf}
+      document.getElementById('eDur').innerHTML=durTxt()};
+    sh.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{e.hm=b.dataset.hm;
+      if(!e.hm){e.hd=e.hf=''}else if(!e.hd){const d=e.d&&COUNT.has(e.s)?toM(e.d):toM((WK().hours[di]||[])[0]||'10:00');const a=Math.max(360,d-60);e.hd=fromM(a);e.hf=fromM(a+60)}
+      draw()});
     sh.querySelectorAll('select').forEach(s=>s.onchange=up);
     document.getElementById('eN').oninput=ev=>e.note=ev.target.value;
     document.getElementById('eX').onclick=closeSheet;
-    document.getElementById('eOk').onclick=()=>{if(!COUNT.has(e.s)){e.d=e.f=e.pd=e.pf=''}P(c)[di]=e;save();closeSheet();flashAt={id:c.id,di};render();doFlash()};
+    document.getElementById('eOk').onclick=()=>{if(!COUNT.has(e.s)){e.d=e.f=e.pd=e.pf=''}if(HNP_OFF.has(e.s)||!e.hm||!hnpIv(e)){e.hd=e.hf=e.hm=''}P(c)[di]=e;save();closeSheet();flashAt={id:c.id,di};render();doFlash()};
   };
   draw();showSheet();
 }
@@ -2682,7 +2717,7 @@ function openOptimizer(){
     if($('oAgain'))$('oAgain').onclick=()=>{OPT.seed=(OPT.seed||1)+1;saveOpt();go()};
     if($('oBack'))$('oBack').onclick=()=>{res=null;draw()};
     if($('oApply'))$('oApply').onclick=()=>{const k=S.cur;const old=JSON.parse(JSON.stringify(WK().plan));const np=resToPlan(res);
-      Object.keys(np).forEach(id=>WK().plan[id]=np[id]);save();closeSheet();view='semaine';render();scrollTo(0,0);
+      Object.keys(np).forEach(id=>{(np[id]||[]).forEach((e,i)=>{const o=(old[id]||[])[i];if(o&&o.hm&&o.hd&&o.hf&&!HNP_OFF.has(e.s)){e.hd=o.hd;e.hf=o.hf;e.hm=o.hm}});WK().plan[id]=np[id]});save();closeSheet();view='semaine';render();scrollTo(0,0);
       toast('Planning type appliqué',{label:'Annuler',fn:()=>{S.weeks[k].plan=old;save();render();toast('Planning rétabli')}})};
   };
   const saveOpt=()=>{try{localStorage.setItem(KEY+'-opt',JSON.stringify(OPT))}catch(e){}};
