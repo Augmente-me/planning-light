@@ -724,6 +724,42 @@ button.trw:hover{background:rgba(236,164,64,.06)}
 @media (min-width:900px){.sperf .pr{grid-template-columns:minmax(0,1fr) 130px 130px 130px;gap:10px}}
 .pr.pre .pp em{white-space:nowrap}
 @media (max-width:520px){.pr.pre .pp{flex-direction:column;align-items:flex-end;gap:0;line-height:1.15}}
+
+/* Performance : lignes sur mobile, bulles quand il y a de la place */
+.pwrap{container-type:inline-size;margin-top:10px}
+.pgrid{display:flex;flex-direction:column}
+.pt{display:grid;grid-template-columns:1.1fr 1fr 1fr .9fr;gap:6px;align-items:center;padding:3px 2px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+.pt .pd{display:flex;align-items:baseline;gap:6px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.pt .pd small{font-size:11px;color:var(--mut);font-weight:500}
+@media (hover:hover) and (pointer:fine){.pt .pd:hover b{color:var(--v)}}
+.pt label{display:block}.pt label>span{display:none}
+.pt .pin{padding:4px 8px;font-size:13px;border-radius:7px;height:30px}
+.pt .pp{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.pt .pp small{display:none}
+.pt .pp em{font-style:normal;font-size:10.5px;font-weight:600;white-space:nowrap}.pt .pp em.up{color:var(--g)}.pt .pp em.down{color:var(--bad)}
+.pt.phd{font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding:0 2px 4px;text-align:right}.pt.phd .pd{cursor:default}
+.pt.tot{background:rgba(255,255,255,.6);border:0;border-radius:10px;margin-top:4px;padding:7px 8px;text-align:right}
+.pt.tot .tv span{font-size:10.5px;color:var(--mut);font-weight:500;margin-right:4px}
+.pt.tot .pp{flex-direction:row;justify-content:flex-end;gap:3px;align-items:baseline}.pt.tot .pp small{display:inline;font-size:10.5px;color:var(--mut)}
+@container (min-width:620px){
+  .pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .pt.phd{display:none}
+  .pt{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.72);text-align:left}
+  .pt .pd{justify-content:space-between}
+  .pt label{display:flex;align-items:center;gap:6px}.pt label>span{display:block;width:30px;flex:none;font-size:10.5px;color:var(--mut);font-weight:600}
+  .pt .pin{height:28px}
+  .pt .pp{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:4px;padding-top:6px;border-top:1px dashed var(--line);min-height:22px}
+  .pt .pp b{font-size:17px}.pt .pp small{display:inline;font-size:10.5px;color:var(--mut)}.pt .pp em{margin-left:auto;padding:1px 6px;border-radius:999px}
+  .pt .pp em.up{background:rgba(46,160,110,.12)}.pt .pp em.down{background:rgba(220,80,80,.1)}
+  .pt.has{border-color:rgba(124,108,242,.35);box-shadow:0 6px 16px -12px rgba(80,60,200,.5)}
+  .pt.off{opacity:.55}
+  .pt.tot{margin:0;background:linear-gradient(160deg,#262b45,#161a2e);color:#fff;border:0;text-align:left;justify-content:space-between}
+  .pt.tot .pd small,.pt.tot .tv span,.pt.tot .pp small{color:rgba(255,255,255,.6)}
+  .pt.tot .tv{display:flex;justify-content:space-between;font-size:13px}
+  .pt.tot .pp{border-top-color:rgba(255,255,255,.2)}
+}
+@container (min-width:1000px){.pgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.pt.tot .pd b,.pt.tot .pp b{font-size:13px}.pt.tot .tv{white-space:nowrap}
+@container (min-width:620px){.pt.tot .pd b{font-size:14px;color:#fff}.pt.tot .pp b{font-size:17px;color:#fff}.pt.tot .tv{color:#fff}}
 </style>
 </head>
 <body>
@@ -1420,17 +1456,20 @@ function caCard(i){const c=CA()[i];const d=dateOf(i);
 function weekKpis(){const w=weekCA();const on1=w.obj&&w.n1?w.obj/w.n1-1:null;
   return tile('Productivité objectif semaine',eurh(div(w.obj,w.hp)),'hl',`${eur(w.obj)} ÷ ${fh(w.hp)}${w.hn?' (hors '+fh(w.hn)+' HNP)':''}`)
    +tile('Objectif vs N-1',pct(on1),on1==null?'':caWarn(w.obj,w.n1)?'warnt':on1>=0?'up':'down',caWarn(w.obj,w.n1)||(w.n1!=null?`N-1 : ${eur(w.n1)}`:'CA N-1 à saisir'));}
+function perfTot(w){const f=v=>v==null?'—':Math.round(v).toLocaleString('fr-FR');const p=div(w.obj,w.hp);
+  return `<span class="pd"><b>Semaine</b><small>${fh(w.h)}</small></span><span class="tv"><span>Obj.</span>${f(w.obj)}</span><span class="tv"><span>N-1</span>${f(w.n1)}</span><span class="pp"><b>${p==null?'—':Math.round(p)}</b><small>€/h</small></span>`}
 function perfCard(){const c=CA();
   const rows=DAYS.map((d,i)=>{const h=dayTotal(i),x=c[i];const p=div(x.obj,dayProd(i));
     const v=k=>x[k]==null?'':String(x[k]).replace('.',',');const on1=x.obj!=null&&x.n1?x.obj/x.n1-1:null;
-    return `<div class="pr pre"><button class="pd" data-goday="${i}" title="Ouvrir le ${DAYS[i].toLowerCase()}"><b>${SH[i]} ${dateOf(i).getDate()}</b><small>${fh(h)}</small></button>
-    <label><small>Obj. €</small><input class="pin" inputmode="decimal" data-wca="${i}:obj" value="${v('obj')}" placeholder="—" aria-label="Objectif ${DAYS[i]}"></label>
-    <label><small>N-1 €</small><input class="pin" inputmode="decimal" data-wca="${i}:n1" value="${v('n1')}" placeholder="—" aria-label="CA N-1 ${DAYS[i]}"></label>
-    <span class="pp"><small>€/h obj.</small><b id="pp${i}">${p==null?'—':Math.round(p)}</b><em id="pv${i}" class="${on1==null?'':on1>=0?'up':'down'}">${on1==null?'':pct(on1)}</em></span></div>`}).join('');
+    const off=!h&&x.obj==null&&x.n1==null;
+    return `<div class="pt ${off?'off':''} ${p!=null?'has':''}"><button class="pd" data-goday="${i}" title="Ouvrir le ${DAYS[i].toLowerCase()}"><b>${SH[i]} ${dateOf(i).getDate()}</b><small>${fh(h)}</small></button>
+    <label><span>Obj.</span><input class="pin" inputmode="decimal" data-wca="${i}:obj" value="${v('obj')}" placeholder="—" aria-label="Objectif ${DAYS[i]}"></label>
+    <label><span>N-1</span><input class="pin" inputmode="decimal" data-wca="${i}:n1" value="${v('n1')}" placeholder="—" aria-label="CA N-1 ${DAYS[i]}"></label>
+    <span class="pp"><b id="pp${i}">${p==null?'—':Math.round(p)}</b><small>€/h</small><em id="pv${i}" class="${on1==null?'':on1>=0?'up':'down'}">${on1==null?'':pct(on1)}</em></span></div>`}).join('');
   const w=weekCA();
   return `<section class="card"><div class="sh"><h2>Performance de la semaine</h2><span class="muted" style="font-size:12px">${fh(w.h)} planifiées</span></div>
   <div class="tiles">${weekKpis()}</div>
-  <div class="plist"><div class="pr phd"><span class="pd">Jour</span><span>Objectif €</span><span>CA N-1 €</span><span>€/h obj.</span></div>${rows}<div class="pr tot" id="ptot"><span class="pd"><b>Semaine</b><small>${fh(w.h)}</small></span><span><small>Obj.</small>${w.obj==null?'—':Math.round(w.obj).toLocaleString('fr-FR')}</span><span><small>N-1</small>${w.n1==null?'—':Math.round(w.n1).toLocaleString('fr-FR')}</span><span class="pp"><small>€/h obj.</small>${div(w.obj,w.hp)==null?'—':Math.round(div(w.obj,w.hp))}</span></div></div>
+  <div class="pwrap"><div class="pgrid"><div class="pt phd"><span class="pd">Jour</span><span>Objectif €</span><span>CA N-1 €</span><span>€/h obj.</span></div>${rows}<div class="pt tot" id="ptot">${perfTot(w)}</div></div></div>
   <p class="hint">Saisissez les objectifs et le CA N-1 directement ici. Productivité = objectif CA ÷ heures productives (heures planifiées hors HNP). Touchez un jour pour l'ouvrir.</p></section>`;}
 
 function segsInner(e,A,span,trackPx){
@@ -2194,7 +2233,7 @@ function bind(){
       const a=document.getElementById('pp'+i);if(a)a.textContent=p==null?'—':Math.round(p);
       const b=document.getElementById('pv'+i);if(b){b.textContent=on1==null?'':pct(on1);b.className=on1==null?'':on1>=0?'up':'down'}
       const w=weekCA(),t=document.getElementById('ptot');
-      if(t)t.innerHTML=`<span class="pd"><b>Semaine</b><small>${fh(w.h)}</small></span><span><small>Obj.</small>${w.obj==null?'—':Math.round(w.obj).toLocaleString('fr-FR')}</span><span><small>N-1</small>${w.n1==null?'—':Math.round(w.n1).toLocaleString('fr-FR')}</span><span class="pp"><small>€/h obj.</small>${div(w.obj,w.hp)==null?'—':Math.round(div(w.obj,w.hp))}</span>`;
+      if(t)t.innerHTML=perfTot(w);
       const tl=document.querySelector('.sperf .tiles');if(tl)tl.innerHTML=weekKpis()};
     inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const all=[...document.querySelectorAll('[data-wca]')],j=all.indexOf(inp);(all[j+2]||all[j+1]||inp).focus()}};
     inp.onfocus=()=>inp.select()});
