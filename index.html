@@ -801,6 +801,27 @@ td.cell.hcx{background:repeating-linear-gradient(135deg,rgba(20,26,46,.035) 0 6p
 .wc2.cur{background:rgba(124,108,242,.06);border-radius:8px}
 .wc2.hd{cursor:default;font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding-top:0}
 @media (hover:hover) and (pointer:fine){.wc2:not(.hd):hover{background:rgba(20,26,46,.03)}}
+
+/* sélecteur de dates */
+.dbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13px;color:var(--ink);text-align:left;cursor:pointer;transition:border-color 150ms ease}
+.dbtn b{font-weight:700}
+@media (hover:hover) and (pointer:fine){.dbtn:hover{border-color:rgba(124,108,242,.5)}}
+.mdates{grid-template-columns:1fr!important}
+.dpsum{display:flex;align-items:stretch;gap:8px}.dpsum>span{align-self:center;color:var(--mut)}
+.dps{flex:1;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.dps small{font-size:10.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}.dps b{font-size:13px;text-transform:capitalize}
+.dps.cur{border-color:var(--v,#7c6cf2);box-shadow:0 0 0 3px rgba(124,108,242,.12)}
+.dpnav{display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px}.dpnav b{font-size:15px}
+.dpg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0}
+.dpg>span{text-align:center;font-size:10.5px;font-weight:600;color:var(--mut);padding-bottom:4px}
+.dpc{height:38px;border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;position:relative}
+.dpc.om{color:rgba(20,26,46,.28)}
+.dpc.td{text-decoration:underline;text-underline-offset:3px}
+.dpc.in{background:rgba(124,108,242,.13)}
+.dpc.s,.dpc.e{background:var(--ink);color:#fff;border-radius:10px}
+.dpc.s:not(.only){border-radius:10px 0 0 10px}.dpc.e{border-radius:0 10px 10px 0}.dpc.s.e{border-radius:10px}
+@media (hover:hover) and (pointer:fine){.dpc:not(.s):not(.e):hover{background:rgba(20,26,46,.06);border-radius:10px}}
+.dpq{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.dpq .chip[disabled]{opacity:.4}
 </style>
 </head>
 <body>
@@ -1738,10 +1759,48 @@ function memCard(c,first){const fx=fixedT(c);
     <div class="mrow"><input class="in" data-n="${c.id}" value="${esc(c.name)}" aria-label="Nom"><label class="hk"><input class="in" data-k="${c.id}" type="number" inputmode="decimal" step="0.5" min="0" value="${c.contract}" aria-label="Contrat (h)"><em>h</em></label></div>
     <div class="mrow3"><select class="in" data-t="${c.id}" aria-label="Type de contrat">${CTYPES.map(t=>`<option ${((c.type||'CDI')===t)?'selected':''}>${t}</option>`).join('')}</select>${restSel(c,`data-rest="${c.id}"`)}</div>
     ${workChips(c,`data-wkd="${c.id}"`)}
-      <div class="mdates"><label class="dl"><span>${fx?'Début du contrat':'Arrivée (facultatif)'}</span><input class="in" type="date" data-s="${c.id}" value="${c.start||''}"></label>${fx?`<label class="dl"><span>Fin du contrat</span><input class="in" type="date" data-e="${c.id}" value="${c.end||''}"></label>`:''}</div>
+      <div class="mdates"><button type="button" class="dbtn" data-dpk="${c.id}">📅 <span>${dateBtnLabel(c)}</span></button></div>
     <div class="mfoot">${cBadge(c)||'<span></span>'}<div class="acts"><button class="ib" data-cal="${c.id}" aria-label="Calendrier">📅</button><button class="ib" data-up="${c.id}" ${first?'disabled style="opacity:.3"':''}>↑</button><button class="ib del ${armed===c.id?'arm':''}" data-del="${c.id}">${armed===c.id?'Supprimer ?':'✕'}</button></div></div>
   </div>`}
 let NEWW={rest:''};
+
+/* ---------- Calendrier de saisie des dates de contrat ---------- */
+const dpLong=k=>{if(!k)return '';const d=new Date(k+'T12:00:00');return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
+const dShort=k=>k?k.slice(8,10)+'/'+k.slice(5,7)+'/'+k.slice(0,4):'';
+function dateBtnLabel(c){const fx=fixedT(c);
+  if(fx)return c.start||c.end?`Du <b>${c.start?dShort(c.start):'…'}</b> au <b>${c.end?dShort(c.end):'…'}</b>`:'<span class="muted">Choisir les dates du contrat</span>';
+  return c.start?`Arrivée le <b>${dShort(c.start)}</b>`:'<span class="muted">Date d\'arrivée (facultatif)</span>'}
+function openDatePick(o){
+  const sh=document.getElementById('sheet');let st=o.start||'',en=o.end||'';const today=todayK();
+  let cm=(st||en||today).slice(0,7);
+  const draw=()=>{const [Y,M]=cm.split('-').map(Number);const first=ymd(new Date(Y,M-1,1,12));let k=mondayOf(first);const last=ymd(new Date(Y,M,0,12));
+    let cells='';while(k<=last||cells.split('<button').length<=35){for(let i=0;i<7;i++){const d=addDays(k,i);const inM=d.slice(0,7)===cm;
+      const inR=o.range&&st&&en&&d>st&&d<en;const isS=d===st,isE=o.range&&d===en;
+      cells+=`<button type="button" class="dpc ${inM?'':'om'} ${inR?'in':''} ${isS?'s':''} ${isE?'e':''} ${isS&&(!en||!o.range)?'only':''} ${d===today?'td':''}" data-dpd="${d}">${+d.slice(8)}</button>`}
+      k=addDays(k,7);if(k>last&&cells.split('<button').length>35)break}
+    const nb=st&&en?Math.round((new Date(en+'T12:00:00')-new Date(st+'T12:00:00'))/864e5)+1:0;
+    sh.innerHTML=`<div class="grab"></div><h3>${esc(o.title)}</h3>
+      ${o.range?`<div class="dpsum"><button type="button" class="dps ${!st||(st&&en)?'cur':''}" id="dpS"><small>Début</small><b>${st?dpLong(st):'—'}</b></button><span>→</span><button type="button" class="dps ${st&&!en?'cur':''}" id="dpE"><small>Fin</small><b>${en?dpLong(en):'—'}</b></button></div>
+        <p class="hint" style="margin:6px 0 0">${!st?'Touche le premier jour du contrat.':!en?'Touche maintenant le dernier jour.':nb+' jour'+(nb>1?'s':'')+' de contrat · touche un jour pour recommencer.'}</p>`
+        :`<div class="dpsum"><div class="dps cur"><small>${esc(o.label||'Date')}</small><b>${st?dpLong(st):'—'}</b></div></div>`}
+      <div class="dpnav"><button type="button" class="wb" id="dpP" aria-label="Mois précédent">‹</button><b>${MOIS[M-1]} ${Y}</b><button type="button" class="wb" id="dpN" aria-label="Mois suivant">›</button></div>
+      <div class="dpg">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}${cells}</div>
+      <div class="dpq"><button type="button" class="chip" id="dpT">Aujourd'hui</button>${o.range?[['+1 mois',1],['+3 mois',3],['+6 mois',6]].map(([l,m])=>`<button type="button" class="chip" data-dpm="${m}" ${st?'':'disabled'}>${l}</button>`).join(''):''}</div>
+      <div class="sbtns"><button class="btn ghost" id="dpX">${st||en?'Effacer':'Annuler'}</button><button class="btn" id="dpOk" ${o.range&&st&&!en?'disabled':''}>Valider</button></div>`;
+    const $=id=>document.getElementById(id);
+    sh.querySelectorAll('[data-dpd]').forEach(b=>b.onclick=()=>{const d=b.dataset.dpd;
+      if(!o.range)st=d;else if(!st||(st&&en))(st=d,en='');else if(d<st)st=d;else en=d;
+      if(d.slice(0,7)!==cm)cm=d.slice(0,7);draw()});
+    $('dpP').onclick=()=>{const [y,m]=cm.split('-').map(Number);const d=new Date(y,m-2,1,12);cm=ymd(d).slice(0,7);draw()};
+    $('dpN').onclick=()=>{const [y,m]=cm.split('-').map(Number);const d=new Date(y,m,1,12);cm=ymd(d).slice(0,7);draw()};
+    $('dpT').onclick=()=>{cm=today.slice(0,7);if(!o.range||!st||en)(st=today,en=o.range?'':en);else if(today>=st)en=today;draw()};
+    sh.querySelectorAll('[data-dpm]').forEach(b=>b.onclick=()=>{if(!st)return;const d=new Date(st+'T12:00:00');d.setMonth(d.getMonth()+(+b.dataset.dpm));d.setDate(d.getDate()-1);en=ymd(d);cm=en.slice(0,7);draw()});
+    if($('dpS'))$('dpS').onclick=()=>{st='';en='';draw()};
+    if($('dpE'))$('dpE').onclick=()=>{if(st){en='';draw()}};
+    $('dpX').onclick=()=>{if(st||en){st='';en='';draw()}else closeSheet()};
+    $('dpOk').onclick=()=>{closeSheet();o.onOk(st,o.range?en:'')};
+  };
+  draw();showSheet()}
 function renderEquipe(){
   const act=S.collabs.filter(c=>!ended(c)),old=S.collabs.filter(c=>ended(c));
   return `<div class="egrid"><section class="card"><div class="sh"><h2>Équipe active</h2><span class="muted" style="font-size:12px">${act.length} pers.</span></div>
@@ -1751,7 +1810,7 @@ function renderEquipe(){
     <div class="mrow"><input class="in" id="nName" placeholder="NOM Prénom"><label class="hk"><input class="in" id="nCt" type="number" inputmode="decimal" step="0.5" min="0" value="35" onfocus="this.select()"><em>h</em></label></div>
     <div class="mrow3"><select class="in" id="nType">${CTYPES.map(t=>`<option>${t}</option>`).join('')}</select>${restSel(NEWW,'id="nRest"')}</div>
     <div id="nWorkW">${workChips(NEWW,'data-nwk="1"')}</div>
-    <div class="mdates" id="nDates"><label class="dl" id="nStartL"><span>Début du contrat</span><input class="in" type="date" id="nStart"></label><label class="dl" id="nEndL"><span>Fin du contrat</span><input class="in" type="date" id="nEnd"></label></div>
+    <div class="mdates" id="nDates"><input type="hidden" id="nStart"><input type="hidden" id="nEnd"><button type="button" class="dbtn" id="nDateBtn">📅 <span></span></button></div>
     <button class="btn full" id="addBtn" style="margin-top:10px">Ajouter à l'équipe</button>
     <p class="hint">Pour un CDD, un intérim ou une alternance, la personne n'apparaît que sur les jours couverts par son contrat, et son contrat hebdo est proratisé aux jours d'ouverture couverts.</p>
   </section>
@@ -2341,15 +2400,17 @@ function bind(){
       c.work=c.work.includes(i)?c.work.filter(x=>x!==i):[...c.work,i].sort((a,b)=>a-b);save();render()});
     $('nRest').onchange=e=>{const v=e.target.value;NEWW=v==='w'?{rest:'',work:NEWW.work||[]}:{rest:v===''?'':+v};$('nWorkW').innerHTML=workChips(NEWW,'data-nwk="1"');bindNW()};
     const bindNW=()=>document.querySelectorAll('[data-nwk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.wi;NEWW.work=NEWW.work.includes(i)?NEWW.work.filter(x=>x!==i):[...NEWW.work,i].sort((a,b)=>a-b);$('nWorkW').innerHTML=workChips(NEWW,'data-nwk="1"');bindNW()});bindNW();
-    document.querySelectorAll('[data-s]').forEach(x=>x.onchange=()=>{const c=byId(x.dataset.s);c.start=x.value||'';if(c.end&&c.start&&c.end<c.start){toast('La fin est avant le début')}save();render()});
-    document.querySelectorAll('[data-e]').forEach(x=>x.onchange=()=>{const c=byId(x.dataset.e);c.end=x.value||'';if(c.end&&c.start&&c.end<c.start){toast('La fin est avant le début')}save();render();if(ended(c))toast(c.name+' passe dans l\'historique')});
+    document.querySelectorAll('[data-dpk]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.dpk);const fx=fixedT(c);
+      openDatePick({title:fx?'Contrat '+(c.type||'')+' · '+c.name:'Arrivée · '+c.name,label:'Arrivée',range:fx,start:c.start||'',end:fx?c.end||'':'',
+        onOk:(a,z)=>{c.start=a;if(fx)c.end=z;save();render();if(fx&&ended(c))toast(c.name+' passe dans l\'historique');else toast('Dates enregistrées')}})});
     document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=S.collabs.findIndex(c=>c.id===b.dataset.up);let j=i-1;while(j>=0&&ended(S.collabs[j]))j--;if(j>=0){const [m]=S.collabs.splice(i,1);S.collabs.splice(j,0,m);save();render()}});
     document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;if(armed===id){const i=S.collabs.findIndex(c=>c.id===id);const n=S.collabs[i].name;S.collabs.splice(i,1);armed=null;save();render();toast(n+' supprimé(e)')}else{armed=id;render();setTimeout(()=>{if(armed===id){armed=null;if(view==='equipe')render()}},3500)}});
-    const tog=()=>{const cdi=$('nType').value==='CDI';$('nEndL').style.display=cdi?'none':'';$('nStartL').querySelector('span').textContent=cdi?'Arrivée (facultatif)':'Début du contrat'};
+    const tog=()=>{const t=$('nType').value,cdi=t==='CDI';if(cdi)$('nEnd').value='';$('nDateBtn').querySelector('span').innerHTML=dateBtnLabel({type:t,start:$('nStart').value,end:$('nEnd').value})};
+    $('nDateBtn').onclick=()=>{const t=$('nType').value,fx=t!=='CDI';openDatePick({title:fx?'Dates du contrat '+t:'Date d\'arrivée',label:'Arrivée',range:fx,start:$('nStart').value,end:$('nEnd').value,onOk:(a,z)=>{$('nStart').value=a;$('nEnd').value=z;tog()}})};
     $('nType').onchange=tog;tog();
     $('addBtn').onclick=()=>{const n=$('nName').value.trim();if(!n){$('nName').focus();return}
       const t=$('nType').value,st=$('nStart').value||'',en=t!=='CDI'?($('nEnd').value||''):'';
-      if(t!=='CDI'&&!en){toast('Indique la date de fin du contrat '+t);$('nEnd').focus();return}
+      if(t!=='CDI'&&!en){toast('Indique la date de fin du contrat '+t);$('nDateBtn').click();return}
       if(st&&en&&en<st){toast('La fin est avant le début');return}
       const rv=$('nRest').value;if(rv==='w'&&!(NEWW.work||[]).length){toast('Choisis ses jours de travail');return}
       S.collabs.push({id:'c'+Date.now(),name:n,contract:Math.max(0,+$('nCt').value||0),type:t,start:st,end:en,rest:rv===''||rv==='w'?'':+rv,...(rv==='w'?{work:NEWW.work.slice()}:{})});NEWW={rest:''};save();render();
