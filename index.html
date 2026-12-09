@@ -763,6 +763,19 @@ button.trw:hover{background:rgba(236,164,64,.06)}
 
 td.cell.hcx{background:repeating-linear-gradient(135deg,rgba(20,26,46,.035) 0 6px,transparent 6px 12px)!important}
 .prr{display:block;font-size:9px;color:var(--mut);font-weight:500}
+
+/* jours de travail fixes */
+.mwork{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mut);font-weight:600}
+.wdc{display:flex;gap:4px}
+.wd{min-width:38px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;font:inherit;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer;transition:background-color 150ms ease,color 150ms ease}
+.wd.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.wd:active{transform:scale(.97)}
+.mwork small{font-weight:500}
+@media (min-width:900px){
+  .egrid .mem2 .mwork{grid-column:1/-1;margin-top:0}
+  .egrid>section:nth-child(2) #nWorkW{grid-column:1/-1}.egrid>section:nth-child(2) #nWorkW:empty{display:none}
+}
+@media (min-width:900px){.egrid .mem2 .mfoot>:first-child{grid-column:5;grid-row:1}.egrid .mem2 .acts{grid-column:6;grid-row:1}.egrid .mem2 .mwork{grid-row:3}}
 </style>
 </head>
 <body>
@@ -1361,6 +1374,14 @@ function ctW(c,w){w=w||WK();const ct=+c.contract||0;if(!ct)return 0;const a=w.mo
   const cov=open.filter(i=>{const d=addDays(a,i);return inRange(c,d,d)}).length;
   return Math.round(ct*cov/open.length*4)/4}
 function ctNote(c,w){const ct=+c.contract||0,x=ctW(c,w);return Math.abs(x-ct)>.01?`contrat ${fh(ct)}/sem. proratisé aux jours sous contrat`:''}
+/* jours de travail fixes (temps partiel) ou jour de repos fixe */
+const hasWork=c=>Array.isArray(c.work)&&c.work.length>0;
+function offDay(c,i){if(hasWork(c))return !c.work.includes(i);return c.rest!==undefined&&c.rest!==''&&+c.rest===i}
+const workTxt=c=>hasWork(c)?c.work.slice().sort((a,b)=>a-b).map(i=>SH[i].toLowerCase()+'.').join(' '):'';
+function restSel(c,attr){const v=Array.isArray(c.work)?'w':String(c.rest??'');
+  return `<select class="in mrest${v!==''?' on':''}" ${attr} aria-label="Repos fixe ou jours de travail">${['','0','1','2','3','4','5','6','w'].map(x=>`<option value="${x}" ${v===x?'selected':''}>${x===''?'Repos variable':x==='w'?'Jours fixes':'Repos le '+DAYS[+x].toLowerCase()}</option>`).join('')}</select>`}
+function workChips(c,attr){if(!Array.isArray(c.work))return '';const w=c.work;
+  return `<div class="mwork"><span>Travaille le</span><div class="wdc">${SH.map((x,i)=>`<button type="button" class="wd ${w.includes(i)?'on':''}" ${attr} data-wi="${i}" aria-pressed="${w.includes(i)}">${x}</button>`).join('')}</div><small>${w.length?w.length+' j/sem.':'Choisis les jours'}</small></div>`}
 function outDay(c,i){const d=addDays(WK().monday,i);return !inRange(c,d,d)}
 const ended=c=>fixedT(c)&&c.end&&c.end<todayK();
 const dLong=k=>{const d=new Date(k+'T12:00:00');return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()};
@@ -1397,7 +1418,7 @@ function dayAlerts(i){
     const nop=!(e.pd&&e.pf);
     if(nop&&dur(e)>6)out.push(['warn',n+' : '+fh(dur(e))+' sans pause (pause obligatoire au-delà de 6h)']);
     if(toM(e.f)-toM(e.d)>600)out.push(['warn',n+' : amplitude supérieure à 10h']);
-    if(c.rest!==undefined&&c.rest!==''&&+c.rest===i)out.push(['warn',n+' : planifié(e) sur son jour de repos fixe ('+DAYS[i].toLowerCase()+')']);
+    if(offDay(c,i))out.push(['warn',hasWork(c)?n+' : planifié(e) hors de ses jours de travail ('+workTxt(c)+')':n+' : planifié(e) sur son jour de repos fixe ('+DAYS[i].toLowerCase()+')']);
     const pv=i>0?P(c)[i-1]:null;
     if(pv&&COUNT.has(pv.s)&&pv.f&&e.d&&toM(e.d)+1440-toM(pv.f)<660)out.push(['warn',n+' : moins de 11h de repos depuis la veille']);
   });
@@ -1690,10 +1711,12 @@ let armed=null;
 function memCard(c,first){const fx=fixedT(c);
   return `<div class="mem2 ${ended(c)?'old':''}">
     <div class="mrow"><input class="in" data-n="${c.id}" value="${esc(c.name)}" aria-label="Nom"><label class="hk"><input class="in" data-k="${c.id}" type="number" inputmode="decimal" step="0.5" min="0" value="${c.contract}" aria-label="Contrat (h)"><em>h</em></label></div>
-    <div class="mrow3"><select class="in" data-t="${c.id}" aria-label="Type de contrat">${CTYPES.map(t=>`<option ${((c.type||'CDI')===t)?'selected':''}>${t}</option>`).join('')}</select><select class="in mrest${c.rest!==undefined&&c.rest!==''?' on':''}" data-rest="${c.id}" aria-label="Jour de repos fixe">${['','0','1','2','3','4','5','6'].map(v=>`<option value="${v}" ${String(c.rest??'')===v?'selected':''}>${v===''?'Repos variable':'Repos le '+DAYS[+v].toLowerCase()}</option>`).join('')}</select></div>
+    <div class="mrow3"><select class="in" data-t="${c.id}" aria-label="Type de contrat">${CTYPES.map(t=>`<option ${((c.type||'CDI')===t)?'selected':''}>${t}</option>`).join('')}</select>${restSel(c,`data-rest="${c.id}"`)}</div>
+    ${workChips(c,`data-wk="${c.id}"`)}
       <div class="mdates"><label class="dl"><span>${fx?'Début du contrat':'Arrivée (facultatif)'}</span><input class="in" type="date" data-s="${c.id}" value="${c.start||''}"></label>${fx?`<label class="dl"><span>Fin du contrat</span><input class="in" type="date" data-e="${c.id}" value="${c.end||''}"></label>`:''}</div>
     <div class="mfoot">${cBadge(c)||'<span></span>'}<div class="acts"><button class="ib" data-cal="${c.id}" aria-label="Calendrier">📅</button><button class="ib" data-up="${c.id}" ${first?'disabled style="opacity:.3"':''}>↑</button><button class="ib del ${armed===c.id?'arm':''}" data-del="${c.id}">${armed===c.id?'Supprimer ?':'✕'}</button></div></div>
   </div>`}
+let NEWW={rest:''};
 function renderEquipe(){
   const act=S.collabs.filter(c=>!ended(c)),old=S.collabs.filter(c=>ended(c));
   return `<div class="egrid"><section class="card"><div class="sh"><h2>Équipe active</h2><span class="muted" style="font-size:12px">${act.length} pers.</span></div>
@@ -1701,7 +1724,8 @@ function renderEquipe(){
   </section>
   <section class="card"><div class="sh"><h2>Ajouter un collaborateur</h2></div>
     <div class="mrow"><input class="in" id="nName" placeholder="NOM Prénom"><label class="hk"><input class="in" id="nCt" type="number" inputmode="decimal" step="0.5" min="0" value="35" onfocus="this.select()"><em>h</em></label></div>
-    <div class="mrow3"><select class="in" id="nType">${CTYPES.map(t=>`<option>${t}</option>`).join('')}</select><select class="in mrest" id="nRest" aria-label="Jour de repos fixe"><option value="">Repos variable</option>${DAYS.map((d,i)=>`<option value="${i}">Repos le ${d.toLowerCase()}</option>`).join('')}</select></div>
+    <div class="mrow3"><select class="in" id="nType">${CTYPES.map(t=>`<option>${t}</option>`).join('')}</select>${restSel(NEWW,'id="nRest"')}</div>
+    <div id="nWorkW">${workChips(NEWW,'data-nwk="1"')}</div>
     <div class="mdates" id="nDates"><label class="dl" id="nStartL"><span>Début du contrat</span><input class="in" type="date" id="nStart"></label><label class="dl" id="nEndL"><span>Fin du contrat</span><input class="in" type="date" id="nEnd"></label></div>
     <button class="btn full" id="addBtn" style="margin-top:10px">Ajouter à l'équipe</button>
     <p class="hint">Pour un CDD, un intérim ou une alternance, la personne n'apparaît que sur les jours couverts par son contrat, et son contrat hebdo est proratisé aux jours d'ouverture couverts.</p>
@@ -2280,7 +2304,13 @@ function bind(){
     document.querySelectorAll('[data-n]').forEach(x=>x.onchange=()=>{const v=x.value.trim();if(v){byId(x.dataset.n).name=v;save();renderHeader()}});
     document.querySelectorAll('[data-k]').forEach(x=>x.onchange=()=>{byId(x.dataset.k).contract=Math.max(0,+x.value||0);save()});
     document.querySelectorAll('[data-t]').forEach(x=>x.onchange=()=>{const c=byId(x.dataset.t);c.type=x.value;save();render()});
-    document.querySelectorAll('[data-rest]').forEach(x=>x.onchange=()=>{const c=byId(x.dataset.rest);c.rest=x.value===''?'':+x.value;save();render();if(c.rest!=='')toast(c.name.split(' ').slice(-1)[0]+' : repos fixe le '+DAYS[c.rest].toLowerCase())});
+    document.querySelectorAll('[data-rest]').forEach(x=>x.onchange=()=>{const c=byId(x.dataset.rest);
+      if(x.value==='w'){c.rest='';if(!Array.isArray(c.work))c.work=[]}else{delete c.work;c.rest=x.value===''?'':+x.value}
+      save();render();if(c.rest!==''&&c.rest!==undefined)toast(c.name.split(' ').slice(-1)[0]+' : repos fixe le '+DAYS[c.rest].toLowerCase())});
+    document.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.wk);const i=+b.dataset.wi;c.work=c.work||[];
+      c.work=c.work.includes(i)?c.work.filter(x=>x!==i):[...c.work,i].sort((a,b)=>a-b);save();render()});
+    $('nRest').onchange=e=>{const v=e.target.value;NEWW=v==='w'?{rest:'',work:NEWW.work||[]}:{rest:v===''?'':+v};$('nWorkW').innerHTML=workChips(NEWW,'data-nwk="1"');bindNW()};
+    const bindNW=()=>document.querySelectorAll('[data-nwk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.wi;NEWW.work=NEWW.work.includes(i)?NEWW.work.filter(x=>x!==i):[...NEWW.work,i].sort((a,b)=>a-b);$('nWorkW').innerHTML=workChips(NEWW,'data-nwk="1"');bindNW()});bindNW();
     document.querySelectorAll('[data-s]').forEach(x=>x.onchange=()=>{const c=byId(x.dataset.s);c.start=x.value||'';if(c.end&&c.start&&c.end<c.start){toast('La fin est avant le début')}save();render()});
     document.querySelectorAll('[data-e]').forEach(x=>x.onchange=()=>{const c=byId(x.dataset.e);c.end=x.value||'';if(c.end&&c.start&&c.end<c.start){toast('La fin est avant le début')}save();render();if(ended(c))toast(c.name+' passe dans l\'historique')});
     document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=S.collabs.findIndex(c=>c.id===b.dataset.up);let j=i-1;while(j>=0&&ended(S.collabs[j]))j--;if(j>=0){const [m]=S.collabs.splice(i,1);S.collabs.splice(j,0,m);save();render()}});
@@ -2291,7 +2321,8 @@ function bind(){
       const t=$('nType').value,st=$('nStart').value||'',en=t!=='CDI'?($('nEnd').value||''):'';
       if(t!=='CDI'&&!en){toast('Indique la date de fin du contrat '+t);$('nEnd').focus();return}
       if(st&&en&&en<st){toast('La fin est avant le début');return}
-      const rv=$('nRest').value;S.collabs.push({id:'c'+Date.now(),name:n,contract:Math.max(0,+$('nCt').value||0),type:t,start:st,end:en,rest:rv===''?'':+rv});save();render();
+      const rv=$('nRest').value;if(rv==='w'&&!(NEWW.work||[]).length){toast('Choisis ses jours de travail');return}
+      S.collabs.push({id:'c'+Date.now(),name:n,contract:Math.max(0,+$('nCt').value||0),type:t,start:st,end:en,rest:rv===''||rv==='w'?'':+rv,...(rv==='w'?{work:NEWW.work.slice()}:{})});NEWW={rest:''};save();render();
       toast(n+' ajouté(e)'+(en&&en<WK().monday?' (hors de cette semaine)':st&&st>addDays(WK().monday,6)?' (à partir du '+dLong(st)+')':''))};
   }
   if(view==='reglages'){
@@ -2655,7 +2686,7 @@ function optContext(o){
   const dayW=days.map((d,i)=>!d?0:(caN>=Math.max(2,nOpen-1)&&ca[i]?Math.max(.6,Math.min(2.2,ca[i]/(caSum/caN))):1));
   const people=team.map(c=>{const pl=P(c);
     const fixed=pl.map((e,i)=>o.keepAbs&&e&&!['T','R'].includes(e.s)&&days[i]);
-    const avail=days.map((d,i)=>!!d&&!outDay(c,i)&&!fixed[i]&&!(c.rest!==undefined&&c.rest!==''&&+c.rest===i));
+    const avail=days.map((d,i)=>!!d&&!outDay(c,i)&&!fixed[i]&&!offDay(c,i));
     const absN=fixed.filter(Boolean).length;
     const cw=ctW(c);let target=Math.max(0,cw-absN*(+c.contract||0)/5);target=Math.round(target*4)/4;
     return {c,avail,target,fixed}});
