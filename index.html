@@ -776,6 +776,31 @@ td.cell.hcx{background:repeating-linear-gradient(135deg,rgba(20,26,46,.035) 0 6p
   .egrid>section:nth-child(2) #nWorkW{grid-column:1/-1}.egrid>section:nth-child(2) #nWorkW:empty{display:none}
 }
 @media (min-width:900px){.egrid .mem2 .mfoot>:first-child{grid-column:5;grid-row:1}.egrid .mem2 .acts{grid-column:6;grid-row:1}.egrid .mem2 .mwork{grid-row:3}}
+
+/* Suivi (ex-Multi) */
+.mseg button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px}.mseg button b{font-size:13.5px}.mseg button small{font-size:11px;color:var(--mut);font-weight:500}
+.mintro{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.mintro .mi{font-size:22px;line-height:1}.mintro>div:nth-child(2){flex:1;min-width:220px}
+.mintro b{font-size:14px}.mintro p{margin:3px 0 0;font-size:12.5px;color:var(--mut);line-height:1.45}.mintro .chips{align-self:center}
+.cntl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:8px}
+.cnt{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.7);padding:10px 12px;font:inherit;color:inherit;cursor:pointer;transition:border-color 150ms ease}
+@media (hover:hover) and (pointer:fine){.cnt:hover{border-color:rgba(124,108,242,.45)}}
+.cnth b{display:block;font-size:13.5px}.cnth small{font-size:11px;color:var(--mut)}
+.cntbar{position:relative;height:8px;border-radius:4px;background:rgba(20,26,46,.06)}
+.cntbar .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:rgba(20,26,46,.3)}
+.cntbar .v{position:absolute;top:0;bottom:0;border-radius:4px}.cntbar .v.pos{background:var(--g)}.cntbar .v.neg{background:var(--bad)}
+.cntv{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.cntv b{font-size:17px}.cntv small{font-size:11px;color:var(--mut)}
+.cntv.pos b{color:var(--g)}.cntv.neg b{color:var(--bad)}.cntv.eq b{color:var(--ink)}
+.mb .mbv{font-size:10.5px;font-weight:700;white-space:nowrap}.mbv.ok{color:var(--g)}.mbv.under{color:#c9781f}.mbv.over{color:#6a58d8}.mbv.emp{color:var(--mut)}
+.mbh.ok{background:rgba(46,160,110,.75)!important}.mbh.under{background:#e9a54d!important}.mbh.over{background:#8d7ef3!important}
+.mb.cur .mbt{outline:2px solid var(--ink);outline-offset:2px}
+.mbc{background:var(--ink)!important;height:2px!important;left:-2px!important;right:-2px!important}
+.wcl2{margin-top:10px;display:flex;flex-direction:column}
+.wc2{display:grid;grid-template-columns:1.3fr 1fr 1fr .8fr;gap:8px;align-items:center;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:13px;color:inherit;text-align:right;cursor:pointer}
+.wc2>span:first-child{text-align:left}.wc2 small{display:block;font-size:10.5px;color:var(--mut)}.wc2 em{font-style:normal;font-size:11px;font-weight:600;margin-left:4px}
+.wc2 em.pos{color:#6a58d8}.wc2 em.neg{color:#c9781f}
+.wc2.cur{background:rgba(124,108,242,.06);border-radius:8px}
+.wc2.hd{cursor:default;font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding-top:0}
+@media (hover:hover) and (pointer:fine){.wc2:not(.hd):hover{background:rgba(20,26,46,.03)}}
 </style>
 </head>
 <body>
@@ -796,7 +821,7 @@ td.cell.hcx{background:repeating-linear-gradient(135deg,rgba(20,26,46,.035) 0 6p
 <nav><div class="in2">
   <button data-v="jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Jour</button>
   <button data-v="semaine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Semaine</button>
-  <button data-v="multi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>Multi</button>
+  <button data-v="multi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>Suivi</button>
   <button data-v="equipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 15.4c1.6.6 2.6 2 3 4.6"/></svg>Équipe</button>
   <button data-v="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Réglages</button>
 </div></nav>
@@ -1447,7 +1472,7 @@ function renderHeader(){
   const a=dateOf(0),b=dateOf(6);
   document.getElementById('hWeek').innerHTML='Semaine '+WK().week+' <span class="hd">'+dFR(a)+' – '+dFR(b)+'</span>';
   document.getElementById('hTot').textContent=fh(TEAM().reduce((a,c)=>a+weekOf(c),0));
-  if(view==='multi'){const ks2=multiKeys();document.getElementById('hWeek').innerHTML='Multi-semaines <span class="hd">'+ks2.length+' sem.</span>';
+  if(view==='multi'){const ks2=multiKeys();document.getElementById('hWeek').innerHTML='Suivi <span class="hd">'+ks2.length+' semaine'+(ks2.length>1?'s':'')+'</span>';
     document.getElementById('hTot').textContent=fh(ks2.reduce((a,k)=>a+weekStats(k).h,0));}
   const dd=document.getElementById('days');
   dd.style.display=view==='jour'?'flex':'none';
@@ -1712,7 +1737,7 @@ function memCard(c,first){const fx=fixedT(c);
   return `<div class="mem2 ${ended(c)?'old':''}">
     <div class="mrow"><input class="in" data-n="${c.id}" value="${esc(c.name)}" aria-label="Nom"><label class="hk"><input class="in" data-k="${c.id}" type="number" inputmode="decimal" step="0.5" min="0" value="${c.contract}" aria-label="Contrat (h)"><em>h</em></label></div>
     <div class="mrow3"><select class="in" data-t="${c.id}" aria-label="Type de contrat">${CTYPES.map(t=>`<option ${((c.type||'CDI')===t)?'selected':''}>${t}</option>`).join('')}</select>${restSel(c,`data-rest="${c.id}"`)}</div>
-    ${workChips(c,`data-wk="${c.id}"`)}
+    ${workChips(c,`data-wkd="${c.id}"`)}
       <div class="mdates"><label class="dl"><span>${fx?'Début du contrat':'Arrivée (facultatif)'}</span><input class="in" type="date" data-s="${c.id}" value="${c.start||''}"></label>${fx?`<label class="dl"><span>Fin du contrat</span><input class="in" type="date" data-e="${c.id}" value="${c.end||''}"></label>`:''}</div>
     <div class="mfoot">${cBadge(c)||'<span></span>'}<div class="acts"><button class="ib" data-cal="${c.id}" aria-label="Calendrier">📅</button><button class="ib" data-up="${c.id}" ${first?'disabled style="opacity:.3"':''}>↑</button><button class="ib del ${armed===c.id?'arm':''}" data-del="${c.id}">${armed===c.id?'Supprimer ?':'✕'}</button></div></div>
   </div>`}
@@ -1746,11 +1771,11 @@ function weekStats(k){const w=S.weeks[k];const a=k,b=addDays(k,6);
   const h=team.reduce((x,c)=>x+hrs(c),0),ct=team.reduce((x,c)=>x+ctW(c,w),0);
   const hn=team.reduce((x,c)=>x+(w.plan[c.id]||[]).reduce((y,e)=>y+hnp(e),0),0),hp=Math.max(0,h-hn);
   const sumCA=f=>{const v=(w.ca||[]).map(d=>d&&d[f]).filter(x=>x!=null);return v.length?v.reduce((x,y)=>x+y,0):null};
-  return {k,w,team,hrs,h,hn,hp,ct,obj:sumCA('obj'),n1:sumCA('n1')};}
+  return {k,w,team,hrs,h,hn,hp,ct,empty:h<0.01,obj:sumCA('obj'),n1:sumCA('n1')};}
 const sgn=v=>v>0.001?'pos':v<-0.001?'neg':'';
 let mMode='syn',calMonth=null,calPerson=null;
 try{mMode=localStorage.getItem(KEY+'-mm')||'syn'}catch(e){}
-function multiSeg(){return `<div class="seg2"><button class="${mMode==='syn'?'on':''}" data-mm="syn">Synthèse</button><button class="${mMode==='cal'?'on':''}" data-mm="cal">Calendrier</button></div>`}
+function multiSeg(){return `<div class="seg2 mseg"><button class="${mMode==='syn'?'on':''}" data-mm="syn"><b>Heures & contrats</b><small>Toute l'équipe, semaine par semaine</small></button><button class="${mMode==='cal'?'on':''}" data-mm="cal"><b>Calendrier</b><small>Le mois d'un collaborateur</small></button></div>`}
 const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 function renderMulti(){return multiSeg()+(mMode==='cal'?renderCal():renderSyn())}
 function renderCal(){
@@ -1781,6 +1806,7 @@ function renderCal(){
     k=addDays(k,7);}
   const ct=+c.contract||0;
   return `<section class="card">
+    <p class="hint" style="margin-top:0">Choisis un collaborateur pour voir son planning mois par mois et ses heures par semaine.</p>
     <div class="pch">${pchips}</div>
     <div class="cnav"><button class="wb" id="cPrev" aria-label="Mois précédent">‹</button><h2>${MOIS[Mo-1]} ${Y}</h2><button class="wb" id="cNext" aria-label="Mois suivant">›</button></div>
     <div class="chead">${SH.map(x=>`<span>${x[0]}</span>`).join('')}<span class="cws0">Sem.</span></div>
@@ -1794,46 +1820,50 @@ function renderCal(){
   </section>`;
 }
 function renderSyn(){
-  const ks=multiKeys();const st=ks.map(weekStats);
+  const ks=multiKeys();const all=ks.map(weekStats);const st=all.filter(x=>!x.empty);const vide=all.filter(x=>x.empty);
   const n=st.length;const H=st.reduce((a,x)=>a+x.h,0),CT=st.reduce((a,x)=>a+x.ct,0);
   const objW=st.filter(x=>x.obj!=null);const OBJ=objW.reduce((a,x)=>a+x.obj,0),HO=objW.reduce((a,x)=>a+x.hp,0);
-  const maxH=Math.max(1,...st.map(x=>Math.max(x.h,x.ct)));
   const chips=[['4','4 sem.'],['8','8 sem.'],['12','12 sem.'],['all','Tout']].map(([v,l])=>`<button class="chip ${mRange===v?'on':''}" data-mr="${v}">${l}</button>`).join('');
-  const bars=st.map(x=>`<button class="mb ${x.k===S.cur?'cur':''}" data-wk="${x.k}" title="S${x.w.week} : ${fh(x.h)}">
-      <span class="mbt"><i class="mbh" style="height:${x.h/maxH*100}%"></i><i class="mbc" style="bottom:${x.ct/maxH*100}%"></i></span><small>S${x.w.week}</small></button>`).join('');
-  const cards=st.slice().reverse().map(x=>{const d0=new Date(x.k+'T12:00:00'),d6=new Date(addDays(x.k,6)+'T12:00:00');const ec=x.h-x.ct;
-    const prod=div(x.obj,x.hp);const on1=x.obj&&x.n1?x.obj/x.n1-1:null;
-    return `<button class="wc ${x.k===S.cur?'cur':''}" data-wk="${x.k}">
-      <div class="wch"><b>Semaine ${x.w.week}</b><span>${dFR(d0)} – ${dFR(d6)}</span>${x.k===S.cur?'<em>Ouverte</em>':''}</div>
-      <div class="wcg">
-        <div><small>Heures</small><b>${fh(x.h)}</b></div>
-        <div><small>Écart contrats</small><b class="${sgn(ec)}">${Math.abs(ec)<0.01?'=':fe(ec)}</b></div>
-        <div><small>Objectif CA</small><b>${x.obj==null?'—':eur(x.obj)}</b></div>
-        <div><small>Productivité</small><b>${prod==null?'—':eurh(prod)}</b></div>
-      </div>
-      <div class="wcf">${x.team.length} pers.${on1!=null?` · objectif vs N-1 <span class="${sgn(on1)}">${pct(on1)}</span>`:''}</div>
-    </button>`}).join('');
-  // tableau personnes × semaines
+  const intro=`<section class="card mintro"><div class="mi">📊</div><div><b>À quoi sert le suivi ?</b><p>Vérifier sur plusieurs semaines que chacun fait ses heures de contrat : le <b>compteur</b> cumule les heures en plus (+) ou en moins (−). Tu y suis aussi l'objectif CA et la productivité de la période.</p></div><div class="chips">${chips}</div></section>`;
+  if(!n)return intro+`<section class="card"><p class="muted" style="margin:0">Aucune semaine planifiée sur la période. Crée ou importe des semaines pour voir le suivi.</p></section>`;
+  // compteurs
   const people=S.collabs.filter(c=>st.some(x=>x.team.includes(c)));
-  const head=`<tr><th>Collaborateur</th>${st.map(x=>`<th class="${x.k===S.cur?'curc':''}">S${x.w.week}</th>`).join('')}<th>Solde</th></tr>`;
-  const rows=people.map(c=>{let bal=0;
-    const cells=st.map(x=>{if(!x.team.includes(c))return `<td class="na">—</td>`;const h=x.hrs(c),e=h-ctW(c,x.w);bal+=e;
-      return `<td class="${x.k===S.cur?'curc':''}"><b>${fh(h)}</b><small class="${sgn(e)}">${Math.abs(e)<0.01?'=':fe(e)}</small></td>`}).join('');
-    return `<tr><td><b>${esc(c.name)}</b><small class="muted">${c.type&&c.type!=='CDI'?c.type+' · ':''}${fh(+c.contract||0)}/sem.</small></td>${cells}<td class="bal ${sgn(bal)}"><b>${Math.abs(bal)<0.01?'=':fe(bal)}</b></td></tr>`}).join('');
-  const foot=`<tr class="foot"><td>Total</td>${st.map(x=>`<td class="${x.k===S.cur?'curc':''}">${fh(x.h)}</td>`).join('')}<td class="${sgn(H-CT)}">${Math.abs(H-CT)<0.01?'=':fe(H-CT)}</td></tr>`;
-  return `<section class="card"><div class="sh"><h2>Période</h2><div class="chips">${chips}</div></div>
+  const cnt=people.map(c=>{let bal=0,h=0,ct=0;st.forEach(x=>{if(!x.team.includes(c))return;const hh2=x.hrs(c),cc=ctW(c,x.w);h+=hh2;ct+=cc;bal+=hh2-cc});return {c,bal,h,ct}});
+  const maxB=Math.max(1,...cnt.map(x=>Math.abs(x.bal)));
+  const ccards=cnt.map(x=>{const cls=Math.abs(x.bal)<0.01?'eq':x.bal>0?'pos':'neg';const w=Math.min(50,Math.abs(x.bal)/maxB*50);
+    return `<button class="cnt" data-cal="${x.c.id}" title="Voir le calendrier de ${esc(x.c.name)}"><div class="cnth"><b>${esc(x.c.name)}</b><small>${x.c.type&&x.c.type!=='CDI'?x.c.type+' · ':''}${fh(+x.c.contract||0)}/sem.</small></div>
+      <div class="cntbar"><i class="mid"></i><i class="v ${cls}" style="${x.bal>=0?'left:50%':'right:50%'};width:${w}%"></i></div>
+      <div class="cntv ${cls}"><b>${cls==='eq'?'À jour':fe(x.bal)}</b><small>${fh(x.h)} faites / ${fh(x.ct)} prévues</small></div></button>`}).join('');
+  // graphique heures vs contrats
+  const maxH=Math.max(1,...all.map(x=>Math.max(x.h,x.ct)));
+  const bars=all.map(x=>{const ec=x.h-x.ct,tone=x.empty?'emp':Math.abs(ec)<0.5?'ok':ec>0?'over':'under';
+    return `<button class="mb ${x.k===S.cur?'cur':''}" data-wk="${x.k}" title="S${x.w.week} : ${x.empty?'pas encore planifiée':fh(x.h)+' planifiées pour '+fh(x.ct)+' de contrats'}">
+      <span class="mbv ${tone}">${x.empty?'—':Math.abs(ec)<0.01?'=':fe(ec)}</span>
+      <span class="mbt"><i class="mbh ${tone}" style="height:${x.h/maxH*100}%"></i><i class="mbc" style="bottom:${x.ct/maxH*100}%"></i></span><small>S${x.w.week}</small></button>`}).join('');
+  const cards=all.slice().reverse().map(x=>{const d0=new Date(x.k+'T12:00:00'),d6=new Date(addDays(x.k,6)+'T12:00:00');const ec=x.h-x.ct;
+    const prod=div(x.obj,x.hp);
+    return `<button class="wc2 ${x.k===S.cur?'cur':''}" data-wk="${x.k}"><span><b>S${x.w.week}</b><small>${dFR(d0)} – ${dFR(d6)}</small></span>
+      ${x.empty?'<span class="muted">à planifier</span>':`<span>${fh(x.h)} <em class="${sgn(ec)}">${Math.abs(ec)<0.01?'=':fe(ec)}</em></span><span>${x.obj==null?'—':eur(x.obj)}</span><span>${prod==null?'—':eurh(prod)}</span>`}</button>`}).join('');
+  return intro+`
+  <section class="card"><div class="sh"><h2>Compteur d'heures par collaborateur</h2><span class="muted" style="font-size:12px">heures faites − heures de contrat, cumulées</span></div>
+    <div class="cntl">${ccards}</div>
+    <div class="legend"><span><i style="background:var(--g)"></i>En avance (à récupérer)</span><span><i style="background:var(--bad)"></i>En retard (à rattraper)</span><span class="muted">Touche une personne pour voir son calendrier</span></div>
+  </section>
+  <section class="card"><div class="sh"><h2>Heures planifiées vs contrats</h2><span class="muted" style="font-size:12px">par semaine · touche pour ouvrir</span></div>
     <div class="tiles">
-      ${tile('Heures planifiées',fh(H),'hl',`${n} semaine${n>1?'s':''} · moy. ${fh(n?H/n:0)}/sem.`)}
-      ${tile('Écart vs contrats',Math.abs(H-CT)<0.01?'=':fe(H-CT),H-CT>0.01?'up':H-CT<-0.01?'down':'',`Contrats : ${fh(CT)}`)}
-      ${tile('Objectif CA',OBJ?eur(OBJ):'—','',objW.length&&objW.length<n?`sur ${objW.length} sem. saisie${objW.length>1?'s':''}`:'')}
-      ${tile('Productivité objectif',eurh(div(OBJ||null,HO)),'',HO?`${eur(OBJ)} ÷ ${fh(HO)}`:'Objectifs à saisir')}
+      ${tile('Heures planifiées',fh(H),'hl',`${n} semaine${n>1?'s':''} · moy. ${fh(H/n)}/sem.`)}
+      ${tile('Écart avec les contrats',Math.abs(H-CT)<0.01?'=':fe(H-CT),H-CT>0.01?'up':H-CT<-0.01?'down':'',`Contrats : ${fh(CT)}`)}
     </div>
     <div class="mbars">${bars}</div>
-    <div class="legend"><span><i style="background:var(--ink)"></i>Heures planifiées</span><span><i style="background:var(--c);height:3px;vertical-align:2px"></i>Heures des contrats</span></div>
+    <div class="legend"><span><i style="background:var(--g)"></i>Conforme</span><span><i style="background:#e29a3c"></i>Sous les contrats</span><span><i style="background:#7c6cf2"></i>Au-dessus</span><span><i style="background:var(--ink);height:3px;vertical-align:2px"></i>Heures des contrats</span>${vide.length?`<span class="muted">${vide.length} semaine${vide.length>1?'s':''} vide${vide.length>1?'s':''} non comptée${vide.length>1?'s':''}</span>`:''}</div>
   </section>
-  <section><div class="sh"><h2>Heures par personne</h2><span class="muted" style="font-size:12px">Solde = cumul des écarts</span></div>
-    <div class="tw"><table class="mt">${head}${rows}${foot}</table></div></section>
-  <section><div class="sh"><h2>Semaines</h2><span class="muted" style="font-size:12px">Touchez pour ouvrir</span></div><div class="wcl">${cards}</div></section>`;
+  <section class="card"><div class="sh"><h2>Chiffre d'affaires de la période</h2></div>
+    <div class="tiles">
+      ${tile('Objectif CA',OBJ?eur(OBJ):'—','hl',objW.length&&objW.length<n?`sur ${objW.length} sem. saisie${objW.length>1?'s':''}`:objW.length?'':'Objectifs à saisir dans la vue Semaine')}
+      ${tile('Productivité objectif',eurh(div(OBJ||null,HO)),'',HO?`${eur(OBJ)} ÷ ${fh(HO)} (hors HNP)`:'—')}
+    </div>
+    <div class="wcl2"><div class="wc2 hd"><span>Semaine</span><span>Heures · écart</span><span>Objectif CA</span><span>€/h</span></div>${cards}</div>
+  </section>`;
 }
 
 function renderReglages(){
@@ -2307,7 +2337,7 @@ function bind(){
     document.querySelectorAll('[data-rest]').forEach(x=>x.onchange=()=>{const c=byId(x.dataset.rest);
       if(x.value==='w'){c.rest='';if(!Array.isArray(c.work))c.work=[]}else{delete c.work;c.rest=x.value===''?'':+x.value}
       save();render();if(c.rest!==''&&c.rest!==undefined)toast(c.name.split(' ').slice(-1)[0]+' : repos fixe le '+DAYS[c.rest].toLowerCase())});
-    document.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.wk);const i=+b.dataset.wi;c.work=c.work||[];
+    document.querySelectorAll('[data-wkd]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.wkd);const i=+b.dataset.wi;c.work=c.work||[];
       c.work=c.work.includes(i)?c.work.filter(x=>x!==i):[...c.work,i].sort((a,b)=>a-b);save();render()});
     $('nRest').onchange=e=>{const v=e.target.value;NEWW=v==='w'?{rest:'',work:NEWW.work||[]}:{rest:v===''?'':+v};$('nWorkW').innerHTML=workChips(NEWW,'data-nwk="1"');bindNW()};
     const bindNW=()=>document.querySelectorAll('[data-nwk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.wi;NEWW.work=NEWW.work.includes(i)?NEWW.work.filter(x=>x!==i):[...NEWW.work,i].sort((a,b)=>a-b);$('nWorkW').innerHTML=workChips(NEWW,'data-nwk="1"');bindNW()});bindNW();
