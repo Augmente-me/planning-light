@@ -702,6 +702,14 @@ tr.foot.ca small.up{color:var(--g)}tr.foot.ca small.down{color:var(--bad)}
 .lghnp{background:repeating-linear-gradient(135deg,rgba(150,130,210,.6) 0 3px,rgba(150,130,210,.25) 3px 6px)!important;border:1px solid rgba(120,100,190,.75)}
 .chn{font-size:10px;font-weight:600;color:#6a58a6;margin-top:2px}
 .hnr td{color:#6a58a6;font-size:12px}
+
+button.trw{width:100%;background:none;border:0;border-bottom:1px solid rgba(20,26,46,.06);font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:8px}
+button.trw:hover{background:rgba(236,164,64,.06)}
+.tre{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;padding:2px}
+.trer{display:grid;grid-template-columns:90px 1fr 74px;gap:8px;align-items:center;font-size:13px;font-weight:600}
+.trer .in{text-align:right;padding:8px 10px}
+.trer i{position:static;height:24px;border-radius:6px;font-style:normal;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#7a4a10;background:rgba(20,26,46,.04);border:0}
+.trer i.l3{color:#fff}
 </style>
 </head>
 <body>
@@ -1457,25 +1465,55 @@ function parseTraffic(rows){
   days.forEach((d,i)=>{d.sort((a,b)=>a.t-b.t);if(!d.some(x=>x.v>0))days[i]=[]});
   const meta=rows.map(r=>nz((r||[])[0])).find(x=>/filtre|magasin/i.test(x))||'';
   return {days,meta:meta.split('\n').filter(l=>/magasin|temporel|saison|date/i.test(l)).map(l=>l.trim()).join(' · ').slice(0,200)}}
-function openTraffic(){
-  const sh=document.getElementById('sheet');let err='',busy=false;
-  const draw=()=>{const t=S.traffic;
-    const list=t?DAYS.map((nm,i)=>{const hs=HEAT(i);if(!hs.length)return `<div class="trw"><b>${nm.slice(0,3)}.</b><span class="muted">pas de trafic</span><span></span></div>`;
+function openTraffic(startDay){
+  const sh=document.getElementById('sheet');let err='',busy=false,ed=null,vals=null;
+  const lvlOf=(v,mx)=>{const r=mx?v/mx:0;return r>=TRAF_LV[2]?3:r>=TRAF_LV[1]?2:r>=TRAF_LV[0]?1:0};
+  const peakOf=rows=>{const sv=S.traffic.days[ed];S.traffic.days[ed]=rows;const ok=!!TRAF(ed),txt=ok?PEAKTXT(ed):'';S.traffic.days[ed]=sv;return txt};
+  const openDay=i=>{if(!S.traffic)S.traffic={src:'Saisie manuelle',days:Array.from({length:7},()=>[]),at:Date.now()};
+    ed=i;const cur=(S.traffic.days[i]||[]);const h=(WK().hours[i]||[]);
+    let a=h[0]?Math.floor(toM(h[0])/60)*60:540,b=h[1]?Math.ceil(toM(h[1])/60)*60:1200;
+    cur.forEach(x=>{a=Math.min(a,x.t);b=Math.max(b,x.t+60)});
+    vals=[];for(let t=a;t<b;t+=60){const x=cur.find(y=>y.t===t);vals.push({t,v:x?x.v:null,ca:x?x.ca:null})}};
+  const rowsOf=()=>vals.filter(x=>x.v!=null&&x.v>0).map(x=>({t:x.t,v:x.v,ca:x.ca}));
+  const live=()=>{const rows=rowsOf(),mx=Math.max(0,...rows.map(x=>x.v));
+    vals.forEach((x,k)=>{const el=document.getElementById('tl'+k);if(el){const l=x.v?lvlOf(x.v,mx):0;el.className='trc l'+l;el.textContent=['','Moyen','Fort','Très fort'][l]}});
+    const pk=document.getElementById('tPk');if(pk)pk.textContent=rows.length?'Pic '+peakOf(rows):'Pas de trafic : pic par défaut '+hh(OPT.peakA)+'–'+hh(OPT.peakB)};
+  const drawDay=()=>{const i=ed;
+    sh.innerHTML=`<div class="grab"></div><h3>Trafic du ${DAYS[i].toLowerCase()}</h3>
+      <p class="hint" style="margin-top:0">Visiteurs moyens par tranche horaire. Les couleurs et le pic du jour se recalculent en direct.</p>
+      <div class="trsrc" id="tPk" style="font-weight:600;color:#b8650f"></div>
+      <div class="tre">${vals.map((x,k)=>`<label class="trer"><span>${hh(fromM(x.t))}–${hh(fromM(x.t+60))}</span><input class="in" inputmode="decimal" data-tv="${k}" value="${x.v==null?'':String(Math.round(x.v*10)/10).replace('.',',')}" placeholder="0"><i id="tl${k}"></i></label>`).join('')}</div>
+      <div class="row2" style="margin-top:8px"><button class="btn ghost" id="tAddA">+ 1 h avant</button><button class="btn ghost" id="tAddB">+ 1 h après</button></div>
+      <div class="sbtns"><button class="btn ghost" id="tBack">Retour</button><button class="btn" id="tSave">Enregistrer</button></div>
+      <button class="btn ghost full" id="tClr" style="margin-top:8px">Effacer le trafic du ${DAYS[i].toLowerCase()}</button>`;
+    const $=id=>document.getElementById(id);
+    sh.querySelectorAll('[data-tv]').forEach(inp=>inp.oninput=()=>{const x=parseFloat(inp.value.replace(/\s/g,'').replace(',','.'));vals[+inp.dataset.tv].v=isNaN(x)?null:Math.max(0,x);live()});
+    $('tAddA').onclick=()=>{if(vals[0].t>360){vals.unshift({t:vals[0].t-60,v:null,ca:null});drawDay()}};
+    $('tAddB').onclick=()=>{const l=vals[vals.length-1];if(l.t<1320){vals.push({t:l.t+60,v:null,ca:null});drawDay()}};
+    $('tBack').onclick=()=>{ed=null;if(S.traffic&&S.traffic.days.every(d=>!d.length)&&S.traffic.src==='Saisie manuelle')delete S.traffic;draw()};
+    $('tClr').onclick=()=>{S.traffic.days[i]=[];if(S.traffic.days.every(d=>!d.length))delete S.traffic;save();render();ed=null;draw();toast('Trafic du '+DAYS[i].toLowerCase()+' effacé')};
+    $('tSave').onclick=()=>{S.traffic.days[i]=rowsOf();S.traffic.edited=true;if(S.traffic.days.every(d=>!d.length))delete S.traffic;save();render();ed=null;draw();toast('Trafic du '+DAYS[i].toLowerCase()+' enregistré')};
+    live()};
+  const draw=()=>{if(ed!=null)return drawDay();const t=S.traffic;
+    const list=t?DAYS.map((nm,i)=>{const hs=HEAT(i);if(!hs.length)return `<button class="trw" data-td="${i}"><b>${nm.slice(0,3)}.</b><span class="muted">pas de trafic</span><span class="trp">Saisir ✎</span></button>`;
       const a=Math.min(...hs.map(x=>x.t)),b=Math.max(...hs.map(x=>x.t))+60,sp=b-a,pc=m=>((m-a)/sp*100)+'%';
       const cells=hs.map(x=>`<i class="trc l${x.lvl}" style="left:${pc(x.t)};width:${60/sp*100}%" title="${hh(fromM(x.t))} : ${Math.round(x.v)} visiteurs"></i>`).join('');
-      return `<div class="trw"><b>${nm.slice(0,3)}.</b><div class="trbar">${cells}<span class="trl">${hh(fromM(a))}</span><span class="trr">${hh(fromM(b))}</span></div><span class="trp">Pic ${PEAKTXT(i)}</span></div>`}).join(''):'';
+      return `<button class="trw" data-td="${i}"><b>${nm.slice(0,3)}.</b><div class="trbar">${cells}<span class="trl">${hh(fromM(a))}</span><span class="trr">${hh(fromM(b))}</span></div><span class="trp">Pic ${PEAKTXT(i)} ✎</span></button>`}).join(''):'';
     sh.innerHTML=`<div class="grab"></div><h3>Trafic par heure</h3>
       <p class="hint" style="margin-top:0">Importe l'export Excel du trafic (visiteurs par tranche horaire et par jour). Les tranches les plus fréquentées sont colorées dans la vue Jour, et le pic d'activité de chaque jour est calé dessus (planning type compris).</p>
-      ${t?`<div class="trsrc">📊 <b>${esc(t.src||'Fichier')}</b>${t.meta?'<br><span class="muted">'+esc(t.meta)+'</span>':''}</div>${list}
+      ${t?`<div class="trsrc">📊 <b>${esc(t.src||'Fichier')}</b>${t.edited&&t.src!=='Saisie manuelle'?' · <span class="muted">modifié à la main</span>':''}${t.meta?'<br><span class="muted">'+esc(t.meta)+'</span>':''}</div>${list}
         <div class="legend" style="margin-top:10px"><span><i class="trc l1"></i>Moyen</span><span><i class="trc l2"></i>Fort</span><span><i class="trc l3"></i>Très fort</span></div>`:''}
       ${err?`<div class="al bad" style="margin-top:10px">✕<span>${esc(err)}</span></div>`:''}
       <label class="btn full" for="tFile" style="margin-top:12px;text-align:center;display:block;box-sizing:border-box">${busy?'Lecture…':t?'Remplacer par un autre fichier':'Choisir le fichier Excel'}</label>
       <input type="file" id="tFile" accept=".xlsx,.xls,.csv" hidden>
+      ${t?'<p class="hint" style="margin:6px 0 0">Touche un jour pour modifier son trafic heure par heure.</p>':'<button class="btn ghost full" id="tMan" style="margin-top:8px">Saisir le trafic à la main</button>'}
       ${t?'<button class="btn ghost full" id="tDel" style="margin-top:8px">Retirer le trafic (pic unique '+hh(OPT.peakA)+'–'+hh(OPT.peakB)+')</button>':''}
       <button class="btn ghost full" id="eX" style="margin-top:8px">Fermer</button>`;
     const $=id=>document.getElementById(id);
     $('eX').onclick=closeSheet;
     if($('tDel'))$('tDel').onclick=()=>{delete S.traffic;save();render();draw();toast('Trafic retiré')};
+    sh.querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{openDay(+b.dataset.td);draw()});
+    if($('tMan'))$('tMan').onclick=()=>{openDay(typeof day==='number'?day:0);draw()};
     $('tFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;busy=true;err='';draw();
       try{try{await ensureLib('xlsx')}catch(x){throw 'Lecteur Excel indisponible'}
         const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});let out=null,last='';
@@ -1485,6 +1523,7 @@ function openTraffic(){
       catch(x){err=typeof x==='string'?x:'Fichier illisible : '+(x&&x.message||x)}
       busy=false;draw()};
   };
+  if(typeof startDay==='number'&&S.traffic)openDay(startDay);
   draw();showSheet()}
 function renderJour(){
   const i=day,[A,B]=rangeFor(i),span=B-A,hrs=span/60;
@@ -2169,7 +2208,7 @@ function bind(){
   document.querySelectorAll('.pres div').forEach(b=>b.onclick=()=>toast(b.dataset.pt));
   document.querySelectorAll('td.cell').forEach(r=>r.onclick=()=>openEditor(+r.dataset.c,+r.dataset.d));
   if($('hrsBtn'))$('hrsBtn').onclick=openHours;
-  if($('trafBtn'))$('trafBtn').onclick=openTraffic;
+  if($('trafBtn'))$('trafBtn').onclick=()=>openTraffic(view==='jour'?day:undefined);
   if($('trafBtn2'))$('trafBtn2').onclick=openTraffic;
   if(view==='equipe'){
     const byId=id=>S.collabs.find(c=>c.id===id);
