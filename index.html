@@ -678,6 +678,21 @@ tr.foot.ca small.up{color:var(--g)}tr.foot.ca small.down{color:var(--bad)}
 .ppl{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ppl.hi{background:#dcf5e8;color:#147a4a}.ppl.lo{background:#fdf0d5;color:#a15c00}.ppl.mid{background:#efedff;color:#5546c8}.ppl.wk{background:#1d2340;color:#fff}
 .rv .rvt{font-size:9.5px;line-height:1.25;color:var(--mut,#777);font-weight:400;white-space:nowrap;margin-top:2px}
+
+/* trafic par heure */
+.axh{position:absolute;bottom:0;height:4px;border-radius:2px}
+.axh.l1,.trc.l1{background:rgba(236,164,64,.32)}
+.axh.l2,.trc.l2{background:rgba(226,140,40,.68)}
+.axh.l3,.trc.l3{background:rgba(206,96,18,.95)}
+.legend .axh{position:static;display:inline-block;width:10px;height:4px;margin-right:2px;vertical-align:middle}
+.lgbtn{border:1px solid var(--line,rgba(20,26,46,.12));background:rgba(255,255,255,.7);border-radius:999px;padding:2px 9px;font:inherit;font-size:11px;color:var(--ink);cursor:pointer;margin-left:auto}
+.trsrc{font-size:12px;padding:8px 10px;border-radius:10px;background:rgba(236,164,64,.08);margin-bottom:8px}
+.trw{display:grid;grid-template-columns:38px 1fr 92px;gap:8px;align-items:center;padding:6px 0;font-size:12px;border-bottom:1px solid rgba(20,26,46,.06)}
+.trbar{position:relative;height:22px;border-radius:6px;background:rgba(20,26,46,.04);margin-bottom:12px}
+.trc{position:absolute;top:0;bottom:0;border-right:1px solid #fff}
+.legend .trc{position:static;display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle;border:0}
+.trl,.trr{position:absolute;top:24px;font-size:9.5px;color:var(--mut)}.trl{left:0}.trr{right:0}
+.trp{font-weight:600;color:#b8650f;text-align:right;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1388,6 +1403,70 @@ function segsInner(e,A,span,trackPx){
 function cumulTag(c,i){const pl=P(c);const upto=pl.slice(0,i+1).reduce((a,e)=>a+dur(e),0),w=pl.reduce((a,e)=>a+dur(e),0),ct=+c.contract||0;
   const cls=Math.abs(w-ct)<0.01?'ok':w>ct?'over':'under';const r=ct?Math.min(1,w/ct):0,ru=ct?Math.min(1,upto/ct):0;
   return `<span class="gw ${cls}" title="Cumul au ${SH[i].toLowerCase()} : ${fh(upto)} · semaine : ${fh(w)} / contrat ${fh(ct)}"><span class="gwt">${fh(w)}<em>/${fh(ct)}</em></span><span class="gwb"><i style="width:${r*100}%"></i><i class="u" style="width:${ru*100}%"></i></span></span>`}
+
+/* ---------- Trafic par heure (fichier Excel) : couleurs et pic par jour ---------- */
+const TRAF_LV=[.45,.65,.85];
+function TRAF(i){const t=S.traffic;if(!t||!t.days)return null;const d=t.days[i];if(!d||!d.length)return null;const mx=Math.max(...d.map(x=>x.v||0));return mx>0?{rows:d,mx}:null}
+function HEAT(i){const t=TRAF(i);if(!t)return [];return t.rows.map(x=>{const r=(x.v||0)/t.mx;return {t:x.t,v:x.v,ca:x.ca,r,lvl:r>=TRAF_LV[2]?3:r>=TRAF_LV[1]?2:r>=TRAF_LV[0]?1:0}})}
+function PEAK(i){const t=TRAF(i);
+  if(t){const r=t.rows.slice().sort((a,b)=>a.t-b.t);let k=r.findIndex(x=>x.v===t.mx);let a=k,b=k;
+    while(a>0&&r[a-1].t===r[a].t-60&&r[a-1].v>=t.mx*.75)a--;
+    while(b<r.length-1&&r[b+1].t===r[b].t+60&&r[b+1].v>=t.mx*.75)b++;
+    if(a===b){const L=a>0&&r[a-1].t===r[a].t-60?r[a-1].v:-1,R=b<r.length-1&&r[b+1].t===r[b].t+60?r[b+1].v:-1;if(R>=L&&R>=0)b++;else if(L>=0)a--}
+    return [r[a].t,r[b].t+60]}
+  return [toM(OPT.peakA),toM(OPT.peakB)]}
+const PEAKTXT=i=>{const[a,b]=PEAK(i);return hh(fromM(a))+'–'+hh(fromM(b))};
+function heatAxis(i,A,B,pct,span){const hs=HEAT(i);if(!hs.length)return '';
+  return hs.filter(x=>x.lvl&&x.t+60>A&&x.t<B).map(x=>{const a=Math.max(A,x.t),b=Math.min(B,x.t+60);
+    return `<i class="axh l${x.lvl}" style="left:calc(${pct(a)} + 1px);width:calc(${(b-a)/span*100}% - 2px)" title="${hh(fromM(x.t))}–${hh(fromM(x.t+60))} : ${Math.round(x.v)} visiteurs${x.ca!=null?' · '+Math.round(x.ca)+' € de CA':''}"></i>`}).join('')}
+function parseTraffic(rows){
+  const nz=v=>v==null?'':String(v).trim();const num=v=>{if(typeof v==='number')return v;const x=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));return isNaN(x)?null:x};
+  const DK=['lun','mar','mer','jeu','ven','sam','dim'];const dayOf=v=>{const x=plNorm(nz(v)).replace(/[^a-z]/g,'');if(!x)return -1;return DK.findIndex(k=>x.startsWith(k))};
+  const hourOf=v=>{const m=nz(v).match(/^(\d{1,2})\s*[:h]\s*(\d{2})?/i);return m?(+m[1])*60+(+(m[2]||0)):null};
+  // ligne des jours
+  let dr=-1,cols=[];for(let r=0;r<Math.min(rows.length,15);r++){const c=[];(rows[r]||[]).forEach((v,j)=>{const d=dayOf(v);if(d>=0&&!c.some(x=>x.d===d))c.push({d,j})});if(c.length>=3){dr=r;cols=c;break}}
+  if(dr<0)throw 'Aucune ligne de jours (Lun., Mar., …) trouvée';
+  const ends=cols.map((c,k)=>{let e=k<cols.length-1?cols[k+1].j:c.j+50;const row=rows[dr]||[];const lab=nz(row[c.j]);for(let j=c.j+1;j<e;j++)if(nz(row[j])&&nz(row[j])!==lab){e=j;break}return e});
+  // en-têtes de mesures (ligne suivante)
+  let hr=-1;for(let r=dr+1;r<Math.min(rows.length,dr+4);r++){if((rows[r]||[]).some(v=>/visit|entr|trafic|passag/i.test(nz(v)))){hr=r;break}}
+  const pick=(k,re)=>{if(hr<0)return -1;for(let j=cols[k].j;j<ends[k];j++)if(re.test(nz((rows[hr]||[])[j])))return j;return -1};
+  const days=Array.from({length:7},()=>[]);let n=0;
+  for(let r=dr+1;r<rows.length;r++){const t=hourOf((rows[r]||[])[0]);if(t==null)continue;
+    cols.forEach((c,k)=>{let jv=pick(k,/visit|entr|trafic|passag/i);if(jv<0)jv=c.j;const jc=pick(k,/^ca\b|chiffre/i);
+      const v=num(rows[r][jv]);if(v==null)return;days[c.d].push({t,v,ca:jc>=0?num(rows[r][jc]):null});n++})}
+  if(!n)throw 'Aucune tranche horaire (ex. « 10:00 - 11:00 ») trouvée';
+  days.forEach((d,i)=>{d.sort((a,b)=>a.t-b.t);if(!d.some(x=>x.v>0))days[i]=[]});
+  const meta=rows.map(r=>nz((r||[])[0])).find(x=>/filtre|magasin/i.test(x))||'';
+  return {days,meta:meta.split('\n').filter(l=>/magasin|temporel|saison|date/i.test(l)).map(l=>l.trim()).join(' · ').slice(0,200)}}
+function openTraffic(){
+  const sh=document.getElementById('sheet');let err='',busy=false;
+  const draw=()=>{const t=S.traffic;
+    const list=t?DAYS.map((nm,i)=>{const hs=HEAT(i);if(!hs.length)return `<div class="trw"><b>${nm.slice(0,3)}.</b><span class="muted">pas de trafic</span><span></span></div>`;
+      const a=Math.min(...hs.map(x=>x.t)),b=Math.max(...hs.map(x=>x.t))+60,sp=b-a,pc=m=>((m-a)/sp*100)+'%';
+      const cells=hs.map(x=>`<i class="trc l${x.lvl}" style="left:${pc(x.t)};width:${60/sp*100}%" title="${hh(fromM(x.t))} : ${Math.round(x.v)} visiteurs"></i>`).join('');
+      return `<div class="trw"><b>${nm.slice(0,3)}.</b><div class="trbar">${cells}<span class="trl">${hh(fromM(a))}</span><span class="trr">${hh(fromM(b))}</span></div><span class="trp">Pic ${PEAKTXT(i)}</span></div>`}).join(''):'';
+    sh.innerHTML=`<div class="grab"></div><h3>Trafic par heure</h3>
+      <p class="hint" style="margin-top:0">Importe l'export Excel du trafic (visiteurs par tranche horaire et par jour). Les tranches les plus fréquentées sont colorées dans la vue Jour, et le pic d'activité de chaque jour est calé dessus (planning type compris).</p>
+      ${t?`<div class="trsrc">📊 <b>${esc(t.src||'Fichier')}</b>${t.meta?'<br><span class="muted">'+esc(t.meta)+'</span>':''}</div>${list}
+        <div class="legend" style="margin-top:10px"><span><i class="trc l1"></i>Moyen</span><span><i class="trc l2"></i>Fort</span><span><i class="trc l3"></i>Très fort</span></div>`:''}
+      ${err?`<div class="al bad" style="margin-top:10px">✕<span>${esc(err)}</span></div>`:''}
+      <label class="btn full" for="tFile" style="margin-top:12px;text-align:center;display:block;box-sizing:border-box">${busy?'Lecture…':t?'Remplacer par un autre fichier':'Choisir le fichier Excel'}</label>
+      <input type="file" id="tFile" accept=".xlsx,.xls,.csv" hidden>
+      ${t?'<button class="btn ghost full" id="tDel" style="margin-top:8px">Retirer le trafic (pic unique '+hh(OPT.peakA)+'–'+hh(OPT.peakB)+')</button>':''}
+      <button class="btn ghost full" id="eX" style="margin-top:8px">Fermer</button>`;
+    const $=id=>document.getElementById(id);
+    $('eX').onclick=closeSheet;
+    if($('tDel'))$('tDel').onclick=()=>{delete S.traffic;save();render();draw();toast('Trafic retiré')};
+    $('tFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;busy=true;err='';draw();
+      try{try{await ensureLib('xlsx')}catch(x){throw 'Lecteur Excel indisponible'}
+        const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});let out=null,last='';
+        for(const nm of wb.SheetNames){try{out=parseTraffic(XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:null}));break}catch(x){last=x}}
+        if(!out)throw last||'Fichier non reconnu';
+        S.traffic={...out,src:f.name,at:Date.now()};save();render();toast('Trafic importé')}
+      catch(x){err=typeof x==='string'?x:'Fichier illisible : '+(x&&x.message||x)}
+      busy=false;draw()};
+  };
+  draw();showSheet()}
 function renderJour(){
   const i=day,[A,B]=rangeFor(i),span=B-A,hrs=span/60;
   const pct=m=>((m-A)/span*100)+'%';
@@ -1398,11 +1477,13 @@ function renderJour(){
   const trackPx=Math.max(80,Math.min(innerWidth,980)-32-28-nw-hw);
   const pxH=trackPx/hrs,step=pxH>=30?1:pxH>=15?2:3;
   let axis='';for(let t=A;t<=B;t+=60){const k=(t-A)/60;if(k%step&&t!==B)continue;if(t===B&&k%step&&(k%step)*pxH<22)continue;axis+=`<span style="left:${pct(t)}">${t/60}h</span>`}
-  {const a=Math.max(A,toM(OPT.peakA)),b=Math.min(B,toM(OPT.peakB));if(b>a)axis=`<i class="axpk" style="left:${pct(a)};width:${(b-a)/span*100}%" title="Pic ${hh(OPT.peakA)}–${hh(OPT.peakB)}"></i>`+axis}
+  const [pkA,pkB]=PEAK(i),hasT=!!TRAF(i);
+  if(hasT)axis=heatAxis(i,A,B,pct,span)+axis;
+  else{const a=Math.max(A,pkA),b=Math.min(B,pkB);if(b>a)axis=`<i class="axpk" style="left:${pct(a)};width:${(b-a)/span*100}%" title="Pic ${PEAKTXT(i)}"></i>`+axis}
   const rows=team.map((c,ci)=>{
     const e=P(c)[i];let inner='';
     if(h&&h[0])inner+=`<div class="open" style="left:${pct(toM(h[0]))};width:${(toM(h[1])-toM(h[0]))/span*100}%"></div>`;
-    if(COUNT.has(e.s)){const a=Math.max(A,toM(OPT.peakA)),b=Math.min(B,toM(OPT.peakB));if(b>a)inner+=`<div class="pkb" style="left:${pct(a)};width:${(b-a)/span*100}%"></div>`}
+    if(COUNT.has(e.s)){const a=Math.max(A,pkA),b=Math.min(B,pkB);if(b>a)inner+=`<div class="pkb" style="left:${pct(a)};width:${(b-a)/span*100}%"></div>`}
     if(e.s==='T'||e.s==='FOR'||e.s==='REU'){
       if(e.d&&e.f)inner+=segsInner(e,A,span,trackPx);
     }else inner+=e.s==='R'&&outDay(c,i)?`<div class="stat off">Hors contrat</div>`:`<div class="stat ${e.s==='FER'?'fer':e.s!=='R'?'abs':''} st-${e.s}">${ST[e.s]}</div>`;
@@ -1429,7 +1510,7 @@ function renderJour(){
       <button class="pill" id="hrsBtn">${h&&h[0]?'Ouvert '+h[0].replace(':','h')+' – '+h[1].replace(':','h'):'Magasin fermé'} ✎</button></div>
     <div class="axis">${axis}</div>
     ${rows}
-    <div class="legend"><span><i class="lgpk"></i>Pic ${hh(OPT.peakA)}–${hh(OPT.peakB)}</span><span><i style="background:var(--v)"></i>Arrivée avant 11h</span><span><i style="background:var(--g)"></i>11h – 13h</span><span><i style="background:var(--c)"></i>Après 13h</span></div>
+    <div class="legend">${hasT?'<span><i class="axh l1"></i><i class="axh l2"></i><i class="axh l3"></i>Trafic moyen → très fort</span>':''}<span><i class="lgpk"></i>Pic ${PEAKTXT(i)}</span><button class="lgbtn" id="trafBtn">${S.traffic?'Trafic ✎':'+ Trafic Excel'}</button><span><i style="background:var(--v)"></i>Arrivée avant 11h</span><span><i style="background:var(--g)"></i>11h – 13h</span><span><i style="background:var(--c)"></i>Après 13h</span></div>
   </section>
   <section class="card pcard" style="--nw:${nw}px;--hw:${hw}px">
     <div class="sh"><h2 style="font-size:13px">Présence par 30 min</h2><span class="muted" style="font-size:12px">Total ${fh(dayTotal(i))}</span></div>
@@ -1617,6 +1698,8 @@ function renderReglages(){
     <div class="row2"><div><label class="f">N° semaine</label><input class="in" id="sWeek" type="number" value="${WK().week}"></div>
     <div><label class="f">Lundi</label><input class="in" id="sMon" type="date" value="${WK().monday}"></div></div>
   </section>
+  <section class="card"><div class="sh"><h2>Trafic par heure</h2><button class="pill" id="trafBtn">${S.traffic?'Modifier':'Importer'}</button></div>
+    <p class="hint" style="margin-top:0">${S.traffic?'📊 '+esc(S.traffic.src||'Fichier')+' · pics : '+DAYS.map((d,i)=>TRAF(i)?d.slice(0,3)+'. '+PEAKTXT(i):'').filter(Boolean).join(', '):'Importe l\'export Excel des visiteurs par heure pour colorer les tranches fortes et caler le pic de chaque jour.'}</p></section>
   <section class="card"><div class="sh"><h2>Sauvegarde</h2></div>
     <p class="hint" style="margin-top:0">Toutes les semaines sont gardées dans ce navigateur. Pour les mettre à l'abri ou les transférer sur un autre poste, enregistre-les dans un fichier (sur OneDrive ou dans le canal Teams du magasin).</p>
     <div class="row2"><button class="btn" data-savefile="1">Enregistrer dans un fichier</button><button class="btn ghost" data-openfile="1">Ouvrir un fichier</button></div>
@@ -2060,6 +2143,8 @@ function bind(){
   document.querySelectorAll('.pres div').forEach(b=>b.onclick=()=>toast(b.dataset.pt));
   document.querySelectorAll('td.cell').forEach(r=>r.onclick=()=>openEditor(+r.dataset.c,+r.dataset.d));
   if($('hrsBtn'))$('hrsBtn').onclick=openHours;
+  if($('trafBtn'))$('trafBtn').onclick=openTraffic;
+  if($('trafBtn2'))$('trafBtn2').onclick=openTraffic;
   if(view==='equipe'){
     const byId=id=>S.collabs.find(c=>c.id===id);
     document.querySelectorAll('[data-n]').forEach(x=>x.onchange=()=>{const v=x.value.trim();if(v){byId(x.dataset.n).name=v;save();renderHeader()}});
@@ -2084,6 +2169,7 @@ function bind(){
     $('sMon').onchange=e=>{const v=e.target.value;if(!v)return;const k=mondayOf(v);if(k!==S.cur&&S.weeks[k]){toast('Cette semaine existe déjà');e.target.value=S.cur;return}
       const w=WK();delete S.weeks[S.cur];w.monday=k;w.week=isoWeek(k);S.weeks[k]=w;S.cur=k;save();render()};
     $('addW2').onclick=openAddWeek;
+    if($('trafBtn'))$('trafBtn').onclick=openTraffic;
     document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.open;save();view='jour';day=0;render();scrollTo(0,0)});
     document.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>{const k=b.dataset.wdel;if(armedW===k){delete S.weeks[k];armedW=null;if(S.cur===k)S.cur=weekKeys().slice(-1)[0];save();render();toast('Semaine supprimée')}else{armedW=k;render();setTimeout(()=>{if(armedW===k){armedW=null;if(view==='reglages')render()}},3500)}});
     $('copyBtn').onclick=async()=>{const t=$('exp');if(await copyBackup()){render()}else{t.select();S.lastBackup=Date.now();save();toast('Sélectionné : copie-le manuellement')}};
@@ -2433,14 +2519,14 @@ function optContext(o){
     const absN=fixed.filter(Boolean).length;
     let target=Math.max(0,(+c.contract||0)-absN*(+c.contract||0)/5);target=Math.round(target*4)/4;
     return {c,avail,target,fixed}});
-  const pA=toM(o.peakA),pB=toM(o.peakB);
+  const pA=toM(o.peakA),pB=toM(o.peakB);const pk=DAYS.map((_,i)=>PEAK(i)),heat=DAYS.map((_,i)=>HEAT(i));
   // répartition des heures au poids de l'objectif CA
   const objs=days.map((d,i)=>d&&ca[i]>0?+ca[i]:null);const known=objs.filter(x=>x!=null);
   let share=null;
   if(o.useCA!==false&&known.length>=2){const avg=known.reduce((a,b)=>a+b,0)/known.length;const full=days.map((d,i)=>d?(objs[i]!=null?objs[i]:avg):0);const sm=full.reduce((a,b)=>a+b,0);share=full.map(x=>sm?x/sm:0)}
   const totH=people.reduce((a,p)=>a+p.target,0);
   const ideal=share?share.map(x=>x*totH):null;
-  return {days,dayW:share?days.map(d=>d?1:0):dayW,people,pA,pB,pause:+o.pause,maxDays:+o.maxDays,ideal,objs,totH};
+  return {days,dayW:share?days.map(d=>d?1:0):dayW,people,pA,pB,pk,heat,pause:+o.pause,maxDays:+o.maxDays,ideal,objs,totH};
 }
 const grossOf=(h,P)=>h*60+(h>6?P:0);
 function planDurations(target,nAvail,maxDays,maxGrossFit,P){
@@ -2453,9 +2539,9 @@ function planDurations(target,nAvail,maxDays,maxGrossFit,P){
   return Array.from({length:nd},(_,i)=>(base+(i<rem?1:0))/4);
 }
 function optimize(o,seed){
-  const ctx=optContext(o),R0=rng(seed),{days,dayW,people,pA,pB,pause:PZ}=ctx;
+  const ctx=optContext(o),R0=rng(seed),{days,dayW,people,pA,pB,pk,heat,pause:PZ}=ctx;
   const openDays=days.map((d,i)=>d?i:-1).filter(i=>i>=0);
-  const slotW=days.map(d=>{if(!d)return null;const a=[];for(let t=d.open;t<d.close;t+=15)a.push(t>=pA&&t<pB?2:1);return a});
+  const slotW=days.map((d,i)=>{if(!d)return null;const a=[];for(let t=d.open;t<d.close;t+=15){const lv=(heat[i].find(x=>t>=x.t&&t<x.t+60)||{lvl:0}).lvl;a.push(t>=pk[i][0]&&t<pk[i][1]?2:lv>=2?1.5:1)}return a});
   const maxSpan=Math.max(...openDays.map(i=>days[i].close-days[i].open),0);
   // état
   const st=people.map(p=>{const av=p.avail.map((v,i)=>v?i:-1).filter(i=>i>=0);
@@ -2522,7 +2608,7 @@ function dayHoursOf(res){const dh=new Array(7).fill(0);res.st.forEach(sh=>sh.for
 function prodTable(ctx,dh){const rows=[];let O=0,H=0;ctx.days.forEach((d,i)=>{if(!d)return;const o=ctx.objs[i];if(o!=null){O+=o;H+=dh[i]}rows.push({i,o,h:dh[i],p:o!=null&&dh[i]?o/dh[i]:null})});
   const ps=rows.map(r=>r.p).filter(x=>x!=null);const avg=H?O/H:null;const spread=ps.length>1?(Math.max(...ps)-Math.min(...ps)):null;return {rows,avg,spread}}
 function optStats(res){const {ctx,cnt}=res;let tot=0,two=0,pk=0,pk2=0,zero=0;
-  ctx.days.forEach((d,i)=>{if(!d)return;const c=cnt[i];for(let k=0;k<c.length;k++){const t=d.open+k*15;tot++;if(c[k]>=2)two++;if(c[k]===0)zero++;if(t>=ctx.pA&&t<ctx.pB){pk++;if(c[k]>=2)pk2++}}});
+  ctx.days.forEach((d,i)=>{if(!d)return;const c=cnt[i];for(let k=0;k<c.length;k++){const t=d.open+k*15;tot++;if(c[k]>=2)two++;if(c[k]===0)zero++;if(t>=ctx.pk[i][0]&&t<ctx.pk[i][1]){pk++;if(c[k]>=2)pk2++}}});
   return {p2:tot?two/tot:0,pk2:pk?pk2/pk:0,zero:zero*15/60,tot}}
 function currentStats(o){const ctx=optContext(o);const cnt=ctx.days.map((d,i)=>{if(!d)return null;const a=[];for(let t=d.open;t<d.close;t+=15)a.push(TEAM().filter(c=>present(P(c)[i],t)).length);return a});return optStats({ctx,cnt})}
 function resToPlan(res){const out={};res.ctx.people.forEach((p,pi)=>{const pl=P(p.c).map((e,i)=>p.fixed[i]?{...e}:R());
@@ -2554,20 +2640,20 @@ function openOptimizer(){
       <label class="f" style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);font-weight:500"><input type="checkbox" id="oCA" ${OPT.useCA!==false?'checked':''}> Répartir les heures selon l'objectif CA (meilleure productivité)</label>
       ${OPT.useCA!==false&&!ctx.ideal?'<div class="hint">Saisis au moins 2 objectifs pour activer la répartition.</div>':ctx.ideal?`<div class="hint">Heures visées : ${ctx.days.map((d,i)=>d?SH[i]+' '+fh(Math.round(ctx.ideal[i]*4)/4):'').filter(Boolean).join(' · ')}</div>`:''}
       <label class="f">Pause déjeuner (au-delà de 6h)</label><div class="chips">${[30,45,60].map(v=>`<button class="chip ${+OPT.pause===v?'on':''}" data-op="pause" data-v="${v}">${v} min</button>`).join('')}</div>
-      <div class="row2"><div><label class="f">Début du pic</label><select class="in" id="oA">${opts(OPT.peakA)}</select></div><div><label class="f">Fin du pic</label><select class="in" id="oB">${opts(OPT.peakB)}</select></div></div>
+      ${S.traffic?`<div class="al ok" style="margin-top:10px">📊<span>Pic calé jour par jour sur le trafic : ${DAYS.map((d,i)=>TRAF(i)?d.slice(0,3)+'. '+PEAKTXT(i):'').filter(Boolean).join(' · ')}. <button class="lgbtn" id="trafBtn2">Modifier</button></span></div>`:`<div class="row2"><div><label class="f">Début du pic</label><select class="in" id="oA">${opts(OPT.peakA)}</select></div><div><label class="f">Fin du pic</label><select class="in" id="oB">${opts(OPT.peakB)}</select></div></div>`}
       <label class="f">Jours travaillés maximum par personne</label><div class="chips">${[4,5,6].map(v=>`<button class="chip ${+OPT.maxDays===v?'on':''}" data-op="maxDays" data-v="${v}">${v} jours</button>`).join('')}</div>
       <label class="f" style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);font-weight:500"><input type="checkbox" id="oAbs" ${OPT.keepAbs?'checked':''}> Garder les absences déjà saisies (CP, maladie, férié, formation…)</label>
-      ${have<need2?`<div class="al" style="margin-top:12px">!<span>Pour avoir 2 personnes en continu il faudrait ${fh(need2)} : les heures disponibles iront en priorité au pic ${hh(OPT.peakA)}–${hh(OPT.peakB)}${ctx.dayW.some(x=>x!==1&&x!==0)?' et aux jours à plus fort objectif CA':''}.</span></div>`:''}
+      ${have<need2?`<div class="al" style="margin-top:12px">!<span>Pour avoir 2 personnes en continu il faudrait ${fh(need2)} : les heures disponibles iront en priorité au pic ${S.traffic?'de chaque jour':hh(OPT.peakA)+'–'+hh(OPT.peakB)}${ctx.dayW.some(x=>x!==1&&x!==0)?' et aux jours à plus fort objectif CA':''}.</span></div>`:''}
       ${ctx.people.some(p=>p.target>0)?'':'<div class="al bad" style="margin-top:12px">✕<span>Aucune heure à planifier : vérifie les contrats dans l\'onglet Équipe.</span></div>'}
       ${busy?`<div class="prev"><span><span class="spin"></span>Recherche du meilleur planning…</span></div>`:`<button class="btn full" id="oGo" style="margin-top:14px" ${ctx.people.some(p=>p.target>0)?'':'disabled'}>Générer le planning type</button>`}
       <p class="hint">Présence actuelle à 2 ou plus : ${pct(before.p2)} du temps d'ouverture · ${pct(before.pk2)} sur le pic.</p>`;
     } else {
       const s=optStats(res);const L=legalChecks(res);const P2=res.ctx.people;
       const bars=res.ctx.days.map((d,i)=>{if(!d)return `<div class="obr"><b>${SH[i]}</b><span class="muted" style="font-size:11px">Fermé</span></div>`;
-        const c=res.cnt[i];let cells='';for(let k=0;k<c.length;k+=2){const n=Math.min(c[k],c[k+1]??c[k]);const t=d.open+k*15;const pk=t>=res.ctx.pA&&t<res.ctx.pB;cells+=`<i class="c${Math.min(n,3)} ${pk?'pk':''}" title="${fromM(t)} : ${n}"></i>`}
+        const c=res.cnt[i];let cells='';for(let k=0;k<c.length;k+=2){const n=Math.min(c[k],c[k+1]??c[k]);const t=d.open+k*15;const pk=t>=res.ctx.pk[i][0]&&t<res.ctx.pk[i][1];cells+=`<i class="c${Math.min(n,3)} ${pk?'pk':''}" title="${fromM(t)} : ${n}"></i>`}
         return `<div class="obr"><b>${SH[i]}</b><span class="obc">${cells}</span></div>`}).join('');
       const ppl=P2.map((p,pi)=>{const x=res.st[pi];const tot=x.reduce((a,y)=>a+y.h,0);return `<div class="opp"><span>${esc(p.c.name)}</span><span class="muted">${x.length} j · ${x.map(y=>SH[y.d][0]).join(' ')}</span><b>${fh(tot)}${p.target!==(+p.c.contract||0)?`<small> / ${fh(p.target)}</small>`:`<small> / ${fh(+p.c.contract||0)}</small>`}</b></div>`}).join('');
-      body+=`<div class="tiles">${tile('Présence à 2 ou plus',pct(s.p2),'hl',`avant : ${pct(before.p2)}`)}${tile('Sur le pic '+hh(OPT.peakA)+'–'+hh(OPT.peakB),pct(s.pk2),s.pk2>=before.pk2?'up':'down',`avant : ${pct(before.pk2)}`)}</div>
+      body+=`<div class="tiles">${tile('Présence à 2 ou plus',pct(s.p2),'hl',`avant : ${pct(before.p2)}`)}${tile(S.traffic?'Sur les pics du trafic':'Sur le pic '+hh(OPT.peakA)+'–'+hh(OPT.peakB),pct(s.pk2),s.pk2>=before.pk2?'up':'down',`avant : ${pct(before.pk2)}`)}</div>
         ${s.zero>0?`<div class="al bad" style="margin-top:10px">✕<span>${fh(s.zero)} sans personne en boutique sur la semaine : il manque des heures de contrat.</span></div>`:''}
         <label class="f">Présence par 30 min <span style="text-transform:none;font-weight:500">(gris : 1 · vert : 2 · vert foncé : 3+ · cadre : pic)</span></label><div class="obars">${bars}</div>
         ${res.ctx.ideal?(()=>{const before=prodTable(res.ctx,DAYS.map((_,i)=>dayTotal(i)));const after=prodTable(res.ctx,dayHoursOf(res));
@@ -2584,6 +2670,7 @@ function openOptimizer(){
     const $=id=>document.getElementById(id);
     sh.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{OPT[b.dataset.op]=+b.dataset.v;saveOpt();draw()});
     if($('oA'))$('oA').onchange=e=>{OPT.peakA=e.target.value;saveOpt();draw()};
+    if($('trafBtn2'))$('trafBtn2').onclick=openTraffic;
     if($('oB'))$('oB').onchange=e=>{OPT.peakB=e.target.value;saveOpt();draw()};
     if($('oAbs'))$('oAbs').onchange=e=>{OPT.keepAbs=e.target.checked;saveOpt();draw()};
     if($('oCA'))$('oCA').onchange=e=>{OPT.useCA=e.target.checked;saveOpt();draw()};
