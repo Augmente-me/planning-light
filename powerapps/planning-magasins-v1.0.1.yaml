@@ -6721,7 +6721,7 @@ Screens:
             Y: =(250) * fS + fY
             Width: =(600) * fS
             Height: =(340) * fS
-            TemplateSize: =(600 / varNbS) * fS
+            TemplateSize: =(600 / Max(1, varNbS)) * fS
             TemplatePadding: =0
             ShowScrollbar: =false
           Children:
@@ -6731,7 +6731,7 @@ Screens:
                   Text: =If(ThisItem.H = 0, "—", Abs(ThisItem.H - ThisItem.CT) < 0.01, "=", If(ThisItem.H > ThisItem.CT, "+", "−") & Round(Abs(ThisItem.H - ThisItem.CT), 1))
                   X: =0
                   Y: =(Max(0, 300 - 26 - Max(ThisItem.H, ThisItem.CT) / Max(1, Max(colSW, H), Max(colSW, CT)) * (300 - 30))) * fS
-                  Width: =(600 / varNbS) * fS
+                  Width: =(600 / Max(1, varNbS)) * fS
                   Height: =(22) * fS
                   Size: =(10) * fS
                   Color: =If(ThisItem.H = 0, RGBA(140, 146, 160, 1), Abs(ThisItem.H - ThisItem.CT) < 0.5, RGBA(84, 148, 122, 1), ThisItem.H < ThisItem.CT, RGBA(190, 120, 40, 1), RGBA(106, 88, 216, 1))
@@ -6742,9 +6742,9 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
-                  X: =((600 / varNbS) * 0.2) * fS
+                  X: =((600 / Max(1, varNbS)) * 0.2) * fS
                   Y: =(300 - ThisItem.H / Max(1, Max(colSW, H), Max(colSW, CT)) * (300 - 30)) * fS
-                  Width: =((600 / varNbS) * 0.6) * fS
+                  Width: =((600 / Max(1, varNbS)) * 0.6) * fS
                   Height: =(ThisItem.H / Max(1, Max(colSW, H), Max(colSW, CT)) * (300 - 30)) * fS
                   OnSelect: |-
                     =Set(varLundi, ThisItem.L);
@@ -6767,9 +6767,9 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
-                  X: =((600 / varNbS) * 0.12) * fS
+                  X: =((600 / Max(1, varNbS)) * 0.12) * fS
                   Y: =(300 - 1 - ThisItem.CT / Max(1, Max(colSW, H), Max(colSW, CT)) * (300 - 30)) * fS
-                  Width: =((600 / varNbS) * 0.76) * fS
+                  Width: =((600 / Max(1, varNbS)) * 0.76) * fS
                   Height: =(3) * fS
                   OnSelect: =false
                   Fill: =RGBA(44, 48, 66, 1)
@@ -6792,7 +6792,7 @@ Screens:
                   Text: ="S" & ISOWeekNum(ThisItem.L)
                   X: =0
                   Y: =(304) * fS
-                  Width: =(600 / varNbS) * fS
+                  Width: =(600 / Max(1, varNbS)) * fS
                   Height: =(30) * fS
                   Size: =(10) * fS
                   Color: =If(ThisItem.L = varLundi, RGBA(44, 48, 66, 1), RGBA(106, 112, 130, 1))
