@@ -6425,6 +6425,174 @@ Screens:
             Size: =(10) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Top
+      - btnXLT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="📋  Coller depuis Excel"
+            X: =(470) * fS + fX
+            Y: =(92) * fS + fY
+            Width: =(210) * fS
+            Height: =(36) * fS
+            OnSelect: =Reset(txtXLT); Set(varXLT, true)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(12) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(18) * fS
+            RadiusTopRight: =(18) * fS
+            RadiusBottomLeft: =(18) * fS
+            RadiusBottomRight: =(18) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+      - btnVoileXLT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =(1366) * fS
+            Height: =(768 + fE / fS) * fS
+            Fill: =RGBA(15, 23, 42, 0.35)
+            HoverFill: =RGBA(15, 23, 42, 0.35)
+            PressedFill: =RGBA(15, 23, 42, 0.35)
+            BorderThickness: =0
+            OnSelect: =Set(varXLT, false)
+            Visible: =varXLT
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+      - cardXLT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(283) * fS + fX
+            Y: =(90 + fE / fS / 2) * fS + fY
+            Width: =(800) * fS
+            Height: =(590) * fS
+            Fill: =RGBA(255, 255, 255, 0.97)
+            HoverFill: =RGBA(255, 255, 255, 0.97)
+            PressedFill: =RGBA(255, 255, 255, 0.97)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            OnSelect: =false
+            Visible: =varXLT
+            RadiusTopLeft: =(26) * fS
+            RadiusTopRight: =(26) * fS
+            RadiusBottomLeft: =(26) * fS
+            RadiusBottomRight: =(26) * fS
+      - lblXLTT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="📋  Importer le trafic depuis Excel"
+            X: =(313) * fS + fX
+            Y: =(110 + fE / fS / 2) * fS + fY
+            Width: =(740) * fS
+            Height: =(36) * fS
+            Size: =(18) * fS
+            Color: =RGBA(44, 48, 66, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Visible: =varXLT
+      - lblXLTAide:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="1.  Ouvrez le fichier Excel de trafic et sélectionnez tout le tableau, avec la ligne des jours (Lun., Mar., …) et les tranches horaires." & Char(10) & "2.  Copiez (Ctrl+C / Cmd+C), cliquez dans la zone ci-dessous et collez." & Char(10) & "3.  Touchez Importer : le trafic de la semaine et les pics sont remplacés pour " & varMagasin & "."
+            X: =(313) * fS + fX
+            Y: =(150 + fE / fS / 2) * fS + fY
+            Width: =(740) * fS
+            Height: =(84) * fS
+            Size: =(11) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varXLT
+      - txtXLT:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =(313) * fS + fX
+            Y: =(240 + fE / fS / 2) * fS + fY
+            Width: =(740) * fS
+            Height: =(340) * fS
+            Default: =""
+            HintText: ="Collez ici le tableau copié depuis Excel"
+            Size: =(10) * fS
+            Fill: =RGBA(255, 255, 255, 0.8)
+            BorderColor: =RGBA(203, 213, 225, 1)
+            RadiusTopLeft: =(10) * fS
+            RadiusTopRight: =(10) * fS
+            RadiusBottomLeft: =(10) * fS
+            RadiusBottomRight: =(10) * fS
+            Mode: =TextMode.MultiLine
+            Visible: =varXLT
+            VerticalAlign: =VerticalAlign.Top
+      - btnXLTGo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Importer"
+            X: =(313) * fS + fX
+            Y: =(604 + fE / fS / 2) * fS + fY
+            Width: =(300) * fS
+            Height: =(52) * fS
+            OnSelect: |-
+              =With({R: With({L: Split(Substitute(txtXLT.Text, Char(13), ""), Char(10))}, ForAll(Sequence(CountRows(L)) As i, {I: i.Value, C: Split(Index(L, i.Value).Value, Char(9))}))},
+              With({dr: LookUp(R, CountRows(Filter(C, Lower(Left(Trim(Value), 3)) in ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"])) >= 3)},
+              If(IsBlank(dr), Notify("Aucune ligne de jours (Lun., Mar., …) trouvée : copiez tout le tableau Excel, en-têtes compris.", NotificationType.Error),
+              With({dc: Filter(ForAll(Sequence(CountRows(dr.C)) As j, {J: j.Value, D: Switch(Lower(Left(Trim(Index(dr.C, j.Value).Value), 3)), "lun", 0, "mar", 1, "mer", 2, "jeu", 3, "ven", 4, "sam", 5, "dim", 6, -1)}), D >= 0),
+                    hr: LookUp(R, I > dr.I && I <= dr.I + 3 && CountRows(Filter(C, IsMatch(Lower(Value), ".*(visit|entr|trafic|passag).*"))) > 0)},
+              With({vc: ForAll(dc As k, With({e: Coalesce(Min(Filter(dc, J > k.J), J), k.J + 50)},
+                      {D: k.D, VC: Coalesce(First(Filter(Sequence(e - k.J, k.J), !IsBlank(hr) && Value <= CountRows(hr.C) && IsMatch(Lower(Index(hr.C, Value).Value), ".*(visit|entr|trafic|passag).*"))).Value, k.J)})),
+                    rows: Filter(R, I > dr.I && IsMatch(Trim(First(C).Value), "\d{1,2}\s*[:hH].*"))},
+                  Clear(colXL);
+                  ForAll(rows As r, With({h: Value(Match(Trim(First(r.C).Value), "\d{1,2}").FullMatch)},
+                      ForAll(vc As k, With({v: IfError(Value(Substitute(Substitute(Substitute(Index(r.C, k.VC).Value, " ", ""), Char(160), ""), ",", "."), "en-US"), Blank())},
+                          If(!IsBlank(v) && v > 0, Collect(colXL, {J: k.D, Hr: h, V: v}))))));
+                  If(CountRows(colXL) = 0, Notify("Aucune valeur de visiteurs trouvée dans le tableau collé.", NotificationType.Error),
+                      ClearCollect(colTrafic, colXL);
+                      Patch('Planning - Magasins', LookUp('Planning - Magasins', Title = varMagasin),
+                  {Trafic: "[" & Concat(SortByColumns(colTrafic, "J", SortOrder.Ascending, "Hr", SortOrder.Ascending), "{""j"":" & J & ",""h"":" & Hr & ",""v"":" & Text(V, "0.0", "en-US") & "}", ",") & "]"});
+                      Set(varXLT, false);
+                      Notify("Trafic importé : " & CountRows(Distinct(colXL, J)) & " jour(s), " & CountRows(colXL) & " tranches horaires.", NotificationType.Success)))))))
+            Fill: =RGBA(118, 121, 196, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(118, 121, 196, 1), -8%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
+            BorderThickness: =0
+            Size: =(14) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(26) * fS
+            RadiusTopRight: =(26) * fS
+            RadiusBottomLeft: =(26) * fS
+            RadiusBottomRight: =(26) * fS
+            Visible: =varXLT
+            DisplayMode: =If(IsBlank(Trim(txtXLT.Text)), DisplayMode.Disabled, DisplayMode.Edit)
+      - btnXLTNon:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Annuler"
+            X: =(629) * fS + fX
+            Y: =(604 + fE / fS / 2) * fS + fY
+            Width: =(200) * fS
+            Height: =(52) * fS
+            OnSelect: =Set(varXLT, false)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(14) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(26) * fS
+            RadiusTopRight: =(26) * fS
+            RadiusBottomLeft: =(26) * fS
+            RadiusBottomRight: =(26) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =varXLT
   scrSuivi:
     Properties:
       Fill: =RGBA(246, 246, 250, 1)
