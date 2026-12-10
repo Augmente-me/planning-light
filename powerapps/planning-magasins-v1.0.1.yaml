@@ -286,7 +286,7 @@ Screens:
           Properties:
             X: =(72) * fS + fX
             Y: =(240) * fS + fY
-            Width: =(420) * fS
+            Width: =(330) * fS
             Height: =(44) * fS
             Items: =Sort('Planning - Magasins', Title).Title
             Default: =varMagasin
@@ -733,9 +733,9 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="🗑  Supprimer"
-            X: =(504) * fS + fX
+            X: =(414) * fS + fX
             Y: =(240) * fS + fY
-            Width: =(180) * fS
+            Width: =(150) * fS
             Height: =(44) * fS
             OnSelect: =Reset(txtConfSupprA); Set(varSupprA, true)
             Fill: =RGBA(250, 234, 234, 0.9)
@@ -752,6 +752,220 @@ Screens:
             RadiusBottomRight: =(22) * fS
             Visible: =!varVerrou && !IsBlank(varMagasin)
             Tooltip: ="Supprimer ce magasin et toutes ses données"
+      - btnNouvMagA:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="＋  Nouveau magasin"
+            X: =(576) * fS + fX
+            Y: =(240) * fS + fY
+            Width: =(192) * fS
+            Height: =(44) * fS
+            OnSelect: =Reset(txtNomNouvA); Reset(txtComptesNouvA); Set(varNouvA, true)
+            Fill: =RGBA(118, 121, 196, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(118, 121, 196, 1), -8%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
+            BorderThickness: =0
+            Size: =(12) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(22) * fS
+            RadiusTopRight: =(22) * fS
+            RadiusBottomLeft: =(22) * fS
+            RadiusBottomRight: =(22) * fS
+            Visible: =!varVerrou
+      - lblAucunMagA:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Aucun magasin pour l'instant : créez le premier avec « ＋ Nouveau magasin »."
+            X: =(72) * fS + fX
+            Y: =(292) * fS + fY
+            Width: =(696) * fS
+            Height: =(60) * fS
+            Size: =(12) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            Visible: =!varVerrou && IsBlank(varMagasin)
+      - btnVoileNouvA:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =(1366) * fS
+            Height: =(768 + fE / fS) * fS
+            Fill: =RGBA(15, 23, 42, 0.35)
+            HoverFill: =RGBA(15, 23, 42, 0.35)
+            PressedFill: =RGBA(15, 23, 42, 0.35)
+            BorderThickness: =0
+            OnSelect: =Set(varNouvA, false)
+            Visible: =varNouvA
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+      - cardNouvA:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(383) * fS + fX
+            Y: =(164 + fE / fS / 2) * fS + fY
+            Width: =(600) * fS
+            Height: =(420) * fS
+            Fill: =RGBA(255, 255, 255, 0.95)
+            HoverFill: =RGBA(255, 255, 255, 0.95)
+            PressedFill: =RGBA(255, 255, 255, 0.95)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            OnSelect: =false
+            Visible: =varNouvA
+            RadiusTopLeft: =(26) * fS
+            RadiusTopRight: =(26) * fS
+            RadiusBottomLeft: =(26) * fS
+            RadiusBottomRight: =(26) * fS
+      - lblNouvT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="＋  Nouveau magasin"
+            X: =(413) * fS + fX
+            Y: =(186 + fE / fS / 2) * fS + fY
+            Width: =(540) * fS
+            Height: =(40) * fS
+            Size: =(18) * fS
+            Color: =RGBA(44, 48, 66, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Visible: =varNouvA
+      - lblNouvNom:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Nom du magasin"
+            X: =(413) * fS + fX
+            Y: =(236 + fE / fS / 2) * fS + fY
+            Width: =(540) * fS
+            Height: =(24) * fS
+            Size: =(12) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Visible: =varNouvA
+      - txtNomNouvA:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =(413) * fS + fX
+            Y: =(262 + fE / fS / 2) * fS + fY
+            Width: =(540) * fS
+            Height: =(46) * fS
+            Default: =""
+            HintText: ="ex. Caroll Angers"
+            Size: =(13) * fS
+            Fill: =RGBA(255, 255, 255, 0.8)
+            BorderColor: =RGBA(203, 213, 225, 1)
+            RadiusTopLeft: =(10) * fS
+            RadiusTopRight: =(10) * fS
+            RadiusBottomLeft: =(10) * fS
+            RadiusBottomRight: =(10) * fS
+            Visible: =varNouvA
+      - lblNouvCpt:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Comptes Microsoft du magasin (séparés par ;)"
+            X: =(413) * fS + fX
+            Y: =(320 + fE / fS / 2) * fS + fY
+            Width: =(540) * fS
+            Height: =(24) * fS
+            Size: =(12) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Visible: =varNouvA
+      - txtComptesNouvA:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =(413) * fS + fX
+            Y: =(346 + fE / fS / 2) * fS + fY
+            Width: =(540) * fS
+            Height: =(46) * fS
+            Default: =""
+            HintText: ="ex. caroll.angers@caroll.com"
+            Size: =(13) * fS
+            Fill: =RGBA(255, 255, 255, 0.8)
+            BorderColor: =RGBA(203, 213, 225, 1)
+            RadiusTopLeft: =(10) * fS
+            RadiusTopRight: =(10) * fS
+            RadiusBottomLeft: =(10) * fS
+            RadiusBottomRight: =(10) * fS
+            Visible: =varNouvA
+      - lblNouvAide:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Ces comptes ouvriront l'app directement sur ce magasin. Vous pourrez les modifier plus tard depuis l'accueil."
+            X: =(413) * fS + fX
+            Y: =(398 + fE / fS / 2) * fS + fY
+            Width: =(540) * fS
+            Height: =(50) * fS
+            Size: =(11) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varNouvA
+      - btnNouvGo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Créer le magasin"
+            X: =(413) * fS + fX
+            Y: =(500 + fE / fS / 2) * fS + fY
+            Width: =(290) * fS
+            Height: =(52) * fS
+            OnSelect: |-
+              =With({n: Trim(txtNomNouvA.Text)},
+                  If(IsBlank(n), Notify("Saisissez le nom du magasin.", NotificationType.Warning),
+                     !IsBlank(LookUp('Planning - Magasins', Title = n)), Notify("Ce magasin existe déjà.", NotificationType.Warning),
+                     Patch('Planning - Magasins', Defaults('Planning - Magasins'), {Title: n, Ouvertures: "[[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],["""",""""]]", Comptes: Lower(Trim(txtComptesNouvA.Text))});
+                     Set(varMagasin, n);
+                     Reset(drpMagasin);
+                     ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
+              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
+              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi));
+                     Set(varNouvA, false);
+                     Notify("Magasin « " & n & " » créé", NotificationType.Success)))
+            Fill: =RGBA(118, 121, 196, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(118, 121, 196, 1), -8%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
+            BorderThickness: =0
+            Size: =(14) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(26) * fS
+            RadiusTopRight: =(26) * fS
+            RadiusBottomLeft: =(26) * fS
+            RadiusBottomRight: =(26) * fS
+            Visible: =varNouvA
+            DisplayMode: =If(IsBlank(Trim(txtNomNouvA.Text)), DisplayMode.Disabled, DisplayMode.Edit)
+      - btnNouvNon:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Annuler"
+            X: =(719) * fS + fX
+            Y: =(500 + fE / fS / 2) * fS + fY
+            Width: =(234) * fS
+            Height: =(52) * fS
+            OnSelect: =Set(varNouvA, false)
+            Fill: =RGBA(255, 255, 255, 0.35)
+            Color: =RGBA(44, 48, 66, 1)
+            HoverFill: =RGBA(255, 255, 255, 0.7)
+            HoverColor: =RGBA(44, 48, 66, 1)
+            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            BorderThickness: =1
+            Size: =(14) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(26) * fS
+            RadiusTopRight: =(26) * fS
+            RadiusBottomLeft: =(26) * fS
+            RadiusBottomRight: =(26) * fS
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            Visible: =varNouvA
       - btnVoileSupprA:
           Control: Classic/Button@2.2.0
           Properties:
