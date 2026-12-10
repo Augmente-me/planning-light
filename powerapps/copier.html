@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Copier le code Power Apps</title>
+<style>body{font-family:system-ui,sans-serif;background:#f6f6fa;color:#2c3042;display:grid;place-items:center;min-height:100vh;margin:0}
+.c{background:#fff;border-radius:20px;padding:32px;max-width:520px;box-shadow:0 10px 40px -20px rgba(40,40,90,.4);text-align:center}
+button{font:inherit;font-size:20px;font-weight:700;padding:22px 34px;border:0;border-radius:14px;background:#7679c4;color:#fff;cursor:pointer;width:100%}
+button:disabled{opacity:.5}p{color:#6a7082;font-size:14px;line-height:1.5}</style></head><body><div class="c">
+<h2>Planning magasins · Power Apps</h2><p id="s">Chargement du code…</p><button id="b" disabled>Copier le code</button>
+<p>Ensuite : Power Apps Studio › sélectionner <b>Screen1</b> dans l'arborescence › <b>Cmd+V</b>.</p></div>
+<script>
+const v=new URLSearchParams(location.search).get('v')||'1.0.1';let T='';
+fetch('planning-magasins-v'+v+'.yaml?'+Date.now()).then(r=>r.text()).then(t=>{T=t;document.getElementById('s').textContent='Version '+v+' · '+t.split('\n').filter(l=>/^  scr\w+:$/.test(l)).length+' écrans prêts.';document.getElementById('b').disabled=false});
+document.getElementById('b').onclick=async()=>{const b=document.getElementById('b');let ok=false;
+ try{await navigator.clipboard.writeText(T);ok=true}catch(e){const a=document.createElement('textarea');a.value=T;document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}
+ b.textContent=ok?'✓ Copié : colle dans Power Apps (Cmd+V)':'Échec de la copie, réessaie';};
+</script></body></html>
