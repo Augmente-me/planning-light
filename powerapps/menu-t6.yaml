@@ -1,0 +1,1730 @@
+Screens:
+  scrTrafic:
+    Properties:
+      Fill: =RGBA(246, 246, 250, 1)
+      BackgroundImage: |-
+        ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='1366' height='768' viewBox='0 0 1366 768'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f6f6fa'/><stop offset='0.5' stop-color='#f7f6fa'/><stop offset='1' stop-color='#faf6f7'/></linearGradient><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='70'/></filter></defs><rect width='1366' height='768' fill='url(#g)'/><g filter='url(#b)' opacity='0.55'><circle cx='180' cy='140' r='220' fill='#cdd0ea'/><circle cx='1180' cy='120' r='200' fill='#ecd6df'/><circle cx='1100' cy='640' r='240' fill='#d3e7ea'/><circle cx='380' cy='660' r='200' fill='#f1e3d2'/><circle cx='700' cy='380' r='160' fill='#dcd6ee'/></g></svg>")
+      ImagePosition: =ImagePosition.Fill
+      OnVisible: |-
+        =If(IsBlank(varJourT), Set(varJourT, Coalesce(varJour, 0)));
+        ClearCollect(colTrafic, ForAll(Table(ParseJSON(Coalesce(LookUp('Planning - Magasins', Title = varMagasin).Trafic, "[]"))) As x, {J: Value(x.Value.j), Hr: Value(x.Value.h), V: Value(x.Value.v)}))
+    Children:
+      - cardHeadT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(16) * fS + fX
+            Y: =(12) * fS + fY
+            Width: =(1334) * fS
+            Height: =(60) * fS
+            Fill: =RGBA(255, 255, 255, 0.55)
+            HoverFill: =RGBA(255, 255, 255, 0.55)
+            PressedFill: =RGBA(255, 255, 255, 0.55)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            RadiusTopLeft: =(20) * fS
+            RadiusTopRight: =(20) * fS
+            RadiusBottomLeft: =(20) * fS
+            RadiusBottomRight: =(20) * fS
+      - lblVerT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="v1.0.1"
+            X: =(84) * fS + fX
+            Y: =(58) * fS + fY
+            Width: =(120) * fS
+            Height: =(12) * fS
+            Size: =(7) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+      - btnMenuT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =If(varMenuMasque, "☰", "«")
+            X: =(28) * fS + fX
+            Y: =(20) * fS + fY
+            Width: =(44) * fS
+            Height: =(44) * fS
+            OnSelect: =Set(varMenuMasque, !varMenuMasque)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(15) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(22) * fS
+            RadiusTopRight: =(22) * fS
+            RadiusBottomLeft: =(22) * fS
+            RadiusBottomRight: =(22) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+            Tooltip: =If(varMenuMasque, "Afficher le menu", "Masquer le menu")
+      - lblTitreT:
+          Control: Label@2.5.1
+          Properties:
+            Text: =varMagasin & "   ·   S" & ISOWeekNum(varLundi) & "   ·   " & Text(varLundi, "dd/mm") & " – " & Text(DateAdd(varLundi, 6), "dd/mm/yyyy")
+            X: =(84) * fS + fX
+            Y: =(18) * fS + fY
+            Width: =(1000) * fS
+            Height: =(48) * fS
+            Size: =(15) * fS
+            Color: =RGBA(44, 48, 66, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+      - sideFondT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =MW
+            Height: =App.Height
+            Fill: =RGBA(255, 255, 255, 0.96)
+            HoverFill: =RGBA(255, 255, 255, 0.96)
+            PressedFill: =RGBA(255, 255, 255, 0.96)
+            BorderColor: =RGBA(118, 121, 196, 0.25)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+      - sideTitreT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Planning magasins"
+            X: =20
+            Y: =18
+            Width: =MW - 30
+            Height: =26
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Color: =RGBA(44, 48, 66, 1)
+            Visible: =!varMenuMasque
+      - sideMagT:
+          Control: Label@2.5.1
+          Properties:
+            Text: =varMagasin
+            X: =20
+            Y: =42
+            Width: =MW - 30
+            Height: =20
+            Size: =9
+            Color: =RGBA(106, 112, 130, 1)
+            Visible: =!varMenuMasque
+      - sideNav0T:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🏠   Accueil"
+            X: =12
+            Y: =78
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrAccueil, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav1T:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="📅   Semaine"
+            X: =12
+            Y: =128
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrSemaine, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav2T:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🕒   Jour"
+            X: =12
+            Y: =178
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrJour, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav3T:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="👥   Équipe"
+            X: =12
+            Y: =228
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrEquipe, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav4T:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="📈   CA"
+            X: =12
+            Y: =278
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrCA, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav5T:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🗓   Calendrier"
+            X: =12
+            Y: =328
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrCalendrier, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav6T:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="📊   Suivi"
+            X: =12
+            Y: =378
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrSuivi, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav7T:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🚶   Trafic"
+            X: =12
+            Y: =428
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrTrafic, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(118, 121, 196, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(118, 121, 196, 1), -8%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav8T:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="⇩   Import Pléiade"
+            X: =12
+            Y: =478
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrImport, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideVerT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Version 1.0.1"
+            X: =20
+            Y: =App.Height - 30
+            Width: =MW - 30
+            Height: =18
+            Size: =8
+            Color: =RGBA(106, 112, 130, 1)
+            Visible: =!varMenuMasque
+      - cardT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(16) * fS + fX
+            Y: =(82) * fS + fY
+            Width: =(1334) * fS
+            Height: =(674 + fE / fS) * fS
+            Fill: =RGBA(255, 255, 255, 0.55)
+            HoverFill: =RGBA(255, 255, 255, 0.55)
+            PressedFill: =RGBA(255, 255, 255, 0.55)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            RadiusTopLeft: =(22) * fS
+            RadiusTopRight: =(22) * fS
+            RadiusBottomLeft: =(22) * fS
+            RadiusBottomRight: =(22) * fS
+      - lblTitreTr:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="🚶 Trafic par heure"
+            X: =(40) * fS + fX
+            Y: =(92) * fS + fY
+            Width: =(560) * fS
+            Height: =(36) * fS
+            Size: =(18) * fS
+            Color: =RGBA(44, 48, 66, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+      - lblSousT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Visiteurs moyens par tranche horaire. Les heures les plus fréquentées sont colorées dans la vue Jour et donnent le pic d'activité du jour."
+            X: =(40) * fS + fX
+            Y: =(128) * fS + fY
+            Width: =(640) * fS
+            Height: =(44) * fS
+            Size: =(11) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Top
+      - galJoursT:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Items: =Sequence(7, 0)
+            X: =(40) * fS + fX
+            Y: =(178) * fS + fY
+            Width: =(644) * fS
+            Height: =(44) * fS
+            TemplateSize: =(92) * fS
+            TemplatePadding: =0
+            ShowScrollbar: =false
+          Children:
+            - btnJourT:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =Index(["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"], ThisItem.Value + 1).Value
+                  X: =(2) * fS
+                  Y: =(2) * fS
+                  Width: =(88) * fS
+                  Height: =(40) * fS
+                  OnSelect: =Set(varJourT, ThisItem.Value)
+                  Fill: =If(varJourT = ThisItem.Value, RGBA(118, 121, 196, 1), RGBA(255, 255, 255, 0.5))
+                  Color: =If(varJourT = ThisItem.Value, RGBA(255, 255, 255, 1), RGBA(44, 48, 66, 1))
+                  HoverFill: =ColorFade(If(varJourT = ThisItem.Value, RGBA(118, 121, 196, 1), RGBA(255, 255, 255, 0.5)), -8%)
+                  HoverColor: =If(varJourT = ThisItem.Value, RGBA(255, 255, 255, 1), RGBA(44, 48, 66, 1))
+                  PressedFill: =ColorFade(If(varJourT = ThisItem.Value, RGBA(118, 121, 196, 1), RGBA(255, 255, 255, 0.5)), -15%)
+                  BorderThickness: =1
+                  Size: =(12) * fS
+                  FontWeight: =FontWeight.Semibold
+                  RadiusTopLeft: =(20) * fS
+                  RadiusTopRight: =(20) * fS
+                  RadiusBottomLeft: =(20) * fS
+                  RadiusBottomRight: =(20) * fS
+                  BorderColor: =RGBA(255, 255, 255, 0.7)
+      - lblHdrHT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Tranche"
+            X: =(56) * fS + fX
+            Y: =(228) * fS + fY
+            Width: =(120) * fS
+            Height: =(22) * fS
+            Size: =(10) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+      - lblHdrVT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Visiteurs"
+            X: =(186) * fS + fX
+            Y: =(228) * fS + fY
+            Width: =(140) * fS
+            Height: =(22) * fS
+            Size: =(10) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Right
+      - lblHdrNT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Niveau (enregistré)"
+            X: =(342) * fS + fX
+            Y: =(228) * fS + fY
+            Width: =(200) * fS
+            Height: =(22) * fS
+            Size: =(10) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+      - cardListeT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(40) * fS + fX
+            Y: =(250) * fS + fY
+            Width: =(640) * fS
+            Height: =(426) * fS
+            Fill: =RGBA(255, 255, 255, 0.5)
+            HoverFill: =RGBA(255, 255, 255, 0.5)
+            PressedFill: =RGBA(255, 255, 255, 0.5)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            RadiusTopLeft: =(14) * fS
+            RadiusTopRight: =(14) * fS
+            RadiusBottomLeft: =(14) * fS
+            RadiusBottomRight: =(14) * fS
+      - galTrafic:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =Sequence(16, 7)
+            X: =(42) * fS + fX
+            Y: =(254) * fS + fY
+            Width: =(636) * fS
+            Height: =(418) * fS
+            TemplateSize: =(30) * fS
+            TemplatePadding: =0
+            ShowScrollbar: =true
+          Children:
+            - lblHT:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Value & "h – " & (ThisItem.Value + 1) & "h"
+                  X: =(16) * fS
+                  Y: =0
+                  Width: =(140) * fS
+                  Height: =(30) * fS
+                  Size: =(12) * fS
+                  Color: =RGBA(44, 48, 66, 1)
+                  VerticalAlign: =VerticalAlign.Middle
+                  FontWeight: =FontWeight.Semibold
+            - txtVT:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  X: =(166) * fS
+                  Y: =(2) * fS
+                  Width: =(140) * fS
+                  Height: =(26) * fS
+                  Default: |-
+                    =With({v: LookUp(colTrafic, J = varJourT && Hr = ThisItem.Value).V}, If(IsBlank(v), "", Text(v)))
+                  HintText: ="0"
+                  Size: =(12) * fS
+                  Fill: =RGBA(255, 255, 255, 0.8)
+                  BorderColor: =RGBA(203, 213, 225, 1)
+                  RadiusTopLeft: =(10) * fS
+                  RadiusTopRight: =(10) * fS
+                  RadiusBottomLeft: =(10) * fS
+                  RadiusBottomRight: =(10) * fS
+                  Align: =Align.Right
+                  Format: =TextFormat.Number
+                  PaddingTop: =0
+                  PaddingBottom: =0
+            - btnNivT:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    =Switch(With({mx: Max(Filter(colTrafic, J = varJourT), V), v: LookUp(colTrafic, J = varJourT && Hr = ThisItem.Value).V}, If(IsBlank(v) || Coalesce(mx, 0) = 0, 0, v / mx >= 0.85, 3, v / mx >= 0.65, 2, v / mx >= 0.45, 1, 0)), 3, "Très fort", 2, "Fort", 1, "Moyen", "")
+                  X: =(322) * fS
+                  Y: =(3) * fS
+                  Width: =(200) * fS
+                  Height: =(24) * fS
+                  OnSelect: =false
+                  Fill: |-
+                    =Switch(With({mx: Max(Filter(colTrafic, J = varJourT), V), v: LookUp(colTrafic, J = varJourT && Hr = ThisItem.Value).V}, If(IsBlank(v) || Coalesce(mx, 0) = 0, 0, v / mx >= 0.85, 3, v / mx >= 0.65, 2, v / mx >= 0.45, 1, 0)), 3, RGBA(206, 96, 18, 0.95), 2, RGBA(226, 140, 40, 0.7), 1, RGBA(236, 164, 64, 0.35), RGBA(255, 255, 255, 0))
+                  Color: =RGBA(44, 48, 66, 1)
+                  HoverFill: |-
+                    =ColorFade(Switch(With({mx: Max(Filter(colTrafic, J = varJourT), V), v: LookUp(colTrafic, J = varJourT && Hr = ThisItem.Value).V}, If(IsBlank(v) || Coalesce(mx, 0) = 0, 0, v / mx >= 0.85, 3, v / mx >= 0.65, 2, v / mx >= 0.45, 1, 0)), 3, RGBA(206, 96, 18, 0.95), 2, RGBA(226, 140, 40, 0.7), 1, RGBA(236, 164, 64, 0.35), RGBA(255, 255, 255, 0)), -8%)
+                  HoverColor: =RGBA(44, 48, 66, 1)
+                  PressedFill: |-
+                    =ColorFade(Switch(With({mx: Max(Filter(colTrafic, J = varJourT), V), v: LookUp(colTrafic, J = varJourT && Hr = ThisItem.Value).V}, If(IsBlank(v) || Coalesce(mx, 0) = 0, 0, v / mx >= 0.85, 3, v / mx >= 0.65, 2, v / mx >= 0.45, 1, 0)), 3, RGBA(206, 96, 18, 0.95), 2, RGBA(226, 140, 40, 0.7), 1, RGBA(236, 164, 64, 0.35), RGBA(255, 255, 255, 0)), -15%)
+                  BorderThickness: =0
+                  Size: =(10) * fS
+                  FontWeight: =FontWeight.Semibold
+                  RadiusTopLeft: =(8) * fS
+                  RadiusTopRight: =(8) * fS
+                  RadiusBottomLeft: =(8) * fS
+                  RadiusBottomRight: =(8) * fS
+                  DisplayMode: =DisplayMode.View
+      - btnSaveT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Enregistrer le " & Lower(Index(["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"], varJourT + 1).Value)
+            X: =(40) * fS + fX
+            Y: =(688) * fS + fY
+            Width: =(300) * fS
+            Height: =(46) * fS
+            OnSelect: |-
+              =RemoveIf(colTrafic, J = varJourT);
+              Collect(colTrafic, ForAll(Filter(galTrafic.AllItems, Value(txtVT.Text) > 0) As r, {J: varJourT, Hr: r.Value, V: Value(r.txtVT.Text)}));
+              Patch('Planning - Magasins', LookUp('Planning - Magasins', Title = varMagasin),
+                  {Trafic: "[" & Concat(SortByColumns(colTrafic, "J", SortOrder.Ascending, "Hr", SortOrder.Ascending), "{""j"":" & J & ",""h"":" & Hr & ",""v"":" & Text(V, "0.0", "en-US") & "}", ",") & "]"});
+              Notify("Trafic enregistré", NotificationType.Success)
+            Fill: =RGBA(118, 121, 196, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(118, 121, 196, 1), -8%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
+            BorderThickness: =0
+            Size: =(13) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(23) * fS
+            RadiusTopRight: =(23) * fS
+            RadiusBottomLeft: =(23) * fS
+            RadiusBottomRight: =(23) * fS
+      - btnClrT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Effacer ce jour"
+            X: =(352) * fS + fX
+            Y: =(688) * fS + fY
+            Width: =(200) * fS
+            Height: =(46) * fS
+            OnSelect: |-
+              =RemoveIf(colTrafic, J = varJourT);
+              Patch('Planning - Magasins', LookUp('Planning - Magasins', Title = varMagasin),
+                  {Trafic: "[" & Concat(SortByColumns(colTrafic, "J", SortOrder.Ascending, "Hr", SortOrder.Ascending), "{""j"":" & J & ",""h"":" & Hr & ",""v"":" & Text(V, "0.0", "en-US") & "}", ",") & "]"});
+              Reset(galTrafic);
+              Notify("Trafic du jour effacé", NotificationType.Success)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(13) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(23) * fS
+            RadiusTopRight: =(23) * fS
+            RadiusBottomLeft: =(23) * fS
+            RadiusBottomRight: =(23) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+      - cardPicT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(720) * fS + fX
+            Y: =(178) * fS + fY
+            Width: =(600) * fS
+            Height: =(510) * fS
+            Fill: =RGBA(255, 255, 255, 0.45)
+            HoverFill: =RGBA(255, 255, 255, 0.45)
+            PressedFill: =RGBA(255, 255, 255, 0.45)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            RadiusTopLeft: =(20) * fS
+            RadiusTopRight: =(20) * fS
+            RadiusBottomLeft: =(20) * fS
+            RadiusBottomRight: =(20) * fS
+      - lblPicTT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Pic d'activité de chaque jour"
+            X: =(744) * fS + fX
+            Y: =(190) * fS + fY
+            Width: =(560) * fS
+            Height: =(30) * fS
+            Size: =(15) * fS
+            Color: =RGBA(44, 48, 66, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+      - galPicT:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =Sequence(7, 0)
+            X: =(736) * fS + fX
+            Y: =(226) * fS + fY
+            Width: =(568) * fS
+            Height: =(406) * fS
+            TemplateSize: =(58) * fS
+            TemplatePadding: =0
+            ShowScrollbar: =false
+          Children:
+            - lblJIdxT:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Value
+                  X: =0
+                  Y: =0
+                  Width: =(10) * fS
+                  Height: =(10) * fS
+                  Size: =(8) * fS
+                  Color: =RGBA(44, 48, 66, 1)
+                  VerticalAlign: =VerticalAlign.Middle
+                  Visible: =false
+            - lblPicJT:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Index(["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"], ThisItem.Value + 1).Value
+                  X: =(8) * fS
+                  Y: =(4) * fS
+                  Width: =(120) * fS
+                  Height: =(26) * fS
+                  Size: =(12) * fS
+                  Color: =RGBA(44, 48, 66, 1)
+                  VerticalAlign: =VerticalAlign.Middle
+                  FontWeight: =FontWeight.Semibold
+            - lblPicVT:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =With({mx: Max(Filter(colTrafic, J = ThisItem.Value), V)}, If(Coalesce(mx, 0) = 0, "14h–17h (par défaut)", Min(Filter(colTrafic, J = ThisItem.Value && V >= mx * 0.75), Hr) & "h–" & (Max(Filter(colTrafic, J = ThisItem.Value && V >= mx * 0.75), Hr) + 1) & "h"))
+                  X: =(380) * fS
+                  Y: =(4) * fS
+                  Width: =(180) * fS
+                  Height: =(26) * fS
+                  Size: =(12) * fS
+                  Color: =RGBA(160, 100, 30, 1)
+                  VerticalAlign: =VerticalAlign.Middle
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Right
+            - galBarT:
+                Control: Gallery@2.15.0
+                Variant: Horizontal
+                Properties:
+                  Items: =Sequence(16, 7)
+                  X: =(8) * fS
+                  Y: =(32) * fS
+                  Width: =(552) * fS
+                  Height: =(18) * fS
+                  TemplateSize: =(34.5) * fS
+                  TemplatePadding: =0
+                  ShowScrollbar: =false
+                Children:
+                  - btnBarT:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: =""
+                        X: =(1) * fS
+                        Y: =0
+                        Width: =(32.5) * fS
+                        Height: =(18) * fS
+                        OnSelect: =false
+                        Fill: |-
+                          =Switch(With({mx: Max(Filter(colTrafic, J = Value(lblJIdxT.Text)), V), v: LookUp(colTrafic, J = Value(lblJIdxT.Text) && Hr = ThisItem.Value).V}, If(IsBlank(v) || Coalesce(mx, 0) = 0, 0, v / mx >= 0.85, 3, v / mx >= 0.65, 2, v / mx >= 0.45, 1, 0)), 3, RGBA(206, 96, 18, 0.95), 2, RGBA(226, 140, 40, 0.7), 1, RGBA(236, 164, 64, 0.35), RGBA(20, 26, 46, 0.05))
+                        Color: =RGBA(255, 255, 255, 1)
+                        HoverFill: |-
+                          =ColorFade(Switch(With({mx: Max(Filter(colTrafic, J = Value(lblJIdxT.Text)), V), v: LookUp(colTrafic, J = Value(lblJIdxT.Text) && Hr = ThisItem.Value).V}, If(IsBlank(v) || Coalesce(mx, 0) = 0, 0, v / mx >= 0.85, 3, v / mx >= 0.65, 2, v / mx >= 0.45, 1, 0)), 3, RGBA(206, 96, 18, 0.95), 2, RGBA(226, 140, 40, 0.7), 1, RGBA(236, 164, 64, 0.35), RGBA(20, 26, 46, 0.05)), -8%)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: |-
+                          =ColorFade(Switch(With({mx: Max(Filter(colTrafic, J = Value(lblJIdxT.Text)), V), v: LookUp(colTrafic, J = Value(lblJIdxT.Text) && Hr = ThisItem.Value).V}, If(IsBlank(v) || Coalesce(mx, 0) = 0, 0, v / mx >= 0.85, 3, v / mx >= 0.65, 2, v / mx >= 0.45, 1, 0)), 3, RGBA(206, 96, 18, 0.95), 2, RGBA(226, 140, 40, 0.7), 1, RGBA(236, 164, 64, 0.35), RGBA(20, 26, 46, 0.05)), -15%)
+                        BorderThickness: =0
+                        Size: =(12) * fS
+                        FontWeight: =FontWeight.Semibold
+                        RadiusTopLeft: =(4) * fS
+                        RadiusTopRight: =(4) * fS
+                        RadiusBottomLeft: =(4) * fS
+                        RadiusBottomRight: =(4) * fS
+                        DisplayMode: =DisplayMode.View
+                        Tooltip: |-
+                          =With({v: LookUp(colTrafic, J = Value(lblJIdxT.Text) && Hr = ThisItem.Value).V}, If(IsBlank(v), "Pas de trafic saisi", ThisItem.Value & "h–" & (ThisItem.Value + 1) & "h : " & Round(v, 1) & " visiteurs"))
+      - lblLegT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Niveaux par rapport à l'heure la plus forte du jour : moyen ≥ 45 %, fort ≥ 65 %, très fort ≥ 85 %. Pic = heures à 75 % ou plus."
+            X: =(744) * fS + fX
+            Y: =(640) * fS + fY
+            Width: =(560) * fS
+            Height: =(40) * fS
+            Size: =(10) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Top
+      - btnXLT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="📋  Coller depuis Excel"
+            X: =(470) * fS + fX
+            Y: =(92) * fS + fY
+            Width: =(210) * fS
+            Height: =(36) * fS
+            OnSelect: =Reset(txtXLT); Set(varXLT, true)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(12) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(18) * fS
+            RadiusTopRight: =(18) * fS
+            RadiusBottomLeft: =(18) * fS
+            RadiusBottomRight: =(18) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+      - btnVoileXLT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =(1366) * fS
+            Height: =(768 + fE / fS) * fS
+            Fill: =RGBA(15, 23, 42, 0.35)
+            HoverFill: =RGBA(15, 23, 42, 0.35)
+            PressedFill: =RGBA(15, 23, 42, 0.35)
+            BorderThickness: =0
+            OnSelect: =Set(varXLT, false)
+            Visible: =varXLT
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+      - cardXLT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(283) * fS + fX
+            Y: =(90 + fE / fS / 2) * fS + fY
+            Width: =(800) * fS
+            Height: =(590) * fS
+            Fill: =RGBA(255, 255, 255, 0.97)
+            HoverFill: =RGBA(255, 255, 255, 0.97)
+            PressedFill: =RGBA(255, 255, 255, 0.97)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            OnSelect: =false
+            Visible: =varXLT
+            RadiusTopLeft: =(26) * fS
+            RadiusTopRight: =(26) * fS
+            RadiusBottomLeft: =(26) * fS
+            RadiusBottomRight: =(26) * fS
+      - lblXLTT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="📋  Importer le trafic depuis Excel"
+            X: =(313) * fS + fX
+            Y: =(110 + fE / fS / 2) * fS + fY
+            Width: =(740) * fS
+            Height: =(36) * fS
+            Size: =(18) * fS
+            Color: =RGBA(44, 48, 66, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Visible: =varXLT
+      - lblXLTAide:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="1.  Ouvrez le fichier Excel de trafic et sélectionnez tout le tableau, avec la ligne des jours (Lun., Mar., …) et les tranches horaires." & Char(10) & "2.  Copiez (Ctrl+C / Cmd+C), cliquez dans la zone ci-dessous et collez." & Char(10) & "3.  Touchez Importer : le trafic de la semaine et les pics sont remplacés pour " & varMagasin & "."
+            X: =(313) * fS + fX
+            Y: =(150 + fE / fS / 2) * fS + fY
+            Width: =(740) * fS
+            Height: =(84) * fS
+            Size: =(11) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varXLT
+      - txtXLT:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =(313) * fS + fX
+            Y: =(240 + fE / fS / 2) * fS + fY
+            Width: =(740) * fS
+            Height: =(340) * fS
+            Default: =""
+            HintText: ="Collez ici le tableau copié depuis Excel"
+            Size: =(10) * fS
+            Fill: =RGBA(255, 255, 255, 0.8)
+            BorderColor: =RGBA(203, 213, 225, 1)
+            RadiusTopLeft: =(10) * fS
+            RadiusTopRight: =(10) * fS
+            RadiusBottomLeft: =(10) * fS
+            RadiusBottomRight: =(10) * fS
+            Mode: =TextMode.MultiLine
+            Visible: =varXLT
+      - btnXLTGo:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Importer"
+            X: =(313) * fS + fX
+            Y: =(604 + fE / fS / 2) * fS + fY
+            Width: =(300) * fS
+            Height: =(52) * fS
+            OnSelect: |-
+              =With({R: With({L: Split(Substitute(txtXLT.Text, Char(13), ""), Char(10))}, ForAll(Sequence(CountRows(L)) As i, {I: i.Value, C: Split(Index(L, i.Value).Value, Char(9))}))},
+              With({dr: LookUp(R, CountRows(Filter(C, Lower(Left(Trim(Value), 3)) in ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"])) >= 3)},
+              If(IsBlank(dr), Notify("Aucune ligne de jours (Lun., Mar., …) trouvée : copiez tout le tableau Excel, en-têtes compris.", NotificationType.Error),
+              With({dc: Filter(ForAll(Sequence(CountRows(dr.C)) As j, {J: j.Value, D: Switch(Lower(Left(Trim(Index(dr.C, j.Value).Value), 3)), "lun", 0, "mar", 1, "mer", 2, "jeu", 3, "ven", 4, "sam", 5, "dim", 6, -1)}), D >= 0),
+                    hr: LookUp(R, I > dr.I && I <= dr.I + 3 && CountRows(Filter(C, IsMatch(Lower(Value), ".*(visit|entr|trafic|passag).*"))) > 0)},
+              With({vc: ForAll(dc As k, With({e: Coalesce(Min(Filter(dc, J > k.J), J), k.J + 50)},
+                      {D: k.D, VC: Coalesce(First(Filter(Sequence(e - k.J, k.J), !IsBlank(hr) && Value <= CountRows(hr.C) && IsMatch(Lower(Index(hr.C, Value).Value), ".*(visit|entr|trafic|passag).*"))).Value, k.J)})),
+                    rows: Filter(R, I > dr.I && IsMatch(Trim(First(C).Value), "\d{1,2}\s*[:hH].*"))},
+                  Clear(colXL);
+                  ForAll(rows As r, With({h: Value(Match(Trim(First(r.C).Value), "\d{1,2}").FullMatch)},
+                      ForAll(vc As k, With({v: IfError(Value(Substitute(Substitute(Substitute(Index(r.C, k.VC).Value, " ", ""), Char(160), ""), ",", "."), "en-US"), Blank())},
+                          If(!IsBlank(v) && v > 0, Collect(colXL, {J: k.D, Hr: h, V: v}))))));
+                  If(CountRows(colXL) = 0, Notify("Aucune valeur de visiteurs trouvée dans le tableau collé.", NotificationType.Error),
+                      ClearCollect(colTrafic, colXL);
+                      Patch('Planning - Magasins', LookUp('Planning - Magasins', Title = varMagasin),
+                  {Trafic: "[" & Concat(SortByColumns(colTrafic, "J", SortOrder.Ascending, "Hr", SortOrder.Ascending), "{""j"":" & J & ",""h"":" & Hr & ",""v"":" & Text(V, "0.0", "en-US") & "}", ",") & "]"});
+                      Set(varXLT, false);
+                      Notify("Trafic importé : " & CountRows(Distinct(colXL, J)) & " jour(s), " & CountRows(colXL) & " tranches horaires.", NotificationType.Success)))))))
+            Fill: =RGBA(118, 121, 196, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(118, 121, 196, 1), -8%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
+            BorderThickness: =0
+            Size: =(14) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(26) * fS
+            RadiusTopRight: =(26) * fS
+            RadiusBottomLeft: =(26) * fS
+            RadiusBottomRight: =(26) * fS
+            Visible: =varXLT
+            DisplayMode: =If(IsBlank(Trim(txtXLT.Text)), DisplayMode.Disabled, DisplayMode.Edit)
+      - btnXLTNon:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Annuler"
+            X: =(629) * fS + fX
+            Y: =(604 + fE / fS / 2) * fS + fY
+            Width: =(200) * fS
+            Height: =(52) * fS
+            OnSelect: =Set(varXLT, false)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(14) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(26) * fS
+            RadiusTopRight: =(26) * fS
+            RadiusBottomLeft: =(26) * fS
+            RadiusBottomRight: =(26) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =varXLT
+  scrSuivi:
+    Properties:
+      Fill: =RGBA(246, 246, 250, 1)
+      BackgroundImage: |-
+        ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='1366' height='768' viewBox='0 0 1366 768'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f6f6fa'/><stop offset='0.5' stop-color='#f7f6fa'/><stop offset='1' stop-color='#faf6f7'/></linearGradient><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='70'/></filter></defs><rect width='1366' height='768' fill='url(#g)'/><g filter='url(#b)' opacity='0.55'><circle cx='180' cy='140' r='220' fill='#cdd0ea'/><circle cx='1180' cy='120' r='200' fill='#ecd6df'/><circle cx='1100' cy='640' r='240' fill='#d3e7ea'/><circle cx='380' cy='660' r='200' fill='#f1e3d2'/><circle cx='700' cy='380' r='160' fill='#dcd6ee'/></g></svg>")
+      ImagePosition: =ImagePosition.Fill
+      OnVisible: |-
+        =If(IsBlank(varNbS), Set(varNbS, 4));
+        ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
+        ClearCollect(colHS, Filter('Planning - Horaires', Magasin = varMagasin, Lundi >= DateAdd(varLundi, -7 * (varNbS - 1)), Lundi <= varLundi));
+        ClearCollect(colSW, ForAll(Sequence(varNbS) As i, With({L: DateAdd(varLundi, -7 * (varNbS - i.Value))}, {L: L, H: Sum(Filter(colHS, Lundi = L), Heures), CT: Sum(Filter(colEquipe, (IsBlank(DateDebut) || DateDebut <= DateAdd(L, 6)) && (IsBlank(DateFin) || DateFin >= L)), Contrat)})));
+        ClearCollect(colSP, Filter(ForAll(colEquipe As e, With({h: Sum(Filter(colHS, CollabID = e.ID), Heures), nw: CountRows(Filter(colSW, H > 0 && (IsBlank(e.DateDebut) || e.DateDebut <= DateAdd(L, 6)) && (IsBlank(e.DateFin) || e.DateFin >= L)))}, {Nom: e.Title, Contrat: e.Contrat, Type: e.TypeContrat, Ord: e.Ordre, H: h, CT: e.Contrat * nw, Sol: h - e.Contrat * nw})), H > 0 || CT > 0))
+    Children:
+      - cardHeadU:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(16) * fS + fX
+            Y: =(12) * fS + fY
+            Width: =(1334) * fS
+            Height: =(60) * fS
+            Fill: =RGBA(255, 255, 255, 0.55)
+            HoverFill: =RGBA(255, 255, 255, 0.55)
+            PressedFill: =RGBA(255, 255, 255, 0.55)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            RadiusTopLeft: =(20) * fS
+            RadiusTopRight: =(20) * fS
+            RadiusBottomLeft: =(20) * fS
+            RadiusBottomRight: =(20) * fS
+      - lblVerU:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="v1.0.1"
+            X: =(84) * fS + fX
+            Y: =(58) * fS + fY
+            Width: =(120) * fS
+            Height: =(12) * fS
+            Size: =(7) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+      - btnMenuU:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =If(varMenuMasque, "☰", "«")
+            X: =(28) * fS + fX
+            Y: =(20) * fS + fY
+            Width: =(44) * fS
+            Height: =(44) * fS
+            OnSelect: =Set(varMenuMasque, !varMenuMasque)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(15) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(22) * fS
+            RadiusTopRight: =(22) * fS
+            RadiusBottomLeft: =(22) * fS
+            RadiusBottomRight: =(22) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+            Tooltip: =If(varMenuMasque, "Afficher le menu", "Masquer le menu")
+      - lblTitreU:
+          Control: Label@2.5.1
+          Properties:
+            Text: =varMagasin & "   ·   S" & ISOWeekNum(varLundi) & "   ·   " & Text(varLundi, "dd/mm") & " – " & Text(DateAdd(varLundi, 6), "dd/mm/yyyy")
+            X: =(84) * fS + fX
+            Y: =(18) * fS + fY
+            Width: =(1000) * fS
+            Height: =(48) * fS
+            Size: =(15) * fS
+            Color: =RGBA(44, 48, 66, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+      - sideFondU:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =MW
+            Height: =App.Height
+            Fill: =RGBA(255, 255, 255, 0.96)
+            HoverFill: =RGBA(255, 255, 255, 0.96)
+            PressedFill: =RGBA(255, 255, 255, 0.96)
+            BorderColor: =RGBA(118, 121, 196, 0.25)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+      - sideTitreU:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Planning magasins"
+            X: =20
+            Y: =18
+            Width: =MW - 30
+            Height: =26
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Color: =RGBA(44, 48, 66, 1)
+            Visible: =!varMenuMasque
+      - sideMagU:
+          Control: Label@2.5.1
+          Properties:
+            Text: =varMagasin
+            X: =20
+            Y: =42
+            Width: =MW - 30
+            Height: =20
+            Size: =9
+            Color: =RGBA(106, 112, 130, 1)
+            Visible: =!varMenuMasque
+      - sideNav0U:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🏠   Accueil"
+            X: =12
+            Y: =78
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrAccueil, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav1U:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="📅   Semaine"
+            X: =12
+            Y: =128
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrSemaine, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav2U:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🕒   Jour"
+            X: =12
+            Y: =178
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrJour, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav3U:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="👥   Équipe"
+            X: =12
+            Y: =228
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrEquipe, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav4U:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="📈   CA"
+            X: =12
+            Y: =278
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrCA, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav5U:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🗓   Calendrier"
+            X: =12
+            Y: =328
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrCalendrier, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav6U:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="📊   Suivi"
+            X: =12
+            Y: =378
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrSuivi, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(118, 121, 196, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(118, 121, 196, 1), -8%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav7U:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🚶   Trafic"
+            X: =12
+            Y: =428
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrTrafic, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav8U:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="⇩   Import Pléiade"
+            X: =12
+            Y: =478
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrImport, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideVerU:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Version 1.0.1"
+            X: =20
+            Y: =App.Height - 30
+            Width: =MW - 30
+            Height: =18
+            Size: =8
+            Color: =RGBA(106, 112, 130, 1)
+            Visible: =!varMenuMasque
+      - cardU:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(16) * fS + fX
+            Y: =(82) * fS + fY
+            Width: =(1334) * fS
+            Height: =(674 + fE / fS) * fS
+            Fill: =RGBA(255, 255, 255, 0.55)
+            HoverFill: =RGBA(255, 255, 255, 0.55)
+            PressedFill: =RGBA(255, 255, 255, 0.55)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            RadiusTopLeft: =(22) * fS
+            RadiusTopRight: =(22) * fS
+            RadiusBottomLeft: =(22) * fS
+            RadiusBottomRight: =(22) * fS
+      - lblTitreSu:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="📊 Suivi des heures sur " & varNbS & " semaines"
+            X: =(40) * fS + fX
+            Y: =(92) * fS + fY
+            Width: =(700) * fS
+            Height: =(36) * fS
+            Size: =(18) * fS
+            Color: =RGBA(44, 48, 66, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+      - lblSousU:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Vérifie que chacun fait ses heures de contrat : le compteur cumule les heures en plus (+) ou en moins (−) jusqu'à la semaine S" & ISOWeekNum(varLundi) & ". Les semaines vides ne comptent pas."
+            X: =(40) * fS + fX
+            Y: =(128) * fS + fY
+            Width: =(900) * fS
+            Height: =(40) * fS
+            Size: =(11) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Top
+      - btnNbS4U:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="4 sem."
+            X: =(1010) * fS + fX
+            Y: =(96) * fS + fY
+            Width: =(100) * fS
+            Height: =(36) * fS
+            OnSelect: |-
+              =Set(varNbS, 4);
+              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
+              ClearCollect(colHS, Filter('Planning - Horaires', Magasin = varMagasin, Lundi >= DateAdd(varLundi, -7 * (varNbS - 1)), Lundi <= varLundi));
+              ClearCollect(colSW, ForAll(Sequence(varNbS) As i, With({L: DateAdd(varLundi, -7 * (varNbS - i.Value))}, {L: L, H: Sum(Filter(colHS, Lundi = L), Heures), CT: Sum(Filter(colEquipe, (IsBlank(DateDebut) || DateDebut <= DateAdd(L, 6)) && (IsBlank(DateFin) || DateFin >= L)), Contrat)})));
+              ClearCollect(colSP, Filter(ForAll(colEquipe As e, With({h: Sum(Filter(colHS, CollabID = e.ID), Heures), nw: CountRows(Filter(colSW, H > 0 && (IsBlank(e.DateDebut) || e.DateDebut <= DateAdd(L, 6)) && (IsBlank(e.DateFin) || e.DateFin >= L)))}, {Nom: e.Title, Contrat: e.Contrat, Type: e.TypeContrat, Ord: e.Ordre, H: h, CT: e.Contrat * nw, Sol: h - e.Contrat * nw})), H > 0 || CT > 0))
+            Fill: =If(varNbS = 4, RGBA(44, 48, 66, 1), RGBA(255, 255, 255, 0.6))
+            Color: =If(varNbS = 4, RGBA(255, 255, 255, 1), RGBA(44, 48, 66, 1))
+            HoverFill: =ColorFade(If(varNbS = 4, RGBA(44, 48, 66, 1), RGBA(255, 255, 255, 0.6)), -8%)
+            HoverColor: =If(varNbS = 4, RGBA(255, 255, 255, 1), RGBA(44, 48, 66, 1))
+            PressedFill: =ColorFade(If(varNbS = 4, RGBA(44, 48, 66, 1), RGBA(255, 255, 255, 0.6)), -15%)
+            BorderThickness: =1
+            Size: =(12) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(18) * fS
+            RadiusTopRight: =(18) * fS
+            RadiusBottomLeft: =(18) * fS
+            RadiusBottomRight: =(18) * fS
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+      - btnNbS8U:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="8 sem."
+            X: =(1118) * fS + fX
+            Y: =(96) * fS + fY
+            Width: =(100) * fS
+            Height: =(36) * fS
+            OnSelect: |-
+              =Set(varNbS, 8);
+              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
+              ClearCollect(colHS, Filter('Planning - Horaires', Magasin = varMagasin, Lundi >= DateAdd(varLundi, -7 * (varNbS - 1)), Lundi <= varLundi));
+              ClearCollect(colSW, ForAll(Sequence(varNbS) As i, With({L: DateAdd(varLundi, -7 * (varNbS - i.Value))}, {L: L, H: Sum(Filter(colHS, Lundi = L), Heures), CT: Sum(Filter(colEquipe, (IsBlank(DateDebut) || DateDebut <= DateAdd(L, 6)) && (IsBlank(DateFin) || DateFin >= L)), Contrat)})));
+              ClearCollect(colSP, Filter(ForAll(colEquipe As e, With({h: Sum(Filter(colHS, CollabID = e.ID), Heures), nw: CountRows(Filter(colSW, H > 0 && (IsBlank(e.DateDebut) || e.DateDebut <= DateAdd(L, 6)) && (IsBlank(e.DateFin) || e.DateFin >= L)))}, {Nom: e.Title, Contrat: e.Contrat, Type: e.TypeContrat, Ord: e.Ordre, H: h, CT: e.Contrat * nw, Sol: h - e.Contrat * nw})), H > 0 || CT > 0))
+            Fill: =If(varNbS = 8, RGBA(44, 48, 66, 1), RGBA(255, 255, 255, 0.6))
+            Color: =If(varNbS = 8, RGBA(255, 255, 255, 1), RGBA(44, 48, 66, 1))
+            HoverFill: =ColorFade(If(varNbS = 8, RGBA(44, 48, 66, 1), RGBA(255, 255, 255, 0.6)), -8%)
+            HoverColor: =If(varNbS = 8, RGBA(255, 255, 255, 1), RGBA(44, 48, 66, 1))
+            PressedFill: =ColorFade(If(varNbS = 8, RGBA(44, 48, 66, 1), RGBA(255, 255, 255, 0.6)), -15%)
+            BorderThickness: =1
+            Size: =(12) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(18) * fS
+            RadiusTopRight: =(18) * fS
+            RadiusBottomLeft: =(18) * fS
+            RadiusBottomRight: =(18) * fS
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+      - btnNbS12U:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="12 sem."
+            X: =(1226) * fS + fX
+            Y: =(96) * fS + fY
+            Width: =(100) * fS
+            Height: =(36) * fS
+            OnSelect: |-
+              =Set(varNbS, 12);
+              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
+              ClearCollect(colHS, Filter('Planning - Horaires', Magasin = varMagasin, Lundi >= DateAdd(varLundi, -7 * (varNbS - 1)), Lundi <= varLundi));
+              ClearCollect(colSW, ForAll(Sequence(varNbS) As i, With({L: DateAdd(varLundi, -7 * (varNbS - i.Value))}, {L: L, H: Sum(Filter(colHS, Lundi = L), Heures), CT: Sum(Filter(colEquipe, (IsBlank(DateDebut) || DateDebut <= DateAdd(L, 6)) && (IsBlank(DateFin) || DateFin >= L)), Contrat)})));
+              ClearCollect(colSP, Filter(ForAll(colEquipe As e, With({h: Sum(Filter(colHS, CollabID = e.ID), Heures), nw: CountRows(Filter(colSW, H > 0 && (IsBlank(e.DateDebut) || e.DateDebut <= DateAdd(L, 6)) && (IsBlank(e.DateFin) || e.DateFin >= L)))}, {Nom: e.Title, Contrat: e.Contrat, Type: e.TypeContrat, Ord: e.Ordre, H: h, CT: e.Contrat * nw, Sol: h - e.Contrat * nw})), H > 0 || CT > 0))
+            Fill: =If(varNbS = 12, RGBA(44, 48, 66, 1), RGBA(255, 255, 255, 0.6))
+            Color: =If(varNbS = 12, RGBA(255, 255, 255, 1), RGBA(44, 48, 66, 1))
+            HoverFill: =ColorFade(If(varNbS = 12, RGBA(44, 48, 66, 1), RGBA(255, 255, 255, 0.6)), -8%)
+            HoverColor: =If(varNbS = 12, RGBA(255, 255, 255, 1), RGBA(44, 48, 66, 1))
+            PressedFill: =ColorFade(If(varNbS = 12, RGBA(44, 48, 66, 1), RGBA(255, 255, 255, 0.6)), -15%)
+            BorderThickness: =1
+            Size: =(12) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(18) * fS
+            RadiusTopRight: =(18) * fS
+            RadiusBottomLeft: =(18) * fS
+            RadiusBottomRight: =(18) * fS
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+      - cardSPU:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(32) * fS + fX
+            Y: =(176) * fS + fY
+            Width: =(640) * fS
+            Height: =(566) * fS
+            Fill: =RGBA(255, 255, 255, 0.45)
+            HoverFill: =RGBA(255, 255, 255, 0.45)
+            PressedFill: =RGBA(255, 255, 255, 0.45)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            RadiusTopLeft: =(20) * fS
+            RadiusTopRight: =(20) * fS
+            RadiusBottomLeft: =(20) * fS
+            RadiusBottomRight: =(20) * fS
+      - lblSPTU:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Compteur d'heures par collaborateur"
+            X: =(52) * fS + fX
+            Y: =(186) * fS + fY
+            Width: =(600) * fS
+            Height: =(30) * fS
+            Size: =(15) * fS
+            Color: =RGBA(44, 48, 66, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+      - lblSPLegU:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Vert : en avance (heures à récupérer) · rouge : en retard (heures à rattraper)"
+            X: =(52) * fS + fX
+            Y: =(214) * fS + fY
+            Width: =(600) * fS
+            Height: =(22) * fS
+            Size: =(10) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+      - galSPU:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =SortByColumns(colSP, "Ord")
+            X: =(44) * fS + fX
+            Y: =(242) * fS + fY
+            Width: =(616) * fS
+            Height: =(490) * fS
+            TemplateSize: =(70) * fS
+            TemplatePadding: =0
+          Children:
+            - btnSPFondU:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =(4) * fS
+                  Y: =(4) * fS
+                  Width: =(600) * fS
+                  Height: =(62) * fS
+                  OnSelect: =false
+                  Fill: =RGBA(255, 255, 255, 0.7)
+                  Color: =RGBA(44, 48, 66, 1)
+                  HoverFill: =ColorFade(RGBA(255, 255, 255, 0.7), -8%)
+                  HoverColor: =RGBA(44, 48, 66, 1)
+                  PressedFill: =ColorFade(RGBA(255, 255, 255, 0.7), -15%)
+                  BorderThickness: =1
+                  Size: =(12) * fS
+                  FontWeight: =FontWeight.Semibold
+                  RadiusTopLeft: =(14) * fS
+                  RadiusTopRight: =(14) * fS
+                  RadiusBottomLeft: =(14) * fS
+                  RadiusBottomRight: =(14) * fS
+                  DisplayMode: =DisplayMode.View
+                  BorderColor: =RGBA(255, 255, 255, 0.7)
+            - lblSPNomU:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Nom
+                  X: =(18) * fS
+                  Y: =(8) * fS
+                  Width: =(330) * fS
+                  Height: =(24) * fS
+                  Size: =(13) * fS
+                  Color: =RGBA(44, 48, 66, 1)
+                  VerticalAlign: =VerticalAlign.Middle
+                  FontWeight: =FontWeight.Semibold
+            - lblSPInfoU:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Coalesce(ThisItem.Type, "CDI") & " · " & ThisItem.Contrat & " h/sem. · " & Round(ThisItem.H, 2) & " h faites / " & Round(ThisItem.CT, 2) & " h prévues"
+                  X: =(18) * fS
+                  Y: =(32) * fS
+                  Width: =(330) * fS
+                  Height: =(22) * fS
+                  Size: =(10) * fS
+                  Color: =RGBA(106, 112, 130, 1)
+                  VerticalAlign: =VerticalAlign.Middle
+            - btnSPTrackU:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =(360) * fS
+                  Y: =(30) * fS
+                  Width: =(140) * fS
+                  Height: =(8) * fS
+                  OnSelect: =false
+                  Fill: =RGBA(20, 26, 46, 0.07)
+                  Color: =RGBA(255, 255, 255, 1)
+                  HoverFill: =ColorFade(RGBA(20, 26, 46, 0.07), -8%)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =ColorFade(RGBA(20, 26, 46, 0.07), -15%)
+                  BorderThickness: =0
+                  Size: =(12) * fS
+                  FontWeight: =FontWeight.Semibold
+                  RadiusTopLeft: =(4) * fS
+                  RadiusTopRight: =(4) * fS
+                  RadiusBottomLeft: =(4) * fS
+                  RadiusBottomRight: =(4) * fS
+                  DisplayMode: =DisplayMode.View
+            - btnSPBarU:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =(If(ThisItem.Sol >= 0, 430, 430 - Abs(ThisItem.Sol) / Max(1, Max(colSP, Abs(Sol))) * 70)) * fS
+                  Y: =(30) * fS
+                  Width: =(Abs(ThisItem.Sol) / Max(1, Max(colSP, Abs(Sol))) * 70) * fS
+                  Height: =(8) * fS
+                  OnSelect: =false
+                  Fill: =If(Abs(ThisItem.Sol) < 0.01, RGBA(0, 0, 0, 0), ThisItem.Sol > 0, RGBA(84, 148, 122, 1), RGBA(196, 102, 102, 1))
+                  Color: =RGBA(255, 255, 255, 1)
+                  HoverFill: =ColorFade(If(Abs(ThisItem.Sol) < 0.01, RGBA(0, 0, 0, 0), ThisItem.Sol > 0, RGBA(84, 148, 122, 1), RGBA(196, 102, 102, 1)), -8%)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =ColorFade(If(Abs(ThisItem.Sol) < 0.01, RGBA(0, 0, 0, 0), ThisItem.Sol > 0, RGBA(84, 148, 122, 1), RGBA(196, 102, 102, 1)), -15%)
+                  BorderThickness: =0
+                  Size: =(12) * fS
+                  FontWeight: =FontWeight.Semibold
+                  RadiusTopLeft: =(4) * fS
+                  RadiusTopRight: =(4) * fS
+                  RadiusBottomLeft: =(4) * fS
+                  RadiusBottomRight: =(4) * fS
+                  DisplayMode: =DisplayMode.View
+            - btnSPMidU:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =(429) * fS
+                  Y: =(26) * fS
+                  Width: =(2) * fS
+                  Height: =(16) * fS
+                  OnSelect: =false
+                  Fill: =RGBA(20, 26, 46, 0.35)
+                  Color: =RGBA(255, 255, 255, 1)
+                  HoverFill: =ColorFade(RGBA(20, 26, 46, 0.35), -8%)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =ColorFade(RGBA(20, 26, 46, 0.35), -15%)
+                  BorderThickness: =0
+                  Size: =(12) * fS
+                  FontWeight: =FontWeight.Semibold
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  DisplayMode: =DisplayMode.View
+            - lblSPSolU:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =If(Abs(ThisItem.Sol) < 0.01, "À jour", If(ThisItem.Sol > 0, "+", "−") & Round(Abs(ThisItem.Sol), 2) & " h")
+                  X: =(500) * fS
+                  Y: =(10) * fS
+                  Width: =(96) * fS
+                  Height: =(48) * fS
+                  Size: =(15) * fS
+                  Color: =If(Abs(ThisItem.Sol) < 0.01, RGBA(44, 48, 66, 1), ThisItem.Sol > 0, RGBA(84, 148, 122, 1), RGBA(196, 102, 102, 1))
+                  VerticalAlign: =VerticalAlign.Middle
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Right
+      - lblSPVideU:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Aucune semaine planifiée sur la période."
+            X: =(52) * fS + fX
+            Y: =(260) * fS + fY
+            Width: =(600) * fS
+            Height: =(60) * fS
+            Size: =(13) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            Visible: =CountRows(colSP) = 0
+      - cardSWU:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(692) * fS + fX
+            Y: =(176) * fS + fY
+            Width: =(642) * fS
+            Height: =(566) * fS
+            Fill: =RGBA(255, 255, 255, 0.45)
+            HoverFill: =RGBA(255, 255, 255, 0.45)
+            PressedFill: =RGBA(255, 255, 255, 0.45)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            RadiusTopLeft: =(20) * fS
+            RadiusTopRight: =(20) * fS
+            RadiusBottomLeft: =(20) * fS
+            RadiusBottomRight: =(20) * fS
+      - lblSWTU:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Heures planifiées vs contrats"
+            X: =(712) * fS + fX
+            Y: =(186) * fS + fY
+            Width: =(600) * fS
+            Height: =(30) * fS
+            Size: =(15) * fS
+            Color: =RGBA(44, 48, 66, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+      - lblSWLegU:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Barre = heures planifiées · trait foncé = heures des contrats · touche une semaine pour l'ouvrir"
+            X: =(712) * fS + fX
+            Y: =(214) * fS + fY
+            Width: =(600) * fS
+            Height: =(22) * fS
+            Size: =(10) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+      - galSWU:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Items: =colSW
+            X: =(712) * fS + fX
+            Y: =(250) * fS + fY
+            Width: =(600) * fS
+            Height: =(340) * fS
+            TemplateSize: =(600 / Max(1, varNbS)) * fS
+            TemplatePadding: =0
+            ShowScrollbar: =false
+          Children:
+            - lblSWEcU:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =If(ThisItem.H = 0, "—", Abs(ThisItem.H - ThisItem.CT) < 0.01, "=", If(ThisItem.H > ThisItem.CT, "+", "−") & Round(Abs(ThisItem.H - ThisItem.CT), 1))
+                  X: =0
+                  Y: =(Max(0, 300 - 26 - Max(ThisItem.H, ThisItem.CT) / Max(1, Max(colSW, H), Max(colSW, CT)) * (300 - 30))) * fS
+                  Width: =(600 / Max(1, varNbS)) * fS
+                  Height: =(22) * fS
+                  Size: =(10) * fS
+                  Color: =If(ThisItem.H = 0, RGBA(140, 146, 160, 1), Abs(ThisItem.H - ThisItem.CT) < 0.5, RGBA(84, 148, 122, 1), ThisItem.H < ThisItem.CT, RGBA(190, 120, 40, 1), RGBA(106, 88, 216, 1))
+                  VerticalAlign: =VerticalAlign.Middle
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+            - btnSWBarU:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =((600 / Max(1, varNbS)) * 0.2) * fS
+                  Y: =(300 - ThisItem.H / Max(1, Max(colSW, H), Max(colSW, CT)) * (300 - 30)) * fS
+                  Width: =((600 / Max(1, varNbS)) * 0.6) * fS
+                  Height: =(ThisItem.H / Max(1, Max(colSW, H), Max(colSW, CT)) * (300 - 30)) * fS
+                  OnSelect: |-
+                    =Set(varLundi, ThisItem.L);
+                    Navigate(scrSemaine, ScreenTransition.None)
+                  Fill: =If(Abs(ThisItem.H - ThisItem.CT) < 0.5, RGBA(116, 178, 152, 0.85), ThisItem.H < ThisItem.CT, RGBA(233, 165, 77, 0.85), RGBA(141, 126, 243, 0.85))
+                  Color: =RGBA(255, 255, 255, 1)
+                  HoverFill: =ColorFade(If(Abs(ThisItem.H - ThisItem.CT) < 0.5, RGBA(116, 178, 152, 0.85), ThisItem.H < ThisItem.CT, RGBA(233, 165, 77, 0.85), RGBA(141, 126, 243, 0.85)), -8%)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =ColorFade(If(Abs(ThisItem.H - ThisItem.CT) < 0.5, RGBA(116, 178, 152, 0.85), ThisItem.H < ThisItem.CT, RGBA(233, 165, 77, 0.85), RGBA(141, 126, 243, 0.85)), -15%)
+                  BorderThickness: =0
+                  Size: =(12) * fS
+                  FontWeight: =FontWeight.Semibold
+                  RadiusTopLeft: =(6) * fS
+                  RadiusTopRight: =(6) * fS
+                  RadiusBottomLeft: =(6) * fS
+                  RadiusBottomRight: =(6) * fS
+                  Tooltip: |-
+                    ="S" & ISOWeekNum(ThisItem.L) & " : " & Round(ThisItem.H, 2) & " h planifiées pour " & Round(ThisItem.CT, 2) & " h de contrats"
+            - btnSWCtU:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =""
+                  X: =((600 / Max(1, varNbS)) * 0.12) * fS
+                  Y: =(300 - 1 - ThisItem.CT / Max(1, Max(colSW, H), Max(colSW, CT)) * (300 - 30)) * fS
+                  Width: =((600 / Max(1, varNbS)) * 0.76) * fS
+                  Height: =(3) * fS
+                  OnSelect: =false
+                  Fill: =RGBA(44, 48, 66, 1)
+                  Color: =RGBA(255, 255, 255, 1)
+                  HoverFill: =ColorFade(RGBA(44, 48, 66, 1), -8%)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =ColorFade(RGBA(44, 48, 66, 1), -15%)
+                  BorderThickness: =0
+                  Size: =(12) * fS
+                  FontWeight: =FontWeight.Semibold
+                  RadiusTopLeft: =(1) * fS
+                  RadiusTopRight: =(1) * fS
+                  RadiusBottomLeft: =(1) * fS
+                  RadiusBottomRight: =(1) * fS
+                  DisplayMode: =DisplayMode.View
+                  Visible: =ThisItem.CT > 0
+            - lblSWSemU:
+                Control: Label@2.5.1
+                Properties:
+                  Text: ="S" & ISOWeekNum(ThisItem.L)
+                  X: =0
+                  Y: =(304) * fS
+                  Width: =(600 / Max(1, varNbS)) * fS
+                  Height: =(30) * fS
+                  Size: =(10) * fS
+                  Color: =If(ThisItem.L = varLundi, RGBA(44, 48, 66, 1), RGBA(106, 112, 130, 1))
+                  VerticalAlign: =VerticalAlign.Middle
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+      - cardSWTotU:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(712) * fS + fX
+            Y: =(600) * fS + fY
+            Width: =(600) * fS
+            Height: =(128) * fS
+            Fill: =RGBA(255, 255, 255, 0.6)
+            HoverFill: =RGBA(255, 255, 255, 0.6)
+            PressedFill: =RGBA(255, 255, 255, 0.6)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            RadiusTopLeft: =(16) * fS
+            RadiusTopRight: =(16) * fS
+            RadiusBottomLeft: =(16) * fS
+            RadiusBottomRight: =(16) * fS
+      - lblSWTotU:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Heures planifiées : " & Round(Sum(Filter(colSW, H > 0), H), 2) & " h sur " & CountRows(Filter(colSW, H > 0)) & " semaine(s)" & Char(10) & "Contrats : " & Round(Sum(Filter(colSW, H > 0), CT), 2) & " h" & Char(10) & "Écart : " & With({e: Sum(Filter(colSW, H > 0), H) - Sum(Filter(colSW, H > 0), CT)}, If(Abs(e) < 0.01, "=", If(e > 0, "+", "−") & Round(Abs(e), 2) & " h")) & If(CountRows(Filter(colSW, H = 0)) > 0, Char(10) & CountRows(Filter(colSW, H = 0)) & " semaine(s) vide(s) non comptée(s)", "")
+            X: =(732) * fS + fX
+            Y: =(608) * fS + fY
+            Width: =(560) * fS
+            Height: =(112) * fS
+            Size: =(12) * fS
+            Color: =RGBA(44, 48, 66, 1)
+            VerticalAlign: =VerticalAlign.Top
+            FontWeight: =FontWeight.Semibold

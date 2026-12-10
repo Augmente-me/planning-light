@@ -33,172 +33,318 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: ="v1.0.1"
-            X: =(38) * fS + fX
+            X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
             Height: =(12) * fS
             Size: =(7) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+      - btnMenuC:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =If(varMenuMasque, "☰", "«")
+            X: =(28) * fS + fX
+            Y: =(20) * fS + fY
+            Width: =(44) * fS
+            Height: =(44) * fS
+            OnSelect: =Set(varMenuMasque, !varMenuMasque)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(15) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(22) * fS
+            RadiusTopRight: =(22) * fS
+            RadiusBottomLeft: =(22) * fS
+            RadiusBottomRight: =(22) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+            Tooltip: =If(varMenuMasque, "Afficher le menu", "Masquer le menu")
       - lblTitreC:
           Control: Label@2.5.1
           Properties:
             Text: =varMagasin & "   ·   S" & ISOWeekNum(varLundi) & "   ·   " & Text(varLundi, "dd/mm") & " – " & Text(DateAdd(varLundi, 6), "dd/mm/yyyy")
-            X: =(36) * fS + fX
+            X: =(84) * fS + fX
             Y: =(18) * fS + fY
-            Width: =(552) * fS
+            Width: =(1000) * fS
             Height: =(48) * fS
             Size: =(15) * fS
             Color: =RGBA(44, 48, 66, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
-      - btnNav0C:
+      - sideFondC:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Accueil"
-            X: =(596) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =MW
+            Height: =App.Height
+            Fill: =RGBA(255, 255, 255, 0.96)
+            HoverFill: =RGBA(255, 255, 255, 0.96)
+            PressedFill: =RGBA(255, 255, 255, 0.96)
+            BorderColor: =RGBA(118, 121, 196, 0.25)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+      - sideTitreC:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Planning magasins"
+            X: =20
+            Y: =18
+            Width: =MW - 30
+            Height: =26
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Color: =RGBA(44, 48, 66, 1)
+            Visible: =!varMenuMasque
+      - sideMagC:
+          Control: Label@2.5.1
+          Properties:
+            Text: =varMagasin
+            X: =20
+            Y: =42
+            Width: =MW - 30
+            Height: =20
+            Size: =9
+            Color: =RGBA(106, 112, 130, 1)
+            Visible: =!varMenuMasque
+      - sideNav0C:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🏠   Accueil"
+            X: =12
+            Y: =78
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrAccueil, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav1C:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav1C:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Semaine"
-            X: =(702) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="📅   Semaine"
+            X: =12
+            Y: =128
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrSemaine, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav2C:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav2C:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Jour"
-            X: =(808) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="🕒   Jour"
+            X: =12
+            Y: =178
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrJour, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav3C:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav3C:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Équipe"
-            X: =(914) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="👥   Équipe"
+            X: =12
+            Y: =228
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrEquipe, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav4C:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav4C:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="CA"
-            X: =(1020) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="📈   CA"
+            X: =12
+            Y: =278
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrCA, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
             Fill: =RGBA(118, 121, 196, 1)
             Color: =RGBA(255, 255, 255, 1)
             HoverFill: =ColorFade(RGBA(118, 121, 196, 1), -8%)
             HoverColor: =RGBA(255, 255, 255, 1)
             PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav5C:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav5C:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Calendrier"
-            X: =(1126) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="🗓   Calendrier"
+            X: =12
+            Y: =328
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrCalendrier, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav6C:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav6C:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Suivi"
-            X: =(1232) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="📊   Suivi"
+            X: =12
+            Y: =378
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrSuivi, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav7C:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🚶   Trafic"
+            X: =12
+            Y: =428
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrTrafic, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav8C:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="⇩   Import Pléiade"
+            X: =12
+            Y: =478
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrImport, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideVerC:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Version 1.0.1"
+            X: =20
+            Y: =App.Height - 30
+            Width: =MW - 30
+            Height: =18
+            Size: =8
+            Color: =RGBA(106, 112, 130, 1)
+            Visible: =!varMenuMasque
       - cardCA:
           Control: Classic/Button@2.2.0
           Properties:
@@ -525,172 +671,318 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: ="v1.0.1"
-            X: =(38) * fS + fX
+            X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
             Height: =(12) * fS
             Size: =(7) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+      - btnMenuI:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =If(varMenuMasque, "☰", "«")
+            X: =(28) * fS + fX
+            Y: =(20) * fS + fY
+            Width: =(44) * fS
+            Height: =(44) * fS
+            OnSelect: =Set(varMenuMasque, !varMenuMasque)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(15) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(22) * fS
+            RadiusTopRight: =(22) * fS
+            RadiusBottomLeft: =(22) * fS
+            RadiusBottomRight: =(22) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+            Tooltip: =If(varMenuMasque, "Afficher le menu", "Masquer le menu")
       - lblTitreI:
           Control: Label@2.5.1
           Properties:
             Text: =varMagasin & "   ·   S" & ISOWeekNum(varLundi) & "   ·   " & Text(varLundi, "dd/mm") & " – " & Text(DateAdd(varLundi, 6), "dd/mm/yyyy")
-            X: =(36) * fS + fX
+            X: =(84) * fS + fX
             Y: =(18) * fS + fY
-            Width: =(552) * fS
+            Width: =(1000) * fS
             Height: =(48) * fS
             Size: =(15) * fS
             Color: =RGBA(44, 48, 66, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
-      - btnNav0I:
+      - sideFondI:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Accueil"
-            X: =(596) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =MW
+            Height: =App.Height
+            Fill: =RGBA(255, 255, 255, 0.96)
+            HoverFill: =RGBA(255, 255, 255, 0.96)
+            PressedFill: =RGBA(255, 255, 255, 0.96)
+            BorderColor: =RGBA(118, 121, 196, 0.25)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+      - sideTitreI:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Planning magasins"
+            X: =20
+            Y: =18
+            Width: =MW - 30
+            Height: =26
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Color: =RGBA(44, 48, 66, 1)
+            Visible: =!varMenuMasque
+      - sideMagI:
+          Control: Label@2.5.1
+          Properties:
+            Text: =varMagasin
+            X: =20
+            Y: =42
+            Width: =MW - 30
+            Height: =20
+            Size: =9
+            Color: =RGBA(106, 112, 130, 1)
+            Visible: =!varMenuMasque
+      - sideNav0I:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🏠   Accueil"
+            X: =12
+            Y: =78
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrAccueil, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav1I:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav1I:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Semaine"
-            X: =(702) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="📅   Semaine"
+            X: =12
+            Y: =128
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrSemaine, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav2I:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav2I:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Jour"
-            X: =(808) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="🕒   Jour"
+            X: =12
+            Y: =178
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrJour, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav3I:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav3I:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Équipe"
-            X: =(914) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="👥   Équipe"
+            X: =12
+            Y: =228
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrEquipe, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav4I:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav4I:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="CA"
-            X: =(1020) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="📈   CA"
+            X: =12
+            Y: =278
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrCA, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav5I:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav5I:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Calendrier"
-            X: =(1126) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="🗓   Calendrier"
+            X: =12
+            Y: =328
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrCalendrier, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav6I:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav6I:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Suivi"
-            X: =(1232) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="📊   Suivi"
+            X: =12
+            Y: =378
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrSuivi, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav7I:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🚶   Trafic"
+            X: =12
+            Y: =428
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrTrafic, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav8I:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="⇩   Import Pléiade"
+            X: =12
+            Y: =478
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrImport, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(118, 121, 196, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(118, 121, 196, 1), -8%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideVerI:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Version 1.0.1"
+            X: =20
+            Y: =App.Height - 30
+            Width: =MW - 30
+            Height: =18
+            Size: =8
+            Color: =RGBA(106, 112, 130, 1)
+            Visible: =!varMenuMasque
       - cardI:
           Control: Classic/Button@2.2.0
           Properties:
@@ -900,172 +1192,318 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: ="v1.0.1"
-            X: =(38) * fS + fX
+            X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
             Height: =(12) * fS
             Size: =(7) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+      - btnMenuK:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =If(varMenuMasque, "☰", "«")
+            X: =(28) * fS + fX
+            Y: =(20) * fS + fY
+            Width: =(44) * fS
+            Height: =(44) * fS
+            OnSelect: =Set(varMenuMasque, !varMenuMasque)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(15) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(22) * fS
+            RadiusTopRight: =(22) * fS
+            RadiusBottomLeft: =(22) * fS
+            RadiusBottomRight: =(22) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+            Tooltip: =If(varMenuMasque, "Afficher le menu", "Masquer le menu")
       - lblTitreK:
           Control: Label@2.5.1
           Properties:
             Text: =varMagasin & "   ·   S" & ISOWeekNum(varLundi) & "   ·   " & Text(varLundi, "dd/mm") & " – " & Text(DateAdd(varLundi, 6), "dd/mm/yyyy")
-            X: =(36) * fS + fX
+            X: =(84) * fS + fX
             Y: =(18) * fS + fY
-            Width: =(552) * fS
+            Width: =(1000) * fS
             Height: =(48) * fS
             Size: =(15) * fS
             Color: =RGBA(44, 48, 66, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
-      - btnNav0K:
+      - sideFondK:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Accueil"
-            X: =(596) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =MW
+            Height: =App.Height
+            Fill: =RGBA(255, 255, 255, 0.96)
+            HoverFill: =RGBA(255, 255, 255, 0.96)
+            PressedFill: =RGBA(255, 255, 255, 0.96)
+            BorderColor: =RGBA(118, 121, 196, 0.25)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+      - sideTitreK:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Planning magasins"
+            X: =20
+            Y: =18
+            Width: =MW - 30
+            Height: =26
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Color: =RGBA(44, 48, 66, 1)
+            Visible: =!varMenuMasque
+      - sideMagK:
+          Control: Label@2.5.1
+          Properties:
+            Text: =varMagasin
+            X: =20
+            Y: =42
+            Width: =MW - 30
+            Height: =20
+            Size: =9
+            Color: =RGBA(106, 112, 130, 1)
+            Visible: =!varMenuMasque
+      - sideNav0K:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🏠   Accueil"
+            X: =12
+            Y: =78
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrAccueil, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav1K:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav1K:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Semaine"
-            X: =(702) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="📅   Semaine"
+            X: =12
+            Y: =128
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrSemaine, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav2K:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav2K:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Jour"
-            X: =(808) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="🕒   Jour"
+            X: =12
+            Y: =178
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrJour, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav3K:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav3K:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Équipe"
-            X: =(914) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="👥   Équipe"
+            X: =12
+            Y: =228
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrEquipe, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav4K:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav4K:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="CA"
-            X: =(1020) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="📈   CA"
+            X: =12
+            Y: =278
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrCA, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav5K:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav5K:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Calendrier"
-            X: =(1126) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="🗓   Calendrier"
+            X: =12
+            Y: =328
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrCalendrier, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
             Fill: =RGBA(118, 121, 196, 1)
             Color: =RGBA(255, 255, 255, 1)
             HoverFill: =ColorFade(RGBA(118, 121, 196, 1), -8%)
             HoverColor: =RGBA(255, 255, 255, 1)
             PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav6K:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav6K:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Suivi"
-            X: =(1232) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="📊   Suivi"
+            X: =12
+            Y: =378
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrSuivi, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav7K:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🚶   Trafic"
+            X: =12
+            Y: =428
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrTrafic, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav8K:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="⇩   Import Pléiade"
+            X: =12
+            Y: =478
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrImport, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideVerK:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Version 1.0.1"
+            X: =20
+            Y: =App.Height - 30
+            Width: =MW - 30
+            Height: =18
+            Size: =8
+            Color: =RGBA(106, 112, 130, 1)
+            Visible: =!varMenuMasque
       - cardCal:
           Control: Classic/Button@2.2.0
           Properties:
@@ -1301,172 +1739,318 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: ="v1.0.1"
-            X: =(38) * fS + fX
+            X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
             Height: =(12) * fS
             Size: =(7) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+      - btnMenuT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =If(varMenuMasque, "☰", "«")
+            X: =(28) * fS + fX
+            Y: =(20) * fS + fY
+            Width: =(44) * fS
+            Height: =(44) * fS
+            OnSelect: =Set(varMenuMasque, !varMenuMasque)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(15) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(22) * fS
+            RadiusTopRight: =(22) * fS
+            RadiusBottomLeft: =(22) * fS
+            RadiusBottomRight: =(22) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+            Tooltip: =If(varMenuMasque, "Afficher le menu", "Masquer le menu")
       - lblTitreT:
           Control: Label@2.5.1
           Properties:
             Text: =varMagasin & "   ·   S" & ISOWeekNum(varLundi) & "   ·   " & Text(varLundi, "dd/mm") & " – " & Text(DateAdd(varLundi, 6), "dd/mm/yyyy")
-            X: =(36) * fS + fX
+            X: =(84) * fS + fX
             Y: =(18) * fS + fY
-            Width: =(552) * fS
+            Width: =(1000) * fS
             Height: =(48) * fS
             Size: =(15) * fS
             Color: =RGBA(44, 48, 66, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
-      - btnNav0T:
+      - sideFondT:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Accueil"
-            X: =(596) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: =""
+            X: =0
+            Y: =0
+            Width: =MW
+            Height: =App.Height
+            Fill: =RGBA(255, 255, 255, 0.96)
+            HoverFill: =RGBA(255, 255, 255, 0.96)
+            PressedFill: =RGBA(255, 255, 255, 0.96)
+            BorderColor: =RGBA(118, 121, 196, 0.25)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+      - sideTitreT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Planning magasins"
+            X: =20
+            Y: =18
+            Width: =MW - 30
+            Height: =26
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Color: =RGBA(44, 48, 66, 1)
+            Visible: =!varMenuMasque
+      - sideMagT:
+          Control: Label@2.5.1
+          Properties:
+            Text: =varMagasin
+            X: =20
+            Y: =42
+            Width: =MW - 30
+            Height: =20
+            Size: =9
+            Color: =RGBA(106, 112, 130, 1)
+            Visible: =!varMenuMasque
+      - sideNav0T:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🏠   Accueil"
+            X: =12
+            Y: =78
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrAccueil, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav1T:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav1T:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Semaine"
-            X: =(702) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="📅   Semaine"
+            X: =12
+            Y: =128
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrSemaine, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav2T:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav2T:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Jour"
-            X: =(808) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="🕒   Jour"
+            X: =12
+            Y: =178
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrJour, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav3T:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav3T:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Équipe"
-            X: =(914) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="👥   Équipe"
+            X: =12
+            Y: =228
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrEquipe, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav4T:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav4T:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="CA"
-            X: =(1020) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="📈   CA"
+            X: =12
+            Y: =278
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrCA, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav5T:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav5T:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Calendrier"
-            X: =(1126) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="🗓   Calendrier"
+            X: =12
+            Y: =328
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrCalendrier, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
-      - btnNav6T:
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav6T:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Suivi"
-            X: =(1232) * fS + fX
-            Y: =(22) * fS + fY
-            Width: =(100) * fS
-            Height: =(40) * fS
+            Text: ="📊   Suivi"
+            X: =12
+            Y: =378
+            Width: =MW - 24
+            Height: =42
             OnSelect: =Navigate(scrSuivi, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.01)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.6)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.01), -15%)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =0
-            Size: =(12) * fS
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(20) * fS
-            RadiusTopRight: =(20) * fS
-            RadiusBottomLeft: =(20) * fS
-            RadiusBottomRight: =(20) * fS
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav7T:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="🚶   Trafic"
+            X: =12
+            Y: =428
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrTrafic, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(118, 121, 196, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(118, 121, 196, 1), -8%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideNav8T:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="⇩   Import Pléiade"
+            X: =12
+            Y: =478
+            Width: =MW - 24
+            Height: =42
+            OnSelect: =Navigate(scrImport, ScreenTransition.None)
+            Align: =Align.Left
+            PaddingLeft: =14
+            Fill: =RGBA(255, 255, 255, 0)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =0
+            Size: =13
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varMenuMasque
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+      - sideVerT:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Version 1.0.1"
+            X: =20
+            Y: =App.Height - 30
+            Width: =MW - 30
+            Height: =18
+            Size: =8
+            Color: =RGBA(106, 112, 130, 1)
+            Visible: =!varMenuMasque
       - cardT:
           Control: Classic/Button@2.2.0
           Properties:
