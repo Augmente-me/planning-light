@@ -1322,15 +1322,18 @@ Screens:
         =If(IsBlank(varLundi),
             Set(varLundi, DateAdd(Today(), -(Weekday(Today(), StartOfWeek.Monday) - 1)));
             Set(varJour, Weekday(Today(), StartOfWeek.Monday) - 1);
-            // magasin détecté depuis le canal Teams (nom du canal = nom du magasin)
-            With({c: Param("channelId"), g: Coalesce(Param("groupId"), Param("teamId"))},
+            // magasin reconnu depuis le compte Microsoft (colonne Comptes de la liste Magasins)
+            With({mc: LookUp('Planning - Magasins', (";" & Lower(User().Email) & ";") in (";" & Lower(Substitute(Substitute(Substitute(Coalesce(Comptes, ""), " ", ""), ",", ";"), Char(10), ";")) & ";"))},
+                If(!IsBlank(mc), Set(varMagasin, mc.Title); Set(varVerrou, true); Set(varRecoCompte, true)));
+            // sinon : magasin détecté depuis le canal Teams (nom du canal = nom du magasin)
+            If(!varVerrou, With({c: Param("channelId"), g: Coalesce(Param("groupId"), Param("teamId"))},
                 If(!IsBlank(c) && !StartsWith(c, "{") && !IsBlank(g) && !StartsWith(g, "{"),
                     With({n: Trim(IfError(MicrosoftTeams.GetChannel(g, c).displayName, ""))},
                         If(!IsBlank(n) && n <> "General" && n <> "Général",
                             If(IsBlank(LookUp('Planning - Magasins', Title = n)),
                                 Patch('Planning - Magasins', Defaults('Planning - Magasins'), {Title: n, Ouvertures: "[[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[,]]"}));
                             Set(varMagasin, n);
-                            Set(varVerrou, true)))));
+                            Set(varVerrou, true))))));
             If(IsBlank(varMagasin), Set(varMagasin, First(Sort('Planning - Magasins', Title)).Title))
         );
         ClearCollect(colStatuts,

@@ -9,15 +9,18 @@ Screens:
         =If(IsBlank(varLundi),
             Set(varLundi, DateAdd(Today(), -(Weekday(Today(), StartOfWeek.Monday) - 1)));
             Set(varJour, Weekday(Today(), StartOfWeek.Monday) - 1);
-            // magasin détecté depuis le canal Teams (nom du canal = nom du magasin)
-            With({c: Param("channelId"), g: Coalesce(Param("groupId"), Param("teamId"))},
+            // magasin reconnu depuis le compte Microsoft (colonne Comptes de la liste Magasins)
+            With({mc: LookUp('Planning - Magasins', (";" & Lower(User().Email) & ";") in (";" & Lower(Substitute(Substitute(Substitute(Coalesce(Comptes, ""), " ", ""), ",", ";"), Char(10), ";")) & ";"))},
+                If(!IsBlank(mc), Set(varMagasin, mc.Title); Set(varVerrou, true); Set(varRecoCompte, true)));
+            // sinon : magasin détecté depuis le canal Teams (nom du canal = nom du magasin)
+            If(!varVerrou, With({c: Param("channelId"), g: Coalesce(Param("groupId"), Param("teamId"))},
                 If(!IsBlank(c) && !StartsWith(c, "{") && !IsBlank(g) && !StartsWith(g, "{"),
                     With({n: Trim(IfError(MicrosoftTeams.GetChannel(g, c).displayName, ""))},
                         If(!IsBlank(n) && n <> "General" && n <> "Général",
                             If(IsBlank(LookUp('Planning - Magasins', Title = n)),
                                 Patch('Planning - Magasins', Defaults('Planning - Magasins'), {Title: n, Ouvertures: "[[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[,]]"}));
                             Set(varMagasin, n);
-                            Set(varVerrou, true)))));
+                            Set(varVerrou, true))))));
             If(IsBlank(varMagasin), Set(varMagasin, First(Sort('Planning - Magasins', Title)).Title))
         );
         ClearCollect(colStatuts,
@@ -256,7 +259,7 @@ Screens:
       - lblSousA:
           Control: Label@2.5.1
           Properties:
-            Text: =If(varVerrou, "Magasin reconnu depuis le canal Teams. Choisissez la semaine à planifier.", "Choisissez le magasin et la semaine à planifier.")
+            Text: =If(varVerrou, If(varRecoCompte, "Magasin reconnu depuis votre compte Microsoft.", "Magasin reconnu depuis le canal Teams.") & " Choisissez la semaine à planifier.", "Choisissez le magasin et la semaine à planifier.")
             X: =(72) * fS + fX
             Y: =(162) * fS + fY
             Width: =(680) * fS
@@ -307,6 +310,60 @@ Screens:
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
             Visible: =varVerrou
+      - lblComptesA:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Comptes Microsoft du magasin (séparés par ;) — ouvrent l'app directement sur ce magasin"
+            X: =(72) * fS + fX
+            Y: =(292) * fS + fY
+            Width: =(600) * fS
+            Height: =(22) * fS
+            Size: =(10) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varVerrou && !IsBlank(varMagasin)
+      - txtComptesA:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =(72) * fS + fX
+            Y: =(316) * fS + fY
+            Width: =(520) * fS
+            Height: =(38) * fS
+            Default: =LookUp('Planning - Magasins', Title = varMagasin).Comptes
+            HintText: ="ex. angers.atoll@beaumanoir.fr"
+            Size: =(11) * fS
+            Fill: =RGBA(255, 255, 255, 0.8)
+            BorderColor: =RGBA(203, 213, 225, 1)
+            RadiusTopLeft: =(10) * fS
+            RadiusTopRight: =(10) * fS
+            RadiusBottomLeft: =(10) * fS
+            RadiusBottomRight: =(10) * fS
+            Visible: =!varVerrou && !IsBlank(varMagasin)
+      - btnComptesA:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Enregistrer"
+            X: =(604) * fS + fX
+            Y: =(316) * fS + fY
+            Width: =(164) * fS
+            Height: =(38) * fS
+            OnSelect: |-
+              =Patch('Planning - Magasins', LookUp('Planning - Magasins', Title = varMagasin), {Comptes: Lower(Trim(txtComptesA.Text))});
+              Notify("Comptes enregistrés pour « " & varMagasin & " »", NotificationType.Success)
+            Fill: =RGBA(118, 121, 196, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(118, 121, 196, 1), -8%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
+            BorderThickness: =0
+            Size: =(12) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(19) * fS
+            RadiusTopRight: =(19) * fS
+            RadiusBottomLeft: =(19) * fS
+            RadiusBottomRight: =(19) * fS
+            Visible: =!varVerrou && !IsBlank(varMagasin)
       - lblSemA:
           Control: Label@2.5.1
           Properties:
