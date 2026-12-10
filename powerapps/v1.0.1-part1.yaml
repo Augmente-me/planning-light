@@ -391,11 +391,11 @@ Screens:
               ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
               ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
               Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(12) * fS
             FontWeight: =FontWeight.Semibold
@@ -403,7 +403,7 @@ Screens:
             RadiusTopRight: =(19) * fS
             RadiusBottomLeft: =(19) * fS
             RadiusBottomRight: =(19) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnAujA:
           Control: Classic/Button@2.2.0
           Properties:
@@ -417,11 +417,11 @@ Screens:
               ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
               ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
               Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(12) * fS
             FontWeight: =FontWeight.Semibold
@@ -429,7 +429,7 @@ Screens:
             RadiusTopRight: =(19) * fS
             RadiusBottomLeft: =(19) * fS
             RadiusBottomRight: =(19) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnSuivA:
           Control: Classic/Button@2.2.0
           Properties:
@@ -443,11 +443,11 @@ Screens:
               ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
               ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
               Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(12) * fS
             FontWeight: =FontWeight.Semibold
@@ -455,7 +455,7 @@ Screens:
             RadiusTopRight: =(19) * fS
             RadiusBottomLeft: =(19) * fS
             RadiusBottomRight: =(19) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - lblSemInfoA:
           Control: Label@2.5.1
           Properties:
@@ -542,11 +542,11 @@ Screens:
               ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
               Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi));
                           Notify("Semaine recopiée", NotificationType.Success))))
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(14) * fS
             FontWeight: =FontWeight.Semibold
@@ -554,7 +554,7 @@ Screens:
             RadiusTopRight: =(27) * fS
             RadiusBottomLeft: =(27) * fS
             RadiusBottomRight: =(27) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - lblAideA:
           Control: Label@2.5.1
           Properties:
@@ -606,11 +606,11 @@ Screens:
             Width: =(436) * fS
             Height: =(64) * fS
             OnSelect: =Navigate(scrJour, ScreenTransition.Fade)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(13) * fS
             FontWeight: =FontWeight.Semibold
@@ -618,7 +618,7 @@ Screens:
             RadiusTopRight: =(18) * fS
             RadiusBottomLeft: =(18) * fS
             RadiusBottomRight: =(18) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnGoEq:
           Control: Classic/Button@2.2.0
           Properties:
@@ -628,11 +628,11 @@ Screens:
             Width: =(436) * fS
             Height: =(64) * fS
             OnSelect: =Navigate(scrEquipe, ScreenTransition.Fade)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(13) * fS
             FontWeight: =FontWeight.Semibold
@@ -640,7 +640,7 @@ Screens:
             RadiusTopRight: =(18) * fS
             RadiusBottomLeft: =(18) * fS
             RadiusBottomRight: =(18) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnGoCA:
           Control: Classic/Button@2.2.0
           Properties:
@@ -650,11 +650,11 @@ Screens:
             Width: =(436) * fS
             Height: =(64) * fS
             OnSelect: =Navigate(scrCA, ScreenTransition.Fade)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(13) * fS
             FontWeight: =FontWeight.Semibold
@@ -662,7 +662,7 @@ Screens:
             RadiusTopRight: =(18) * fS
             RadiusBottomLeft: =(18) * fS
             RadiusBottomRight: =(18) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnGoCal:
           Control: Classic/Button@2.2.0
           Properties:
@@ -672,11 +672,11 @@ Screens:
             Width: =(436) * fS
             Height: =(64) * fS
             OnSelect: =Navigate(scrCalendrier, ScreenTransition.Fade)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(13) * fS
             FontWeight: =FontWeight.Semibold
@@ -684,7 +684,7 @@ Screens:
             RadiusTopRight: =(18) * fS
             RadiusBottomLeft: =(18) * fS
             RadiusBottomRight: =(18) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnGoSuivi:
           Control: Classic/Button@2.2.0
           Properties:
@@ -694,11 +694,11 @@ Screens:
             Width: =(436) * fS
             Height: =(64) * fS
             OnSelect: =Navigate(scrSuivi, ScreenTransition.Fade)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(13) * fS
             FontWeight: =FontWeight.Semibold
@@ -706,7 +706,7 @@ Screens:
             RadiusTopRight: =(18) * fS
             RadiusBottomLeft: =(18) * fS
             RadiusBottomRight: =(18) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnGoTrafic:
           Control: Classic/Button@2.2.0
           Properties:
@@ -716,11 +716,11 @@ Screens:
             Width: =(436) * fS
             Height: =(64) * fS
             OnSelect: =Navigate(scrTrafic, ScreenTransition.Fade)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(13) * fS
             FontWeight: =FontWeight.Semibold
@@ -728,7 +728,7 @@ Screens:
             RadiusTopRight: =(18) * fS
             RadiusBottomLeft: =(18) * fS
             RadiusBottomRight: =(18) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnSupprMagA:
           Control: Classic/Button@2.2.0
           Properties:
@@ -952,11 +952,11 @@ Screens:
             Width: =(234) * fS
             Height: =(52) * fS
             OnSelect: =Set(varNouvA, false)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(14) * fS
             FontWeight: =FontWeight.Semibold
@@ -964,7 +964,7 @@ Screens:
             RadiusTopRight: =(26) * fS
             RadiusBottomLeft: =(26) * fS
             RadiusBottomRight: =(26) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
             Visible: =varNouvA
       - btnVoileSupprA:
           Control: Classic/Button@2.2.0
@@ -1091,11 +1091,11 @@ Screens:
             Width: =(234) * fS
             Height: =(52) * fS
             OnSelect: =Set(varSupprA, false)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(14) * fS
             FontWeight: =FontWeight.Semibold
@@ -1103,5 +1103,5 @@ Screens:
             RadiusTopRight: =(26) * fS
             RadiusBottomLeft: =(26) * fS
             RadiusBottomRight: =(26) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
             Visible: =varSupprA

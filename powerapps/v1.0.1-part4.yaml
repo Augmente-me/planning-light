@@ -231,11 +231,11 @@ Screens:
               ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
               ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
               Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(12) * fS
             FontWeight: =FontWeight.Semibold
@@ -243,7 +243,7 @@ Screens:
             RadiusTopRight: =(19) * fS
             RadiusBottomLeft: =(19) * fS
             RadiusBottomRight: =(19) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnAujC:
           Control: Classic/Button@2.2.0
           Properties:
@@ -257,11 +257,11 @@ Screens:
               ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
               ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
               Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(12) * fS
             FontWeight: =FontWeight.Semibold
@@ -269,7 +269,7 @@ Screens:
             RadiusTopRight: =(19) * fS
             RadiusBottomLeft: =(19) * fS
             RadiusBottomRight: =(19) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnSuivC:
           Control: Classic/Button@2.2.0
           Properties:
@@ -283,11 +283,11 @@ Screens:
               ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
               ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
               Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(12) * fS
             FontWeight: =FontWeight.Semibold
@@ -295,7 +295,7 @@ Screens:
             RadiusTopRight: =(19) * fS
             RadiusBottomLeft: =(19) * fS
             RadiusBottomRight: =(19) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - lblEnteteObjC:
           Control: Label@2.5.1
           Properties:
@@ -853,11 +853,11 @@ Screens:
             Width: =(200) * fS
             Height: =(54) * fS
             OnSelect: =Reset(txtCodeI); Navigate(scrSemaine, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(14) * fS
             FontWeight: =FontWeight.Semibold
@@ -865,7 +865,7 @@ Screens:
             RadiusTopRight: =(27) * fS
             RadiusBottomLeft: =(27) * fS
             RadiusBottomRight: =(27) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
   scrCalendrier:
     Properties:
       Fill: =RGBA(246, 246, 250, 1)
@@ -1118,11 +1118,11 @@ Screens:
             Width: =(44) * fS
             Height: =(40) * fS
             OnSelect: =Set(varMois, Date(Year(DateAdd(varMois, -1, TimeUnit.Months)), Month(DateAdd(varMois, -1, TimeUnit.Months)), 1)); ClearCollect(colMois, Filter('Planning - Horaires', Magasin = varMagasin, CollabID = LookUp(colEquipe, Title = drpCollabCal.Selected.Title).ID, Lundi >= DateAdd(varMois, -7), Lundi <= DateAdd(varMois, 42)))
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(12) * fS
             FontWeight: =FontWeight.Semibold
@@ -1130,7 +1130,7 @@ Screens:
             RadiusTopRight: =(20) * fS
             RadiusBottomLeft: =(20) * fS
             RadiusBottomRight: =(20) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - lblMoisCal:
           Control: Label@2.5.1
           Properties:
@@ -1153,11 +1153,11 @@ Screens:
             Width: =(44) * fS
             Height: =(40) * fS
             OnSelect: =Set(varMois, Date(Year(DateAdd(varMois, 1, TimeUnit.Months)), Month(DateAdd(varMois, 1, TimeUnit.Months)), 1)); ClearCollect(colMois, Filter('Planning - Horaires', Magasin = varMagasin, CollabID = LookUp(colEquipe, Title = drpCollabCal.Selected.Title).ID, Lundi >= DateAdd(varMois, -7), Lundi <= DateAdd(varMois, 42)))
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(12) * fS
             FontWeight: =FontWeight.Semibold
@@ -1165,7 +1165,7 @@ Screens:
             RadiusTopRight: =(20) * fS
             RadiusBottomLeft: =(20) * fS
             RadiusBottomRight: =(20) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - lblTotMoisCal:
           Control: Label@2.5.1
           Properties:
@@ -1693,11 +1693,11 @@ Screens:
                   {Trafic: "[" & Concat(SortByColumns(colTrafic, "J", SortOrder.Ascending, "Hr", SortOrder.Ascending), "{""j"":" & J & ",""h"":" & Hr & ",""v"":" & Text(V, "0.0", "en-US") & "}", ",") & "]"});
               Reset(galTrafic);
               Notify("Trafic du jour effacé", NotificationType.Success)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =(13) * fS
             FontWeight: =FontWeight.Semibold
@@ -1705,7 +1705,7 @@ Screens:
             RadiusTopRight: =(23) * fS
             RadiusBottomLeft: =(23) * fS
             RadiusBottomRight: =(23) * fS
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - cardPicT:
           Control: Classic/Button@2.2.0
           Properties:

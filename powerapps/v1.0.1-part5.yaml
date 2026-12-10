@@ -715,11 +715,11 @@ Screens:
             Width: =44
             Height: =44
             OnSelect: =Back()
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =16
             FontWeight: =FontWeight.Semibold
@@ -727,7 +727,7 @@ Screens:
             RadiusTopRight: =22
             RadiusBottomLeft: =22
             RadiusBottomRight: =22
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - lblTitreSM:
           Control: Label@2.5.1
           Properties:
@@ -803,11 +803,11 @@ Screens:
             Height: =44
             OnSelect: |-
               =Set(varPresetM, {a: If(IsMatch(Trim(txtDebutM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtDebutM.Text), 2)) * 60 + Value(Right(Trim(txtDebutM.Text), 2))) + (-15)) / 60), Mod((Value(Left(Trim(txtDebutM.Text), 2)) * 60 + Value(Right(Trim(txtDebutM.Text), 2))) + (-15), 60), 0), "hh:mm"), "09:30"), b: txtPauseDebutM.Text, c: txtPauseFinM.Text, z: txtFinM.Text})
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =18
             FontWeight: =FontWeight.Semibold
@@ -815,7 +815,7 @@ Screens:
             RadiusTopRight: =12
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - txtDebutM:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -843,11 +843,11 @@ Screens:
             Height: =44
             OnSelect: |-
               =Set(varPresetM, {a: If(IsMatch(Trim(txtDebutM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtDebutM.Text), 2)) * 60 + Value(Right(Trim(txtDebutM.Text), 2))) + (15)) / 60), Mod((Value(Left(Trim(txtDebutM.Text), 2)) * 60 + Value(Right(Trim(txtDebutM.Text), 2))) + (15), 60), 0), "hh:mm"), "09:30"), b: txtPauseDebutM.Text, c: txtPauseFinM.Text, z: txtFinM.Text})
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =18
             FontWeight: =FontWeight.Semibold
@@ -855,7 +855,7 @@ Screens:
             RadiusTopRight: =12
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - lbltxtPauseDebutM:
           Control: Label@2.5.1
           Properties:
@@ -877,11 +877,11 @@ Screens:
             Height: =44
             OnSelect: |-
               =Set(varPresetM, {a: txtDebutM.Text, b: If(IsMatch(Trim(txtPauseDebutM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtPauseDebutM.Text), 2)) * 60 + Value(Right(Trim(txtPauseDebutM.Text), 2))) + (-15)) / 60), Mod((Value(Left(Trim(txtPauseDebutM.Text), 2)) * 60 + Value(Right(Trim(txtPauseDebutM.Text), 2))) + (-15), 60), 0), "hh:mm"), "12:30"), c: txtPauseFinM.Text, z: txtFinM.Text})
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =18
             FontWeight: =FontWeight.Semibold
@@ -889,7 +889,7 @@ Screens:
             RadiusTopRight: =12
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - txtPauseDebutM:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -917,11 +917,11 @@ Screens:
             Height: =44
             OnSelect: |-
               =Set(varPresetM, {a: txtDebutM.Text, b: If(IsMatch(Trim(txtPauseDebutM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtPauseDebutM.Text), 2)) * 60 + Value(Right(Trim(txtPauseDebutM.Text), 2))) + (15)) / 60), Mod((Value(Left(Trim(txtPauseDebutM.Text), 2)) * 60 + Value(Right(Trim(txtPauseDebutM.Text), 2))) + (15), 60), 0), "hh:mm"), "12:30"), c: txtPauseFinM.Text, z: txtFinM.Text})
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =18
             FontWeight: =FontWeight.Semibold
@@ -929,7 +929,7 @@ Screens:
             RadiusTopRight: =12
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - lbltxtPauseFinM:
           Control: Label@2.5.1
           Properties:
@@ -951,11 +951,11 @@ Screens:
             Height: =44
             OnSelect: |-
               =Set(varPresetM, {a: txtDebutM.Text, b: txtPauseDebutM.Text, c: If(IsMatch(Trim(txtPauseFinM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtPauseFinM.Text), 2)) * 60 + Value(Right(Trim(txtPauseFinM.Text), 2))) + (-15)) / 60), Mod((Value(Left(Trim(txtPauseFinM.Text), 2)) * 60 + Value(Right(Trim(txtPauseFinM.Text), 2))) + (-15), 60), 0), "hh:mm"), "13:30"), z: txtFinM.Text})
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =18
             FontWeight: =FontWeight.Semibold
@@ -963,7 +963,7 @@ Screens:
             RadiusTopRight: =12
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - txtPauseFinM:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -991,11 +991,11 @@ Screens:
             Height: =44
             OnSelect: |-
               =Set(varPresetM, {a: txtDebutM.Text, b: txtPauseDebutM.Text, c: If(IsMatch(Trim(txtPauseFinM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtPauseFinM.Text), 2)) * 60 + Value(Right(Trim(txtPauseFinM.Text), 2))) + (15)) / 60), Mod((Value(Left(Trim(txtPauseFinM.Text), 2)) * 60 + Value(Right(Trim(txtPauseFinM.Text), 2))) + (15), 60), 0), "hh:mm"), "13:30"), z: txtFinM.Text})
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =18
             FontWeight: =FontWeight.Semibold
@@ -1003,7 +1003,7 @@ Screens:
             RadiusTopRight: =12
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - lbltxtFinM:
           Control: Label@2.5.1
           Properties:
@@ -1025,11 +1025,11 @@ Screens:
             Height: =44
             OnSelect: |-
               =Set(varPresetM, {a: txtDebutM.Text, b: txtPauseDebutM.Text, c: txtPauseFinM.Text, z: If(IsMatch(Trim(txtFinM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtFinM.Text), 2)) * 60 + Value(Right(Trim(txtFinM.Text), 2))) + (-15)) / 60), Mod((Value(Left(Trim(txtFinM.Text), 2)) * 60 + Value(Right(Trim(txtFinM.Text), 2))) + (-15), 60), 0), "hh:mm"), "19:30")})
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =18
             FontWeight: =FontWeight.Semibold
@@ -1037,7 +1037,7 @@ Screens:
             RadiusTopRight: =12
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - txtFinM:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -1065,11 +1065,11 @@ Screens:
             Height: =44
             OnSelect: |-
               =Set(varPresetM, {a: txtDebutM.Text, b: txtPauseDebutM.Text, c: txtPauseFinM.Text, z: If(IsMatch(Trim(txtFinM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtFinM.Text), 2)) * 60 + Value(Right(Trim(txtFinM.Text), 2))) + (15)) / 60), Mod((Value(Left(Trim(txtFinM.Text), 2)) * 60 + Value(Right(Trim(txtFinM.Text), 2))) + (15), 60), 0), "hh:mm"), "19:30")})
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =18
             FontWeight: =FontWeight.Semibold
@@ -1077,7 +1077,7 @@ Screens:
             RadiusTopRight: =12
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - lblCalcSM:
           Control: Label@2.5.1
           Properties:
@@ -1167,11 +1167,11 @@ Screens:
             Height: =40
             OnSelect: |-
               =Set(varPresetM, {a: "09:30", b: "", c: "", z: "14:00"})
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =11
             FontWeight: =FontWeight.Semibold
@@ -1179,7 +1179,7 @@ Screens:
             RadiusTopRight: =20
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnPM2:
           Control: Classic/Button@2.2.0
           Properties:
@@ -1190,11 +1190,11 @@ Screens:
             Height: =40
             OnSelect: |-
               =Set(varPresetM, {a: "14:00", b: "", c: "", z: "19:30"})
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =11
             FontWeight: =FontWeight.Semibold
@@ -1202,7 +1202,7 @@ Screens:
             RadiusTopRight: =20
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnPM3:
           Control: Classic/Button@2.2.0
           Properties:
@@ -1213,11 +1213,11 @@ Screens:
             Height: =40
             OnSelect: |-
               =Set(varPresetM, {a: "10:00", b: "13:00", c: "14:00", z: "19:00"})
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =11
             FontWeight: =FontWeight.Semibold
@@ -1225,7 +1225,7 @@ Screens:
             RadiusTopRight: =20
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnPM4:
           Control: Classic/Button@2.2.0
           Properties:
@@ -1236,11 +1236,11 @@ Screens:
             Height: =40
             OnSelect: |-
               =Set(varPresetM, {a: "09:30", b: "12:30", c: "13:30", z: "19:30"})
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =11
             FontWeight: =FontWeight.Semibold
@@ -1248,7 +1248,7 @@ Screens:
             RadiusTopRight: =20
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnSaveSM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -1392,11 +1392,11 @@ Screens:
             Width: =72
             Height: =40
             OnSelect: =Set(varPasMobile, true); Navigate(scrAccueil, ScreenTransition.None)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =11
             FontWeight: =FontWeight.Semibold
@@ -1404,7 +1404,7 @@ Screens:
             RadiusTopRight: =20
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnAutoHeadM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -1414,11 +1414,11 @@ Screens:
             Width: =44
             Height: =40
             OnSelect: =Set(varConfirmAutoM, true)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =14
             FontWeight: =FontWeight.Semibold
@@ -1426,7 +1426,7 @@ Screens:
             RadiusTopRight: =20
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - lblVerM:
           Control: Label@2.5.1
           Properties:
@@ -1469,11 +1469,11 @@ Screens:
               ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
               ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
               Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =14
             FontWeight: =FontWeight.Semibold
@@ -1481,7 +1481,7 @@ Screens:
             RadiusTopRight: =20
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnAujM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -1495,11 +1495,11 @@ Screens:
               ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
               ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
               Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =12
             FontWeight: =FontWeight.Semibold
@@ -1507,7 +1507,7 @@ Screens:
             RadiusTopRight: =20
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - btnSuivM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -1521,11 +1521,11 @@ Screens:
               ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
               ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
               Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =14
             FontWeight: =FontWeight.Semibold
@@ -1533,7 +1533,7 @@ Screens:
             RadiusTopRight: =20
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - galJoursM:
           Control: Gallery@2.15.0
           Variant: Horizontal
@@ -2105,11 +2105,11 @@ Screens:
             Width: =Parent.Width - 72
             Height: =40
             OnSelect: =Set(varConfirmAutoM, false)
-            Fill: =RGBA(255, 255, 255, 0.35)
-            Color: =RGBA(44, 48, 66, 1)
-            HoverFill: =RGBA(255, 255, 255, 0.7)
-            HoverColor: =RGBA(44, 48, 66, 1)
-            PressedFill: =ColorFade(RGBA(255, 255, 255, 0.35), -15%)
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
             Size: =12
             FontWeight: =FontWeight.Semibold
@@ -2117,5 +2117,5 @@ Screens:
             RadiusTopRight: =20
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
-            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderColor: =RGBA(118, 121, 196, 0.55)
             Visible: =varConfirmAutoM
