@@ -1,5 +1,7 @@
 # Planning light
 
+Version actuelle : **1.0.1** (affichée en petit dans l'en-tête et sur la page « Mes magasins »).
+
 Planning hebdomadaire des équipes magasin, dans un seul fichier HTML (`index.html`).
 
 - Page d'accueil « Mes magasins » : plusieurs magasins sur un même appareil

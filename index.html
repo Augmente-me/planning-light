@@ -822,6 +822,8 @@ td.cell.hcx{background:repeating-linear-gradient(135deg,rgba(20,26,46,.035) 0 6p
 .dpc.s:not(.only){border-radius:10px 0 0 10px}.dpc.e{border-radius:0 10px 10px 0}.dpc.s.e{border-radius:10px}
 @media (hover:hover) and (pointer:fine){.dpc:not(.s):not(.e):hover{background:rgba(20,26,46,.06);border-radius:10px}}
 .dpq{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.dpq .chip[disabled]{opacity:.4}
+.tot .ver{display:block;margin-top:2px;font-size:9.5px;font-weight:600;color:var(--mut);opacity:.7;letter-spacing:.02em}
+.homever{text-align:center;font-size:10px;color:var(--mut);opacity:.7;margin:18px 0 6px}
 </style>
 </head>
 <body>
@@ -832,7 +834,7 @@ td.cell.hcx{background:repeating-linear-gradient(135deg,rgba(20,26,46,.035) 0 6p
       <h1 id="hWeek"></h1>
       <div class="wnav"><button class="wb" id="wPrev" aria-label="Semaine précédente">‹</button><span id="wPos"></span><button class="wb" id="wNext" aria-label="Semaine suivante">›</button><button class="wadd" id="wAdd">+ Semaine</button><button class="wadd wopt" id="wOpt" title="Générer le planning automatiquement">✨ Auto</button><button class="wadd wexp" id="wExp" title="Exporter la semaine (PDF, Excel, Power Apps)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Exporter</button></div>
     </div>
-    <div class="tot"><b id="hTot"></b><span>heures planifiées</span></div>
+    <div class="tot"><b id="hTot"></b><span>heures planifiées</span><span class="ver" title="Version de Planning light">v1.0.1</span></div>
   </div>
   <div class="days" id="days"></div>
 </div></header>
@@ -1301,6 +1303,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
 //# sourceMappingURL=xlsx.bundle.js.map
 
 </script>
+<script>const APP_VERSION='1.0.1';</script>
 <script>
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 const SH=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
@@ -2034,7 +2037,7 @@ function renderHome(){
     <div class="magl">${cards}</div>
     <button class="card magadd" id="magAdd"><span class="magi">+</span><span><b>Ajouter un magasin</b><small>Nom, horaires et équipe : 1 minute</small></span></button>
     <button class="pill" id="magFile" style="width:100%;margin-top:10px">Ajouter depuis un fichier de sauvegarde</button>
-    <div style="height:24px"></div>`;
+    <p class="homever">Planning light · version ${APP_VERSION}</p>`;
   const $=id=>document.getElementById(id);
   document.querySelectorAll('[data-mag]').forEach(c=>{c.onclick=e=>{if(e.target.closest('button'))return;openMag(c.dataset.mag)};c.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openMag(c.dataset.mag)}}});
   document.querySelectorAll('[data-magdel]').forEach(b=>b.onclick=()=>{const id=b.dataset.magdel;
