@@ -5798,7 +5798,7 @@ Screens:
             RadiusTopRight: =(22) * fS
             RadiusBottomLeft: =(22) * fS
             RadiusBottomRight: =(22) * fS
-      - lblTitreT:
+      - lblTitreTr:
           Control: Label@2.5.1
           Properties:
             Text: ="🚶 Trafic par heure"
@@ -6373,7 +6373,7 @@ Screens:
             RadiusTopRight: =(22) * fS
             RadiusBottomLeft: =(22) * fS
             RadiusBottomRight: =(22) * fS
-      - lblTitreU:
+      - lblTitreSu:
           Control: Label@2.5.1
           Properties:
             Text: ="📊 Suivi des heures sur " & varNbS & " semaines"
