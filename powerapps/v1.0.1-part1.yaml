@@ -10,8 +10,10 @@ Screens:
             Set(varLundi, DateAdd(Today(), -(Weekday(Today(), StartOfWeek.Monday) - 1)));
             Set(varJour, Weekday(Today(), StartOfWeek.Monday) - 1);
             // magasin reconnu depuis le compte Microsoft (colonne Comptes de la liste Magasins)
-            With({mc: LookUp('Planning - Magasins', (";" & Lower(User().Email) & ";") in (";" & Lower(Substitute(Substitute(Substitute(Coalesce(Comptes, ""), " ", ""), ",", ";"), Char(10), ";")) & ";"))},
-                If(!IsBlank(mc), Set(varMagasin, mc.Title); Set(varVerrou, true); Set(varRecoCompte, true)));
+            // directeurs régionaux : accès à tous les magasins
+            Set(varDR, Lower(User().Email) in ["dcourtin@caroll.com", "fadoukonou@groupe-beaumanoir.fr"]);
+            If(!varDR, With({mc: LookUp('Planning - Magasins', (";" & Lower(User().Email) & ";") in (";" & Lower(Substitute(Substitute(Substitute(Coalesce(Comptes, ""), " ", ""), ",", ";"), Char(10), ";")) & ";"))},
+                If(!IsBlank(mc), Set(varMagasin, mc.Title); Set(varVerrou, true); Set(varRecoCompte, true))));
             // sinon : magasin détecté depuis le canal Teams (nom du canal = nom du magasin)
             If(!varVerrou, With({c: Param("channelId"), g: Coalesce(Param("groupId"), Param("teamId"))},
                 If(!IsBlank(c) && !StartsWith(c, "{") && !IsBlank(g) && !StartsWith(g, "{"),
