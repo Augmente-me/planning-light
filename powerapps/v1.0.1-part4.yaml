@@ -1943,7 +1943,6 @@ Screens:
             RadiusBottomRight: =(10) * fS
             Mode: =TextMode.MultiLine
             Visible: =varXLT
-            VerticalAlign: =VerticalAlign.Top
       - btnXLTGo:
           Control: Classic/Button@2.2.0
           Properties:
