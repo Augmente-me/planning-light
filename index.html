@@ -2125,7 +2125,8 @@ function exportBlock(){
 /* ---------- Exports ---------- */
 function paCode(){
   const w=WK();
-  const o={m:w.monday,s:S.store,c:TEAM().map(c=>({n:c.name,h:+c.contract||0,t:c.type||'CDI',j:P(c).map(e=>{const a=[e.s||'R',e.d||'',e.pd||'',e.pf||'',e.f||''];if(hnpIv(e))a.push(e.hd,e.hf,e.hm||'');return a})}))};
+  const ca=CA(),tr=[];if(S.traffic&&S.traffic.days)S.traffic.days.forEach((d,i)=>(d||[]).forEach(x=>{if(x.v>0)tr.push({j:i,h:Math.round(x.t/60),v:Math.round(x.v*10)/10})}));
+  const o={m:w.monday,s:S.store,t:tr,o:ca.map(x=>x.obj==null?0:+x.obj),n:ca.map(x=>x.n1==null?0:+x.n1),c:TEAM().map(c=>({n:c.name,h:+c.contract||0,t:c.type||'CDI',sd:c.start||'',ed:fixedT(c)?(c.end||''):'',rf:(c.rest===undefined||c.rest==='')?'':String(c.rest),jt:Array.isArray(c.work)?c.work.join(','):'',j:P(c).map(e=>{const a=[e.s||'R',e.d||'',e.pd||'',e.pf||'',e.f||''];if(hnpIv(e))a.push(e.hd,e.hf,e.hm||'');return a})}))};
   return 'PLA1:'+JSON.stringify(o);
 }
 async function copyForPA(){
