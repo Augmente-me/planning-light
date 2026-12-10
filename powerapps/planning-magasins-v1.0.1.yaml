@@ -6166,18 +6166,37 @@ Screens:
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
+      - cardListeT:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =(40) * fS + fX
+            Y: =(250) * fS + fY
+            Width: =(640) * fS
+            Height: =(426) * fS
+            Fill: =RGBA(255, 255, 255, 0.5)
+            HoverFill: =RGBA(255, 255, 255, 0.5)
+            PressedFill: =RGBA(255, 255, 255, 0.5)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            RadiusTopLeft: =(14) * fS
+            RadiusTopRight: =(14) * fS
+            RadiusBottomLeft: =(14) * fS
+            RadiusBottomRight: =(14) * fS
       - galTrafic:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
             Items: =Sequence(16, 7)
-            X: =(40) * fS + fX
-            Y: =(252) * fS + fY
-            Width: =(640) * fS
-            Height: =(480) * fS
+            X: =(42) * fS + fX
+            Y: =(254) * fS + fY
+            Width: =(636) * fS
+            Height: =(418) * fS
             TemplateSize: =(30) * fS
             TemplatePadding: =0
-            ShowScrollbar: =false
+            ShowScrollbar: =true
           Children:
             - lblHT:
                 Control: Label@2.5.1
