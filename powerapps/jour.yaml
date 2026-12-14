@@ -486,7 +486,7 @@ Screens:
           Properties:
             Items: |-
               =ForAll(SortByColumns(Filter(colEquipe, (IsBlank(DateDebut) || DateDebut <= DateAdd(varLundi, 6)) && (IsBlank(DateFin) || DateFin >= varLundi)), "Ordre") As e, {ID: e.ID, Title: e.Title, Contrat: e.Contrat, H: LookUp(colH, CollabID = e.ID && Jour = varJour)})
-            X: =0
+            X: =fX
             Y: =(172) * fS + fY
             Width: =(1366) * fS
             Height: =(440 + fE / fS) * fS
