@@ -10078,9 +10078,9 @@ Screens:
             Items: |-
               =ForAll(SortByColumns(Filter(colEquipe, (IsBlank(DateDebut) || DateDebut <= DateAdd(varLundi, 6)) && (IsBlank(DateFin) || DateFin >= varLundi)), "Ordre") As e, {ID: e.ID, Title: e.Title, Contrat: e.Contrat, H: LookUp(colH, CollabID = e.ID && Jour = varJour)})
             X: =12
-            Y: =344
+            Y: =cardResumeM.Y + cardResumeM.Height + 8
             Width: =Parent.Width - 24
-            Height: =Parent.Height - 344 - 76
+            Height: =Parent.Height - (cardResumeM.Y + cardResumeM.Height + 8) - 76
             TemplateSize: =124
             TemplatePadding: =0
           Children:
