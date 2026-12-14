@@ -813,11 +813,11 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: =If(IsBlank(ThisItem.H), "", Round(ThisItem.H.Heures, 2) & " h" & If(Coalesce(ThisItem.H.HeuresHNP, 0) > 0, Char(10) & "dont " & ThisItem.H.HeuresHNP & " h HNP", ""))
-                  X: =(1244) * fS
-                  Y: =(8) * fS
-                  Width: =(100) * fS
-                  Height: =(38) * fS
-                  Size: =(12) * fS
+                  X: =(1238) * fS
+                  Y: =(6) * fS
+                  Width: =(124) * fS
+                  Height: =(42) * fS
+                  Size: =(11) * fS
                   Color: =RGBA(44, 48, 66, 1)
                   VerticalAlign: =VerticalAlign.Middle
                   FontWeight: =FontWeight.Semibold
