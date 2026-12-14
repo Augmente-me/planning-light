@@ -11,7 +11,7 @@ Screens:
             Set(varJour, Weekday(Today(), StartOfWeek.Monday) - 1);
             // magasin reconnu depuis le compte Microsoft (colonne Comptes de la liste Magasins)
             // directeurs régionaux : accès à tous les magasins
-            Set(varDR, Lower(User().Email) in ["dcourtin@caroll.com", "fadoukonou@groupe-beaumanoir.fr"]);
+            Set(varDR, !IsBlank(LookUp('Planning - DR', Lower(Title) = Lower(User().Email))));
             If(!varDR, With({mc: LookUp('Planning - Magasins', (";" & Lower(User().Email) & ";") in (";" & Lower(Substitute(Substitute(Substitute(Coalesce(Comptes, ""), " ", ""), ",", ";"), Char(10), ";")) & ";"))},
                 If(!IsBlank(mc), Set(varMagasin, mc.Title); Set(varVerrou, true); Set(varRecoCompte, true))));
             // sinon : magasin détecté depuis le canal Teams (nom du canal = nom du magasin)
@@ -19,10 +19,11 @@ Screens:
                 If(!IsBlank(c) && !StartsWith(c, "{") && !IsBlank(g) && !StartsWith(g, "{"),
                     With({n: Trim(IfError(MicrosoftTeams.GetChannel(g, c).displayName, ""))},
                         If(!IsBlank(n) && n <> "General" && n <> "Général",
+                            If(varDR || !IsBlank(LookUp('Planning - Magasins', Title = n)),
                             If(IsBlank(LookUp('Planning - Magasins', Title = n)),
                                 Patch('Planning - Magasins', Defaults('Planning - Magasins'), {Title: n, Ouvertures: "[[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[,]]"}));
                             Set(varMagasin, n);
-                            Set(varVerrou, true))))));
+                            Set(varVerrou, true)))))));
             If(IsBlank(varMagasin), Set(varMagasin, First(Sort('Planning - Magasins', Title)).Title))
         );
         ClearCollect(colStatuts,
@@ -34,9 +35,10 @@ Screens:
             {code: "REU", lib: "Réunion",      coul: RGBA(222, 176, 104, 1), fond: RGBA(222, 176, 104, 0.16), ink: RGBA(160, 114, 64, 1)},
             {code: "FER", lib: "Férié",        coul: RGBA(214, 140, 176, 1), fond: RGBA(214, 140, 176, 0.15), ink: RGBA(170, 96, 130, 1)}
         );
-        ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-        ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-        Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+        Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+            Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)));
+        If(IsEmpty(colZonesCP), ClearCollect(colZonesCP, {M: "Morgan", S: "S36", D: Date(2026, 9, 2), F: Date(2026, 9, 6), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S37", D: Date(2026, 9, 7), F: Date(2026, 9, 13), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S40", D: Date(2026, 10, 1), F: Date(2026, 10, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2026, 10, 12), F: Date(2026, 10, 18), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S43", D: Date(2026, 10, 19), F: Date(2026, 10, 25), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S40", D: Date(2026, 10, 2), F: Date(2026, 10, 4), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S41", D: Date(2026, 10, 5), F: Date(2026, 10, 11), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S49", D: Date(2026, 12, 3), F: Date(2026, 12, 4), Z: "R", Op: "Soirées VIP"}, {M: "Caroll", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 2), Z: "R", Op: "Journée VIP"}, {M: "Caroll", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S23", D: Date(2027, 6, 7), F: Date(2027, 6, 13), Z: "R", Op: "VP haut de fichier"}, {M: "Caroll", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Caroll", S: "S39", D: Date(2027, 9, 27), F: Date(2027, 10, 3), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S40", D: Date(2027, 10, 4), F: Date(2027, 10, 10), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S48", D: Date(2027, 12, 2), F: Date(2027, 12, 3), Z: "R", Op: "Soirée VIP"}, {M: "Caroll", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Caroll", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 2), F: Date(2027, 4, 4), Z: "O", Op: "Morgan Days"}, {M: "Morgan", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S22", D: Date(2027, 5, 31), F: Date(2027, 6, 6), Z: "R", Op: "Ventes Privées"}, {M: "Morgan", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S35", D: Date(2027, 9, 1), F: Date(2027, 9, 5), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S36", D: Date(2027, 9, 6), F: Date(2027, 9, 12), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S39", D: Date(2027, 9, 30), F: Date(2027, 9, 30), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2027, 10, 18), F: Date(2027, 10, 24), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S43", D: Date(2027, 10, 25), F: Date(2027, 10, 31), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Morgan", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}))
     Children:
       - cardHeadA:
           Control: Classic/Button@2.2.0
@@ -60,7 +62,7 @@ Screens:
       - lblVerA:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
@@ -365,7 +367,7 @@ Screens:
       - sideVerA:
           Control: Label@2.5.1
           Properties:
-            Text: ="Version 1.0.1"
+            Text: ="Version 1.1.0"
             X: =20
             Y: =App.Height - 30
             Width: =MW - 30
@@ -438,12 +440,27 @@ Screens:
             Default: =varMagasin
             OnChange: |-
               =Set(varMagasin, drpMagasin.Selected.Title);
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Visible: =!varVerrou
-            Fill: =RGBA(255, 255, 255, 0.8)
-            BorderColor: =RGBA(203, 213, 225, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(199, 202, 232, 1)
+            Color: =RGBA(30, 41, 59, 1)
+            BorderThickness: =1
+            FocusedBorderColor: =RGBA(118, 121, 196, 1)
+            FocusedBorderThickness: =2
+            HoverFill: =RGBA(246, 246, 252, 1)
+            HoverBorderColor: =RGBA(118, 121, 196, 0.8)
+            PressedFill: =RGBA(238, 238, 250, 1)
+            ChevronBackground: =RGBA(255, 255, 255, 1)
+            ChevronFill: =RGBA(118, 121, 196, 1)
+            ChevronHoverBackground: =RGBA(238, 238, 250, 1)
+            ChevronHoverFill: =RGBA(84, 86, 150, 1)
+            SelectionFill: =RGBA(118, 121, 196, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =(14) * fS
+            FontWeight: =FontWeight.Semibold
             Size: =(12) * fS
       - lblMagNomA:
           Control: Label@2.5.1
@@ -463,19 +480,19 @@ Screens:
           Properties:
             Text: ="Comptes Microsoft du magasin (séparés par ;) — ouvrent l'app directement sur ce magasin"
             X: =(72) * fS + fX
-            Y: =(292) * fS + fY
+            Y: =(292 + fE / fS / 2) * fS + fY
             Width: =(600) * fS
             Height: =(22) * fS
             Size: =(10) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
-            Visible: =!varVerrou && !IsBlank(varMagasin)
+            Visible: =varDR && !IsBlank(varMagasin)
       - txtComptesA:
           Control: Classic/TextInput@2.3.2
           Properties:
             X: =(72) * fS + fX
-            Y: =(316) * fS + fY
+            Y: =(316 + fE / fS / 2) * fS + fY
             Width: =(520) * fS
             Height: =(38) * fS
             Default: =LookUp('Planning - Magasins', Title = varMagasin).Comptes
@@ -487,13 +504,13 @@ Screens:
             RadiusTopRight: =(10) * fS
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
-            Visible: =!varVerrou && !IsBlank(varMagasin)
+            Visible: =varDR && !IsBlank(varMagasin)
       - btnComptesA:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="Enregistrer"
             X: =(604) * fS + fX
-            Y: =(316) * fS + fY
+            Y: =(316 + fE / fS / 2) * fS + fY
             Width: =(164) * fS
             Height: =(38) * fS
             OnSelect: |-
@@ -511,7 +528,7 @@ Screens:
             RadiusTopRight: =(19) * fS
             RadiusBottomLeft: =(19) * fS
             RadiusBottomRight: =(19) * fS
-            Visible: =!varVerrou && !IsBlank(varMagasin)
+            Visible: =varDR && !IsBlank(varMagasin)
       - lblSemA:
           Control: Label@2.5.1
           Properties:
@@ -534,9 +551,9 @@ Screens:
             Height: =(38) * fS
             OnSelect: |-
               =Set(varLundi, DateAdd(varLundi, -7));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -560,9 +577,9 @@ Screens:
             Height: =(38) * fS
             OnSelect: |-
               =Set(varLundi, DateAdd(Today(), -(Weekday(Today(), StartOfWeek.Monday) - 1)));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -586,9 +603,9 @@ Screens:
             Height: =(38) * fS
             OnSelect: |-
               =Set(varLundi, DateAdd(varLundi, 7));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -684,9 +701,9 @@ Screens:
                                   Magasin: varMagasin, Lundi: varLundi, Jour: p.Jour, CollabID: p.CollabID, Statut: p.Statut,
                                   Debut: p.Debut, PauseDebut: p.PauseDebut, PauseFin: p.PauseFin, Fin: p.Fin, Note: p.Note, Heures: p.Heures,
                                   HNPDebut: p.HNPDebut, HNPFin: p.HNPFin, HNPMotif: p.HNPMotif, HeuresHNP: p.HeuresHNP}));
-                          ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi));
+                          Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)));
                           Notify("Semaine recopiée", NotificationType.Success))))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
@@ -880,7 +897,7 @@ Screens:
           Properties:
             Text: ="🗑  Supprimer"
             X: =(414) * fS + fX
-            Y: =(240) * fS + fY
+            Y: =(240 + fE / fS / 2) * fS + fY
             Width: =(150) * fS
             Height: =(44) * fS
             OnSelect: =Reset(txtConfSupprA); Set(varSupprA, true)
@@ -896,14 +913,14 @@ Screens:
             RadiusTopRight: =(22) * fS
             RadiusBottomLeft: =(22) * fS
             RadiusBottomRight: =(22) * fS
-            Visible: =!varVerrou && !IsBlank(varMagasin)
+            Visible: =varDR && !IsBlank(varMagasin)
             Tooltip: ="Supprimer ce magasin et toutes ses données"
       - btnNouvMagA:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="＋  Nouveau magasin"
             X: =(576) * fS + fX
-            Y: =(240) * fS + fY
+            Y: =(240 + fE / fS / 2) * fS + fY
             Width: =(192) * fS
             Height: =(44) * fS
             OnSelect: =Reset(txtNomNouvA); Reset(txtComptesNouvA); Set(varNouvA, true)
@@ -919,7 +936,7 @@ Screens:
             RadiusTopRight: =(22) * fS
             RadiusBottomLeft: =(22) * fS
             RadiusBottomRight: =(22) * fS
-            Visible: =!varVerrou
+            Visible: =varDR
       - lblAucunMagA:
           Control: Label@2.5.1
           Properties:
@@ -1070,9 +1087,9 @@ Screens:
                      Patch('Planning - Magasins', Defaults('Planning - Magasins'), {Title: n, Ouvertures: "[[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],["""",""""]]", Comptes: Lower(Trim(txtComptesNouvA.Text))});
                      Set(varMagasin, n);
                      Reset(drpMagasin);
-                     ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi));
+                     Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)));
                      Set(varNouvA, false);
                      Notify("Magasin « " & n & " » créé", NotificationType.Success)))
             Fill: =RGBA(118, 121, 196, 1)
@@ -1207,9 +1224,9 @@ Screens:
                   Remove('Planning - Magasins', Filter('Planning - Magasins', Title = n));
                   Set(varMagasin, First(Sort('Planning - Magasins', Title)).Title);
                   Reset(drpMagasin);
-                  ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi));
+                  Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)));
                   Set(varSupprA, false);
                   Notify("Magasin « " & n & " » supprimé", NotificationType.Success))
             Fill: =RGBA(196, 102, 102, 1)
@@ -1258,7 +1275,8 @@ Screens:
         ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='1366' height='768' viewBox='0 0 1366 768'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f6f6fa'/><stop offset='0.5' stop-color='#f7f6fa'/><stop offset='1' stop-color='#faf6f7'/></linearGradient><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='70'/></filter></defs><rect width='1366' height='768' fill='url(#g)'/><g filter='url(#b)' opacity='0.55'><circle cx='180' cy='140' r='220' fill='#cdd0ea'/><circle cx='1180' cy='120' r='200' fill='#ecd6df'/><circle cx='1100' cy='640' r='240' fill='#d3e7ea'/><circle cx='380' cy='660' r='200' fill='#f1e3d2'/><circle cx='700' cy='380' r='160' fill='#dcd6ee'/></g></svg>")
       ImagePosition: =ImagePosition.Fill
       OnVisible: |-
-        =ClearCollect(colStatuts,
+        =If(IsEmpty(colZonesCP), ClearCollect(colZonesCP, {M: "Morgan", S: "S36", D: Date(2026, 9, 2), F: Date(2026, 9, 6), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S37", D: Date(2026, 9, 7), F: Date(2026, 9, 13), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S40", D: Date(2026, 10, 1), F: Date(2026, 10, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2026, 10, 12), F: Date(2026, 10, 18), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S43", D: Date(2026, 10, 19), F: Date(2026, 10, 25), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S40", D: Date(2026, 10, 2), F: Date(2026, 10, 4), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S41", D: Date(2026, 10, 5), F: Date(2026, 10, 11), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S49", D: Date(2026, 12, 3), F: Date(2026, 12, 4), Z: "R", Op: "Soirées VIP"}, {M: "Caroll", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 2), Z: "R", Op: "Journée VIP"}, {M: "Caroll", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S23", D: Date(2027, 6, 7), F: Date(2027, 6, 13), Z: "R", Op: "VP haut de fichier"}, {M: "Caroll", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Caroll", S: "S39", D: Date(2027, 9, 27), F: Date(2027, 10, 3), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S40", D: Date(2027, 10, 4), F: Date(2027, 10, 10), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S48", D: Date(2027, 12, 2), F: Date(2027, 12, 3), Z: "R", Op: "Soirée VIP"}, {M: "Caroll", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Caroll", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 2), F: Date(2027, 4, 4), Z: "O", Op: "Morgan Days"}, {M: "Morgan", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S22", D: Date(2027, 5, 31), F: Date(2027, 6, 6), Z: "R", Op: "Ventes Privées"}, {M: "Morgan", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S35", D: Date(2027, 9, 1), F: Date(2027, 9, 5), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S36", D: Date(2027, 9, 6), F: Date(2027, 9, 12), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S39", D: Date(2027, 9, 30), F: Date(2027, 9, 30), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2027, 10, 18), F: Date(2027, 10, 24), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S43", D: Date(2027, 10, 25), F: Date(2027, 10, 31), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Morgan", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}));
+        ClearCollect(colStatuts,
             {code: "T",   lib: "Travail",      coul: RGBA(118, 121, 196, 1),  fond: RGBA(118, 121, 196, 0.14),  ink: RGBA(84, 86, 150, 1)},
             {code: "R",   lib: "Repos",        coul: RGBA(186, 190, 206, 1), fond: RGBA(232, 234, 241, 0.6), ink: RGBA(132, 138, 158, 1)},
             {code: "CP",  lib: "Congés payés", coul: RGBA(116, 178, 152, 1), fond: RGBA(116, 178, 152, 0.16), ink: RGBA(72, 130, 106, 1)},
@@ -1266,9 +1284,9 @@ Screens:
             {code: "FOR", lib: "Formation",    coul: RGBA(164, 138, 204, 1), fond: RGBA(164, 138, 204, 0.15), ink: RGBA(122, 100, 166, 1)},
             {code: "REU", lib: "Réunion",      coul: RGBA(222, 176, 104, 1), fond: RGBA(222, 176, 104, 0.16), ink: RGBA(160, 114, 64, 1)},
             {code: "FER", lib: "Férié",        coul: RGBA(214, 140, 176, 1), fond: RGBA(214, 140, 176, 0.15), ink: RGBA(170, 96, 130, 1)}
-        );ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-        ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-        Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi));
+        );Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+            Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)));
         Set(varConfirmAuto, false)
     Children:
       - cardHeadS:
@@ -1293,7 +1311,7 @@ Screens:
       - lblVerS:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
@@ -1598,7 +1616,7 @@ Screens:
       - sideVerS:
           Control: Label@2.5.1
           Properties:
-            Text: ="Version 1.0.1"
+            Text: ="Version 1.1.0"
             X: =20
             Y: =App.Height - 30
             Width: =MW - 30
@@ -1635,9 +1653,9 @@ Screens:
             Height: =(38) * fS
             OnSelect: |-
               =Set(varLundi, DateAdd(varLundi, -7));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -1661,9 +1679,9 @@ Screens:
             Height: =(38) * fS
             OnSelect: |-
               =Set(varLundi, DateAdd(Today(), -(Weekday(Today(), StartOfWeek.Monday) - 1)));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -1687,9 +1705,9 @@ Screens:
             Height: =(38) * fS
             OnSelect: |-
               =Set(varLundi, DateAdd(varLundi, 7));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -1763,16 +1781,22 @@ Screens:
             - lblJourEnteteS:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =Proper(Text(DateAdd(varLundi, ThisItem.Value), "ddd dd/mm", "fr-FR"))
-                  X: =0
+                  Text: |-
+                    =Proper(Text(DateAdd(varLundi, ThisItem.Value), "ddd dd/mm", "fr-FR")) & With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, ThisItem.Value), F >= DateAdd(varLundi, ThisItem.Value)), "Z", SortOrder.Descending))}, If(IsBlank(z), "", If(z.Z = "R", "  ⛔", "  ⚠")))
+                  X: =(3) * fS
                   Y: =0
-                  Width: =(140) * fS
+                  Width: =(134) * fS
                   Height: =(30) * fS
                   Size: =(12) * fS
-                  Color: =RGBA(106, 112, 130, 1)
+                  Color: |-
+                    =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, ThisItem.Value), F >= DateAdd(varLundi, ThisItem.Value)), "Z", SortOrder.Descending))}, If(IsBlank(z), RGBA(106, 112, 130, 1), z.Z = "R", RGBA(170, 88, 88, 1), RGBA(160, 114, 64, 1)))
                   VerticalAlign: =VerticalAlign.Middle
                   FontWeight: =FontWeight.Semibold
                   Align: =Align.Center
+                  Fill: |-
+                    =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, ThisItem.Value), F >= DateAdd(varLundi, ThisItem.Value)), "Z", SortOrder.Descending))}, If(IsBlank(z), RGBA(0, 0, 0, 0), z.Z = "R", RGBA(250, 234, 234, 0.9), RGBA(254, 237, 213, 0.9)))
+                  Tooltip: |-
+                    =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, ThisItem.Value), F >= DateAdd(varLundi, ThisItem.Value)), "Z", SortOrder.Descending))}, If(IsBlank(z), "CP autorisés", If(z.Z = "R", "CP interdits", "CP déconseillés, à valider par le DR") & " · " & z.Op & " (" & z.S & ")"))
       - lblCumulEnteteS:
           Control: Label@2.5.1
           Properties:
@@ -1860,13 +1884,13 @@ Screens:
             - lblTotalS:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =Round(Sum(Filter(colH, CollabID = ThisItem.ID), Heures), 2) & " h" & Char(10) & "/ " & ThisItem.Contrat & " h"
+                  Text: =Round(Sum(Filter(colH, CollabID = ThisItem.ID), Heures), 2) & " h" & Char(10) & If(Coalesce(ThisItem.Contrat, 0) = 0, "contrat ?", "/ " & ThisItem.Contrat & " h")
                   X: =(1180) * fS
                   Y: =(6) * fS
                   Width: =(108) * fS
                   Height: =(56) * fS
                   Size: =(12) * fS
-                  Color: =If(Abs(Sum(Filter(colH, CollabID = ThisItem.ID), Heures) - ThisItem.Contrat) < 0.01, RGBA(84, 148, 122, 1), Sum(Filter(colH, CollabID = ThisItem.ID), Heures) > ThisItem.Contrat, RGBA(196, 102, 102, 1), RGBA(190, 144, 76, 1))
+                  Color: =If(Coalesce(ThisItem.Contrat, 0) = 0, RGBA(106, 112, 130, 1), Abs(Sum(Filter(colH, CollabID = ThisItem.ID), Heures) - ThisItem.Contrat) < 0.01, RGBA(84, 148, 122, 1), Sum(Filter(colH, CollabID = ThisItem.ID), Heures) > ThisItem.Contrat, RGBA(196, 102, 102, 1), RGBA(190, 144, 76, 1))
                   VerticalAlign: =VerticalAlign.Middle
                   FontWeight: =FontWeight.Semibold
                   Align: =Align.Center
@@ -2136,7 +2160,7 @@ Screens:
                             Patch('Planning - Horaires', Defaults('Planning - Horaires'), {
                               Title: varMagasin & "|" & Text(varLundi, "yyyy-mm-dd") & "|" & e.ID & "|" & d.Value,
                               Magasin: varMagasin, Lundi: varLundi, Jour: d.Value, CollabID: e.ID, Statut: "R",
-                              Debut: "", PauseDebut: "", PauseFin: "", Fin: "", Note: "Auto", Heures: Coalesce(oh.HeuresHNP, 0),
+                              Debut: "", PauseDebut: "", PauseFin: "", Fin: "", Note: "", Heures: Coalesce(oh.HeuresHNP, 0),
                               HNPDebut: oh.HNPDebut, HNPFin: oh.HNPFin, HNPMotif: oh.HNPMotif, HeuresHNP: oh.HeuresHNP}),
                             With({o: (Value(Left(r.Ouv, 2)) * 60 + Value(Right(r.Ouv, 2))), c: (Value(Left(r.Fer, 2)) * 60 + Value(Right(r.Fer, 2))), h: Max(3, Min(10, Round(e.Contrat * r.W / sw * 4, 0) / 4))},
                             With({pd: If(h > 6, 60, 0)},
@@ -2147,7 +2171,7 @@ Screens:
                                 Title: varMagasin & "|" & Text(varLundi, "yyyy-mm-dd") & "|" & e.ID & "|" & d.Value,
                                 Magasin: varMagasin, Lundi: varLundi, Jour: d.Value, CollabID: e.ID, Statut: "T",
                                 Debut: Text(Time(Int((st) / 60), Mod(st, 60), 0), "hh:mm"), PauseDebut: If(pd > 0, Text(Time(Int((ps) / 60), Mod(ps, 60), 0), "hh:mm"), ""), PauseFin: If(pd > 0, Text(Time(Int((ps + 60) / 60), Mod(ps + 60, 60), 0), "hh:mm"), ""),
-                                Fin: Text(Time(Int((st + sp) / 60), Mod(st + sp, 60), 0), "hh:mm"), Note: "Auto", Heures: Round((sp - pd) / 60 + Coalesce(oh.HeuresHNP, 0), 2),
+                                Fin: Text(Time(Int((st + sp) / 60), Mod(st + sp, 60), 0), "hh:mm"), Note: "", Heures: Round((sp - pd) / 60 + Coalesce(oh.HeuresHNP, 0), 2),
                                 HNPDebut: oh.HNPDebut, HNPFin: oh.HNPFin, HNPMotif: oh.HNPMotif, HeuresHNP: oh.HeuresHNP}))))))))))))))))));
                   ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
                   Set(varConfirmAuto, false);
@@ -2611,7 +2635,7 @@ Screens:
                             Patch('Planning - Horaires', Defaults('Planning - Horaires'), {
                               Title: varMagasin & "|" & Text(varLundi, "yyyy-mm-dd") & "|" & e.ID & "|" & d.Value,
                               Magasin: varMagasin, Lundi: varLundi, Jour: d.Value, CollabID: e.ID, Statut: "R",
-                              Debut: "", PauseDebut: "", PauseFin: "", Fin: "", Note: "Auto", Heures: Coalesce(oh.HeuresHNP, 0),
+                              Debut: "", PauseDebut: "", PauseFin: "", Fin: "", Note: "", Heures: Coalesce(oh.HeuresHNP, 0),
                               HNPDebut: oh.HNPDebut, HNPFin: oh.HNPFin, HNPMotif: oh.HNPMotif, HeuresHNP: oh.HeuresHNP}),
                             With({o: (Value(Left(r.Ouv, 2)) * 60 + Value(Right(r.Ouv, 2))), c: (Value(Left(r.Fer, 2)) * 60 + Value(Right(r.Fer, 2))), h: Max(3, Min(10, Round(e.Contrat * r.W / sw * 4, 0) / 4))},
                             With({pd: If(h > 6, 60, 0)},
@@ -2622,7 +2646,7 @@ Screens:
                                 Title: varMagasin & "|" & Text(varLundi, "yyyy-mm-dd") & "|" & e.ID & "|" & d.Value,
                                 Magasin: varMagasin, Lundi: varLundi, Jour: d.Value, CollabID: e.ID, Statut: "T",
                                 Debut: Text(Time(Int((st) / 60), Mod(st, 60), 0), "hh:mm"), PauseDebut: If(pd > 0, Text(Time(Int((ps) / 60), Mod(ps, 60), 0), "hh:mm"), ""), PauseFin: If(pd > 0, Text(Time(Int((ps + 60) / 60), Mod(ps + 60, 60), 0), "hh:mm"), ""),
-                                Fin: Text(Time(Int((st + sp) / 60), Mod(st + sp, 60), 0), "hh:mm"), Note: "Auto", Heures: Round((sp - pd) / 60 + Coalesce(oh.HeuresHNP, 0), 2),
+                                Fin: Text(Time(Int((st + sp) / 60), Mod(st + sp, 60), 0), "hh:mm"), Note: "", Heures: Round((sp - pd) / 60 + Coalesce(oh.HeuresHNP, 0), 2),
                                 HNPDebut: oh.HNPDebut, HNPFin: oh.HNPFin, HNPMotif: oh.HNPMotif, HeuresHNP: oh.HeuresHNP}))))))))))))))))));
                   ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
                   Set(varConfirmAuto, false);
@@ -2788,7 +2812,8 @@ Screens:
         ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='1366' height='768' viewBox='0 0 1366 768'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f6f6fa'/><stop offset='0.5' stop-color='#f7f6fa'/><stop offset='1' stop-color='#faf6f7'/></linearGradient><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='70'/></filter></defs><rect width='1366' height='768' fill='url(#g)'/><g filter='url(#b)' opacity='0.55'><circle cx='180' cy='140' r='220' fill='#cdd0ea'/><circle cx='1180' cy='120' r='200' fill='#ecd6df'/><circle cx='1100' cy='640' r='240' fill='#d3e7ea'/><circle cx='380' cy='660' r='200' fill='#f1e3d2'/><circle cx='700' cy='380' r='160' fill='#dcd6ee'/></g></svg>")
       ImagePosition: =ImagePosition.Fill
       OnVisible: |-
-        =ClearCollect(colStatuts,
+        =If(IsEmpty(colZonesCP), ClearCollect(colZonesCP, {M: "Morgan", S: "S36", D: Date(2026, 9, 2), F: Date(2026, 9, 6), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S37", D: Date(2026, 9, 7), F: Date(2026, 9, 13), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S40", D: Date(2026, 10, 1), F: Date(2026, 10, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2026, 10, 12), F: Date(2026, 10, 18), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S43", D: Date(2026, 10, 19), F: Date(2026, 10, 25), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S40", D: Date(2026, 10, 2), F: Date(2026, 10, 4), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S41", D: Date(2026, 10, 5), F: Date(2026, 10, 11), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S49", D: Date(2026, 12, 3), F: Date(2026, 12, 4), Z: "R", Op: "Soirées VIP"}, {M: "Caroll", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 2), Z: "R", Op: "Journée VIP"}, {M: "Caroll", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S23", D: Date(2027, 6, 7), F: Date(2027, 6, 13), Z: "R", Op: "VP haut de fichier"}, {M: "Caroll", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Caroll", S: "S39", D: Date(2027, 9, 27), F: Date(2027, 10, 3), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S40", D: Date(2027, 10, 4), F: Date(2027, 10, 10), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S48", D: Date(2027, 12, 2), F: Date(2027, 12, 3), Z: "R", Op: "Soirée VIP"}, {M: "Caroll", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Caroll", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 2), F: Date(2027, 4, 4), Z: "O", Op: "Morgan Days"}, {M: "Morgan", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S22", D: Date(2027, 5, 31), F: Date(2027, 6, 6), Z: "R", Op: "Ventes Privées"}, {M: "Morgan", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S35", D: Date(2027, 9, 1), F: Date(2027, 9, 5), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S36", D: Date(2027, 9, 6), F: Date(2027, 9, 12), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S39", D: Date(2027, 9, 30), F: Date(2027, 9, 30), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2027, 10, 18), F: Date(2027, 10, 24), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S43", D: Date(2027, 10, 25), F: Date(2027, 10, 31), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Morgan", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}));
+        ClearCollect(colStatuts,
             {code: "T",   lib: "Travail",      coul: RGBA(118, 121, 196, 1),  fond: RGBA(118, 121, 196, 0.14),  ink: RGBA(84, 86, 150, 1)},
             {code: "R",   lib: "Repos",        coul: RGBA(186, 190, 206, 1), fond: RGBA(232, 234, 241, 0.6), ink: RGBA(132, 138, 158, 1)},
             {code: "CP",  lib: "Congés payés", coul: RGBA(116, 178, 152, 1), fond: RGBA(116, 178, 152, 0.16), ink: RGBA(72, 130, 106, 1)},
@@ -2796,9 +2821,9 @@ Screens:
             {code: "FOR", lib: "Formation",    coul: RGBA(164, 138, 204, 1), fond: RGBA(164, 138, 204, 0.15), ink: RGBA(122, 100, 166, 1)},
             {code: "REU", lib: "Réunion",      coul: RGBA(222, 176, 104, 1), fond: RGBA(222, 176, 104, 0.16), ink: RGBA(160, 114, 64, 1)},
             {code: "FER", lib: "Férié",        coul: RGBA(214, 140, 176, 1), fond: RGBA(214, 140, 176, 0.15), ink: RGBA(170, 96, 130, 1)}
-        );ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-        ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-        Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi));
+        );Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+            Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)));
         ClearCollect(colTrafic, ForAll(Table(ParseJSON(Coalesce(LookUp('Planning - Magasins', Title = varMagasin).Trafic, "[]"))) As x, {J: Value(x.Value.j), Hr: Value(x.Value.h), V: Value(x.Value.v)}))
     Children:
       - cardHeadJ:
@@ -2823,7 +2848,7 @@ Screens:
       - lblVerJ:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
@@ -3128,7 +3153,7 @@ Screens:
       - sideVerJ:
           Control: Label@2.5.1
           Properties:
-            Text: ="Version 1.0.1"
+            Text: ="Version 1.1.0"
             X: =20
             Y: =App.Height - 30
             Width: =MW - 30
@@ -3136,6 +3161,84 @@ Screens:
             Size: =8
             Color: =RGBA(106, 112, 130, 1)
             Visible: =!varMenuMasque
+      - btnPrecJ:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="◀"
+            X: =(1108) * fS + fX
+            Y: =(23) * fS + fY
+            Width: =(44) * fS
+            Height: =(38) * fS
+            OnSelect: |-
+              =Set(varLundi, DateAdd(varLundi, -7));
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(12) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(19) * fS
+            RadiusTopRight: =(19) * fS
+            RadiusBottomLeft: =(19) * fS
+            RadiusBottomRight: =(19) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+      - btnAujJ:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Aujourd'hui"
+            X: =(1158) * fS + fX
+            Y: =(23) * fS + fY
+            Width: =(130) * fS
+            Height: =(38) * fS
+            OnSelect: |-
+              =Set(varLundi, DateAdd(Today(), -(Weekday(Today(), StartOfWeek.Monday) - 1)));
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(12) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(19) * fS
+            RadiusTopRight: =(19) * fS
+            RadiusBottomLeft: =(19) * fS
+            RadiusBottomRight: =(19) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
+      - btnSuivJ:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="▶"
+            X: =(1294) * fS + fX
+            Y: =(23) * fS + fY
+            Width: =(44) * fS
+            Height: =(38) * fS
+            OnSelect: |-
+              =Set(varLundi, DateAdd(varLundi, 7));
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
+            Fill: =RGBA(255, 255, 255, 0.96)
+            Color: =RGBA(84, 86, 150, 1)
+            HoverFill: =RGBA(118, 121, 196, 0.12)
+            HoverColor: =RGBA(84, 86, 150, 1)
+            PressedFill: =RGBA(118, 121, 196, 0.22)
+            BorderThickness: =1
+            Size: =(12) * fS
+            FontWeight: =FontWeight.Semibold
+            RadiusTopLeft: =(19) * fS
+            RadiusTopRight: =(19) * fS
+            RadiusBottomLeft: =(19) * fS
+            RadiusBottomRight: =(19) * fS
+            BorderColor: =RGBA(118, 121, 196, 0.55)
       - cardJ:
           Control: Classic/Button@2.2.0
           Properties:
@@ -3171,7 +3274,8 @@ Screens:
             - btnJourJ:
                 Control: Classic/Button@2.2.0
                 Properties:
-                  Text: =Proper(Text(DateAdd(varLundi, ThisItem.Value), "ddd dd/mm", "fr-FR"))
+                  Text: |-
+                    =Proper(Text(DateAdd(varLundi, ThisItem.Value), "ddd dd/mm", "fr-FR")) & With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, ThisItem.Value), F >= DateAdd(varLundi, ThisItem.Value)), "Z", SortOrder.Descending))}, If(IsBlank(z), "", If(z.Z = "R", " ⛔", " ⚠")))
                   X: =(3) * fS
                   Y: =(2) * fS
                   Width: =(144) * fS
@@ -3268,7 +3372,7 @@ Screens:
           Properties:
             Items: |-
               =ForAll(SortByColumns(Filter(colEquipe, (IsBlank(DateDebut) || DateDebut <= DateAdd(varLundi, 6)) && (IsBlank(DateFin) || DateFin >= varLundi)), "Ordre") As e, {ID: e.ID, Title: e.Title, Contrat: e.Contrat, H: LookUp(colH, CollabID = e.ID && Jour = varJour)})
-            X: =0
+            X: =fX
             Y: =(172) * fS + fY
             Width: =(1366) * fS
             Height: =(440 + fE / fS) * fS
@@ -3290,7 +3394,7 @@ Screens:
             - lblCumulJ:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =Round(Sum(Filter(colH, CollabID = ThisItem.ID), Heures), 2) & " h sem. / " & ThisItem.Contrat & " h"
+                  Text: =Round(Sum(Filter(colH, CollabID = ThisItem.ID), Heures), 2) & " h sem. / " & If(Coalesce(ThisItem.Contrat, 0) = 0, "contrat à renseigner", ThisItem.Contrat & " h")
                   X: =(36) * fS
                   Y: =(28) * fS
                   Width: =(190) * fS
@@ -3323,7 +3427,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =ThisItem.H.Debut & "–" & If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), ThisItem.H.PauseDebut, ThisItem.H.Fin)
-                  X: =(230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780)) * fS
                   Y: =(10) * fS
                   Width: =(Max(0, (If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))), (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2)))) - (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2)))) * 1000/780)) * fS
                   Height: =(34) * fS
@@ -3345,7 +3449,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =ThisItem.H.PauseFin & "–" & ThisItem.H.Fin
-                  X: =(230 + ((Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) - 480) * 1000/780) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) - 480) * 1000/780)) * fS
                   Y: =(10) * fS
                   Width: =(Max(0, ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2)))) * 1000/780)) * fS
                   Height: =(34) * fS
@@ -3367,7 +3471,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="◀"
-                  X: =(230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780 - 24) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780 + (-24))) * fS
                   Y: =(13) * fS
                   Width: =(22) * fS
                   Height: =(26) * fS
@@ -3376,9 +3480,9 @@ Screens:
                     With({d1: d0 + -15, f1: f0},
                         If(d1 < 360 || f1 > 1380 || f1 - d1 - (p1 - p0) < 60 || (p0 > 0 && (d1 > p0 - 30 || f1 < p1 + 30)),
                             Notify("Limite atteinte pour ce créneau", NotificationType.Warning),
-                            Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
-                                {Debut: Text(Time(Int((d1) / 60), Mod(d1, 60), 0), "hh:mm"), Fin: Text(Time(Int((f1) / 60), Mod(f1, 60), 0), "hh:mm"), Heures: Round((f1 - d1 - (p1 - p0)) / 60 + Coalesce(ThisItem.H.HeuresHNP, 0), 2)});
-                            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)))))
+                            With({r_: Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
+                                {Debut: Text(Time(Int((d1) / 60), Mod(d1, 60), 0), "hh:mm"), Fin: Text(Time(Int((f1) / 60), Mod(f1, 60), 0), "hh:mm"), Heures: Round((f1 - d1 - (p1 - p0)) / 60 + Coalesce(ThisItem.H.HeuresHNP, 0), 2)})},
+                                RemoveIf(colH, ID = r_.ID); Collect(colH, r_)))))
                   Fill: =RGBA(255, 255, 255, 0.95)
                   Color: =RGBA(118, 121, 196, 1)
                   HoverFill: =RGBA(224, 231, 255, 1)
@@ -3399,7 +3503,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="▶"
-                  X: =(230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780 + 2) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780 + (2))) * fS
                   Y: =(13) * fS
                   Width: =(22) * fS
                   Height: =(26) * fS
@@ -3408,9 +3512,9 @@ Screens:
                     With({d1: d0 + 15, f1: f0},
                         If(d1 < 360 || f1 > 1380 || f1 - d1 - (p1 - p0) < 60 || (p0 > 0 && (d1 > p0 - 30 || f1 < p1 + 30)),
                             Notify("Limite atteinte pour ce créneau", NotificationType.Warning),
-                            Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
-                                {Debut: Text(Time(Int((d1) / 60), Mod(d1, 60), 0), "hh:mm"), Fin: Text(Time(Int((f1) / 60), Mod(f1, 60), 0), "hh:mm"), Heures: Round((f1 - d1 - (p1 - p0)) / 60 + Coalesce(ThisItem.H.HeuresHNP, 0), 2)});
-                            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)))))
+                            With({r_: Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
+                                {Debut: Text(Time(Int((d1) / 60), Mod(d1, 60), 0), "hh:mm"), Fin: Text(Time(Int((f1) / 60), Mod(f1, 60), 0), "hh:mm"), Heures: Round((f1 - d1 - (p1 - p0)) / 60 + Coalesce(ThisItem.H.HeuresHNP, 0), 2)})},
+                                RemoveIf(colH, ID = r_.ID); Collect(colH, r_)))))
                   Fill: =RGBA(255, 255, 255, 0.95)
                   Color: =RGBA(118, 121, 196, 1)
                   HoverFill: =RGBA(224, 231, 255, 1)
@@ -3431,7 +3535,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="◀"
-                  X: =(230 + ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - 480) * 1000/780 - 24) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - 480) * 1000/780 + (-24))) * fS
                   Y: =(13) * fS
                   Width: =(22) * fS
                   Height: =(26) * fS
@@ -3440,9 +3544,9 @@ Screens:
                     With({d1: d0, f1: f0 + -15},
                         If(d1 < 360 || f1 > 1380 || f1 - d1 - (p1 - p0) < 60 || (p0 > 0 && (d1 > p0 - 30 || f1 < p1 + 30)),
                             Notify("Limite atteinte pour ce créneau", NotificationType.Warning),
-                            Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
-                                {Debut: Text(Time(Int((d1) / 60), Mod(d1, 60), 0), "hh:mm"), Fin: Text(Time(Int((f1) / 60), Mod(f1, 60), 0), "hh:mm"), Heures: Round((f1 - d1 - (p1 - p0)) / 60 + Coalesce(ThisItem.H.HeuresHNP, 0), 2)});
-                            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)))))
+                            With({r_: Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
+                                {Debut: Text(Time(Int((d1) / 60), Mod(d1, 60), 0), "hh:mm"), Fin: Text(Time(Int((f1) / 60), Mod(f1, 60), 0), "hh:mm"), Heures: Round((f1 - d1 - (p1 - p0)) / 60 + Coalesce(ThisItem.H.HeuresHNP, 0), 2)})},
+                                RemoveIf(colH, ID = r_.ID); Collect(colH, r_)))))
                   Fill: =RGBA(255, 255, 255, 0.95)
                   Color: =RGBA(118, 121, 196, 1)
                   HoverFill: =RGBA(224, 231, 255, 1)
@@ -3463,7 +3567,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="▶"
-                  X: =(230 + ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - 480) * 1000/780 + 2) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - 480) * 1000/780 + (2))) * fS
                   Y: =(13) * fS
                   Width: =(22) * fS
                   Height: =(26) * fS
@@ -3472,9 +3576,9 @@ Screens:
                     With({d1: d0, f1: f0 + 15},
                         If(d1 < 360 || f1 > 1380 || f1 - d1 - (p1 - p0) < 60 || (p0 > 0 && (d1 > p0 - 30 || f1 < p1 + 30)),
                             Notify("Limite atteinte pour ce créneau", NotificationType.Warning),
-                            Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
-                                {Debut: Text(Time(Int((d1) / 60), Mod(d1, 60), 0), "hh:mm"), Fin: Text(Time(Int((f1) / 60), Mod(f1, 60), 0), "hh:mm"), Heures: Round((f1 - d1 - (p1 - p0)) / 60 + Coalesce(ThisItem.H.HeuresHNP, 0), 2)});
-                            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)))))
+                            With({r_: Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
+                                {Debut: Text(Time(Int((d1) / 60), Mod(d1, 60), 0), "hh:mm"), Fin: Text(Time(Int((f1) / 60), Mod(f1, 60), 0), "hh:mm"), Heures: Round((f1 - d1 - (p1 - p0)) / 60 + Coalesce(ThisItem.H.HeuresHNP, 0), 2)})},
+                                RemoveIf(colH, ID = r_.ID); Collect(colH, r_)))))
                   Fill: =RGBA(255, 255, 255, 0.95)
                   Color: =RGBA(118, 121, 196, 1)
                   HoverFill: =RGBA(224, 231, 255, 1)
@@ -3495,7 +3599,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="◀"
-                  X: =(230 + ((Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))) - 480) * 1000/780 + 3) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))) - 480) * 1000/780 + (3))) * fS
                   Y: =(13) * fS
                   Width: =(22) * fS
                   Height: =(26) * fS
@@ -3503,9 +3607,9 @@ Screens:
                     =With({d0: (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))), f0: (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))), p0: (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))) + -15, p1: (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) + -15},
                         If(p0 < d0 + 30 || p1 > f0 - 30,
                             Notify("La pause doit rester à au moins 30 min du début et de la fin", NotificationType.Warning),
-                            Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
-                                {PauseDebut: Text(Time(Int((p0) / 60), Mod(p0, 60), 0), "hh:mm"), PauseFin: Text(Time(Int((p1) / 60), Mod(p1, 60), 0), "hh:mm")});
-                            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi))))
+                            With({r_: Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
+                                {PauseDebut: Text(Time(Int((p0) / 60), Mod(p0, 60), 0), "hh:mm"), PauseFin: Text(Time(Int((p1) / 60), Mod(p1, 60), 0), "hh:mm")})},
+                                RemoveIf(colH, ID = r_.ID); Collect(colH, r_))))
                   Fill: =RGBA(255, 255, 255, 0.95)
                   Color: =RGBA(118, 121, 196, 1)
                   HoverFill: =RGBA(224, 231, 255, 1)
@@ -3527,7 +3631,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="▶"
-                  X: =(230 + ((Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) - 480) * 1000/780 - 25) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) - 480) * 1000/780 + (-25))) * fS
                   Y: =(13) * fS
                   Width: =(22) * fS
                   Height: =(26) * fS
@@ -3535,9 +3639,9 @@ Screens:
                     =With({d0: (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))), f0: (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))), p0: (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))) + 15, p1: (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) + 15},
                         If(p0 < d0 + 30 || p1 > f0 - 30,
                             Notify("La pause doit rester à au moins 30 min du début et de la fin", NotificationType.Warning),
-                            Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
-                                {PauseDebut: Text(Time(Int((p0) / 60), Mod(p0, 60), 0), "hh:mm"), PauseFin: Text(Time(Int((p1) / 60), Mod(p1, 60), 0), "hh:mm")});
-                            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi))))
+                            With({r_: Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
+                                {PauseDebut: Text(Time(Int((p0) / 60), Mod(p0, 60), 0), "hh:mm"), PauseFin: Text(Time(Int((p1) / 60), Mod(p1, 60), 0), "hh:mm")})},
+                                RemoveIf(colH, ID = r_.ID); Collect(colH, r_))))
                   Fill: =RGBA(255, 255, 255, 0.95)
                   Color: =RGBA(118, 121, 196, 1)
                   HoverFill: =RGBA(224, 231, 255, 1)
@@ -3595,11 +3699,11 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: =If(IsBlank(ThisItem.H), "", Round(ThisItem.H.Heures, 2) & " h" & If(Coalesce(ThisItem.H.HeuresHNP, 0) > 0, Char(10) & "dont " & ThisItem.H.HeuresHNP & " h HNP", ""))
-                  X: =(1244) * fS
-                  Y: =(8) * fS
-                  Width: =(100) * fS
-                  Height: =(38) * fS
-                  Size: =(12) * fS
+                  X: =(1238) * fS
+                  Y: =(6) * fS
+                  Width: =(124) * fS
+                  Height: =(42) * fS
+                  Size: =(11) * fS
                   Color: =RGBA(44, 48, 66, 1)
                   VerticalAlign: =VerticalAlign.Middle
                   FontWeight: =FontWeight.Semibold
@@ -3666,6 +3770,25 @@ Screens:
             Size: =(12) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+      - lblZoneJ:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJour), F >= DateAdd(varLundi, varJour)), "Z", SortOrder.Descending))}, If(IsBlank(z), "✓ CP autorisés", If(z.Z = "R", "⛔ CP interdits", "⚠ CP à valider DR")))
+            X: =(32) * fS + fX
+            Y: =(142) * fS + fY
+            Width: =(196) * fS
+            Height: =(30) * fS
+            Size: =(11) * fS
+            Color: |-
+              =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJour), F >= DateAdd(varLundi, varJour)), "Z", SortOrder.Descending))}, If(IsBlank(z), RGBA(84, 148, 122, 1), z.Z = "R", RGBA(170, 88, 88, 1), RGBA(160, 114, 64, 1)))
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Fill: |-
+              =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJour), F >= DateAdd(varLundi, varJour)), "Z", SortOrder.Descending))}, If(IsBlank(z), RGBA(220, 252, 231, 0.6), z.Z = "R", RGBA(254, 226, 226, 0.95), RGBA(254, 237, 213, 0.95)))
+            Tooltip: |-
+              =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJour), F >= DateAdd(varLundi, varJour)), "Z", SortOrder.Descending))}, If(IsBlank(z), "Aucune zone rouge ou orange ce jour", z.Op & " (" & z.S & ")"))
       - lblAlertesJ:
           Control: Label@2.5.1
           Properties:
@@ -3719,7 +3842,8 @@ Screens:
         ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='1366' height='768' viewBox='0 0 1366 768'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f6f6fa'/><stop offset='0.5' stop-color='#f7f6fa'/><stop offset='1' stop-color='#faf6f7'/></linearGradient><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='70'/></filter></defs><rect width='1366' height='768' fill='url(#g)'/><g filter='url(#b)' opacity='0.55'><circle cx='180' cy='140' r='220' fill='#cdd0ea'/><circle cx='1180' cy='120' r='200' fill='#ecd6df'/><circle cx='1100' cy='640' r='240' fill='#d3e7ea'/><circle cx='380' cy='660' r='200' fill='#f1e3d2'/><circle cx='700' cy='380' r='160' fill='#dcd6ee'/></g></svg>")
       ImagePosition: =ImagePosition.Fill
       OnVisible: |-
-        =Set(varPreset, Blank()); Reset(drpStatut); Reset(txtDebut); Reset(txtPauseDebut); Reset(txtPauseFin); Reset(txtFin); Reset(txtNote); Reset(drpHNPSa); Reset(txtHNPDebSa); Reset(txtHNPFinSa)
+        =If(IsEmpty(colZonesCP), ClearCollect(colZonesCP, {M: "Morgan", S: "S36", D: Date(2026, 9, 2), F: Date(2026, 9, 6), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S37", D: Date(2026, 9, 7), F: Date(2026, 9, 13), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S40", D: Date(2026, 10, 1), F: Date(2026, 10, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2026, 10, 12), F: Date(2026, 10, 18), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S43", D: Date(2026, 10, 19), F: Date(2026, 10, 25), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S40", D: Date(2026, 10, 2), F: Date(2026, 10, 4), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S41", D: Date(2026, 10, 5), F: Date(2026, 10, 11), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S49", D: Date(2026, 12, 3), F: Date(2026, 12, 4), Z: "R", Op: "Soirées VIP"}, {M: "Caroll", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 2), Z: "R", Op: "Journée VIP"}, {M: "Caroll", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S23", D: Date(2027, 6, 7), F: Date(2027, 6, 13), Z: "R", Op: "VP haut de fichier"}, {M: "Caroll", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Caroll", S: "S39", D: Date(2027, 9, 27), F: Date(2027, 10, 3), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S40", D: Date(2027, 10, 4), F: Date(2027, 10, 10), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S48", D: Date(2027, 12, 2), F: Date(2027, 12, 3), Z: "R", Op: "Soirée VIP"}, {M: "Caroll", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Caroll", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 2), F: Date(2027, 4, 4), Z: "O", Op: "Morgan Days"}, {M: "Morgan", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S22", D: Date(2027, 5, 31), F: Date(2027, 6, 6), Z: "R", Op: "Ventes Privées"}, {M: "Morgan", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S35", D: Date(2027, 9, 1), F: Date(2027, 9, 5), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S36", D: Date(2027, 9, 6), F: Date(2027, 9, 12), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S39", D: Date(2027, 9, 30), F: Date(2027, 9, 30), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2027, 10, 18), F: Date(2027, 10, 24), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S43", D: Date(2027, 10, 25), F: Date(2027, 10, 31), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Morgan", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}));
+        Set(varPreset, Blank()); Reset(drpStatut); Reset(txtDebut); Reset(txtPauseDebut); Reset(txtPauseFin); Reset(txtFin); Reset(txtNote); Reset(drpHNPSa); Reset(txtHNPDebSa); Reset(txtHNPFinSa)
     Children:
       - cardHeadSa:
           Control: Classic/Button@2.2.0
@@ -3814,9 +3938,41 @@ Screens:
             Height: =(44) * fS
             Items: =colStatuts.lib
             Default: =Coalesce(LookUp(colStatuts, code = varRec.Statut).lib, "Travail")
-            Fill: =RGBA(255, 255, 255, 0.8)
-            BorderColor: =RGBA(203, 213, 225, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(199, 202, 232, 1)
+            Color: =RGBA(30, 41, 59, 1)
+            BorderThickness: =1
+            FocusedBorderColor: =RGBA(118, 121, 196, 1)
+            FocusedBorderThickness: =2
+            HoverFill: =RGBA(246, 246, 252, 1)
+            HoverBorderColor: =RGBA(118, 121, 196, 0.8)
+            PressedFill: =RGBA(238, 238, 250, 1)
+            ChevronBackground: =RGBA(255, 255, 255, 1)
+            ChevronFill: =RGBA(118, 121, 196, 1)
+            ChevronHoverBackground: =RGBA(238, 238, 250, 1)
+            ChevronHoverFill: =RGBA(84, 86, 150, 1)
+            SelectionFill: =RGBA(118, 121, 196, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =(14) * fS
+            FontWeight: =FontWeight.Semibold
             Size: =(12) * fS
+      - lblZoneSa:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJ), F >= DateAdd(varLundi, varJ)), "Z", SortOrder.Descending))}, If(IsBlank(z), "✓ CP autorisés ce jour", If(z.Z = "R", "⛔ CP interdits ce jour", "⚠ CP déconseillés ce jour, à valider par le DR") & " · " & z.Op & " (" & z.S & ")") & If(!IsBlank(z) && drpStatut.Selected.lib = "Congés payés", "  —  attention, vous posez un CP", ""))
+            X: =(452) * fS + fX
+            Y: =(140) * fS + fY
+            Width: =(848) * fS
+            Height: =(44) * fS
+            Size: =(12) * fS
+            Color: |-
+              =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJ), F >= DateAdd(varLundi, varJ)), "Z", SortOrder.Descending))}, If(IsBlank(z), RGBA(84, 148, 122, 1), z.Z = "R", RGBA(170, 88, 88, 1), RGBA(160, 114, 64, 1)))
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Fill: |-
+              =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJ), F >= DateAdd(varLundi, varJ)), "Z", SortOrder.Descending))}, If(IsBlank(z), RGBA(0, 0, 0, 0), z.Z = "R", RGBA(254, 226, 226, 0.95), RGBA(254, 237, 213, 0.95)))
+            PaddingLeft: =(14) * fS
       - lblHorairesSa:
           Control: Label@2.5.1
           Properties:
@@ -3829,6 +3985,7 @@ Screens:
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - lbltxtDebut:
           Control: Label@2.5.1
           Properties:
@@ -3840,6 +3997,7 @@ Screens:
             Size: =(11) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnMtxtDebut:
           Control: Classic/Button@2.2.0
           Properties:
@@ -3863,6 +4021,7 @@ Screens:
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - txtDebut:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -3880,6 +4039,7 @@ Screens:
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
             Align: =Align.Center
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnPtxtDebut:
           Control: Classic/Button@2.2.0
           Properties:
@@ -3903,6 +4063,7 @@ Screens:
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - lbltxtPauseDebut:
           Control: Label@2.5.1
           Properties:
@@ -3914,6 +4075,7 @@ Screens:
             Size: =(11) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnMtxtPauseDebut:
           Control: Classic/Button@2.2.0
           Properties:
@@ -3937,6 +4099,7 @@ Screens:
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - txtPauseDebut:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -3954,6 +4117,7 @@ Screens:
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
             Align: =Align.Center
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnPtxtPauseDebut:
           Control: Classic/Button@2.2.0
           Properties:
@@ -3977,6 +4141,7 @@ Screens:
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - lbltxtPauseFin:
           Control: Label@2.5.1
           Properties:
@@ -3988,6 +4153,7 @@ Screens:
             Size: =(11) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnMtxtPauseFin:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4011,6 +4177,7 @@ Screens:
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - txtPauseFin:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -4028,6 +4195,7 @@ Screens:
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
             Align: =Align.Center
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnPtxtPauseFin:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4051,6 +4219,7 @@ Screens:
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - lbltxtFin:
           Control: Label@2.5.1
           Properties:
@@ -4062,6 +4231,7 @@ Screens:
             Size: =(11) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnMtxtFin:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4085,6 +4255,7 @@ Screens:
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - txtFin:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -4102,6 +4273,7 @@ Screens:
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
             Align: =Align.Center
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnPtxtFin:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4125,6 +4297,7 @@ Screens:
             RadiusBottomLeft: =(10) * fS
             RadiusBottomRight: =(10) * fS
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - lblCalcSa:
           Control: Label@2.5.1
           Properties:
@@ -4138,6 +4311,7 @@ Screens:
             Color: =RGBA(118, 121, 196, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - lblApercuSa:
           Control: Label@2.5.1
           Properties:
@@ -4149,6 +4323,7 @@ Screens:
             Size: =(11) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnPisteSa:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4172,6 +4347,7 @@ Screens:
             RadiusBottomRight: =(18) * fS
             DisplayMode: =DisplayMode.View
             BorderColor: =RGBA(255, 255, 255, 0.7)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnBarreSa:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4194,7 +4370,7 @@ Screens:
             RadiusBottomLeft: =(16) * fS
             RadiusBottomRight: =(16) * fS
             DisplayMode: =DisplayMode.View
-            Visible: =IsMatch(Trim(txtDebut.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtFin.Text), "\d{2}:\d{2}")
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"]) && (IsMatch(Trim(txtDebut.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtFin.Text), "\d{2}:\d{2}"))
       - btnPauseSa:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4217,7 +4393,7 @@ Screens:
             RadiusBottomLeft: =(8) * fS
             RadiusBottomRight: =(8) * fS
             DisplayMode: =DisplayMode.View
-            Visible: =IsMatch(Trim(txtDebut.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtFin.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtPauseDebut.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtPauseFin.Text), "\d{2}:\d{2}")
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"]) && (IsMatch(Trim(txtDebut.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtFin.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtPauseDebut.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtPauseFin.Text), "\d{2}:\d{2}"))
       - btnHNPBarSa:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4262,8 +4438,23 @@ Screens:
             Height: =(44) * fS
             Items: =["Aucune", "Réunion", "Gestion magasin"]
             Default: =If(IsBlank(varRec) || IsBlank(varRec.HNPMotif), "Aucune", varRec.HNPMotif)
-            Fill: =RGBA(255, 255, 255, 0.8)
-            BorderColor: =RGBA(203, 213, 225, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(199, 202, 232, 1)
+            Color: =RGBA(30, 41, 59, 1)
+            BorderThickness: =1
+            FocusedBorderColor: =RGBA(118, 121, 196, 1)
+            FocusedBorderThickness: =2
+            HoverFill: =RGBA(246, 246, 252, 1)
+            HoverBorderColor: =RGBA(118, 121, 196, 0.8)
+            PressedFill: =RGBA(238, 238, 250, 1)
+            ChevronBackground: =RGBA(255, 255, 255, 1)
+            ChevronFill: =RGBA(118, 121, 196, 1)
+            ChevronHoverBackground: =RGBA(238, 238, 250, 1)
+            ChevronHoverFill: =RGBA(84, 86, 150, 1)
+            SelectionFill: =RGBA(118, 121, 196, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =(14) * fS
+            FontWeight: =FontWeight.Semibold
             Size: =(12) * fS
       - txtHNPDebSa:
           Control: Classic/TextInput@2.3.2
@@ -4352,6 +4543,7 @@ Screens:
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnP1:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4375,6 +4567,7 @@ Screens:
             RadiusBottomLeft: =(20) * fS
             RadiusBottomRight: =(20) * fS
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnP2:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4398,6 +4591,7 @@ Screens:
             RadiusBottomLeft: =(20) * fS
             RadiusBottomRight: =(20) * fS
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnP3:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4421,6 +4615,7 @@ Screens:
             RadiusBottomLeft: =(20) * fS
             RadiusBottomRight: =(20) * fS
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnP4:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4444,6 +4639,7 @@ Screens:
             RadiusBottomLeft: =(20) * fS
             RadiusBottomRight: =(20) * fS
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
       - btnEnregistrerSa:
           Control: Classic/Button@2.2.0
           Properties:
@@ -4460,15 +4656,15 @@ Screens:
                       Notify("HNP : indiquez un début et une fin valides (HH:MM)", NotificationType.Error),
                       With({hok: (drpHNPSa.Selected.Value <> "Aucune" && IsMatch(Trim(txtHNPDebSa.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtHNPFinSa.Text), "\d{2}:\d{2}") && !(code in ["CP", "MAL", "FER"]))},
                       With({h: Round((If((code in ["T", "FOR", "REU"]), ((Value(Left(Trim(txtFin.Text), 2)) * 60 + Value(Right(Trim(txtFin.Text), 2))) - (Value(Left(Trim(txtDebut.Text), 2)) * 60 + Value(Right(Trim(txtDebut.Text), 2))) - If((IsMatch(Trim(txtPauseDebut.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtPauseFin.Text), "\d{2}:\d{2}")), (Value(Left(Trim(txtPauseFin.Text), 2)) * 60 + Value(Right(Trim(txtPauseFin.Text), 2))) - (Value(Left(Trim(txtPauseDebut.Text), 2)) * 60 + Value(Right(Trim(txtPauseDebut.Text), 2))), 0)), 0) + If(hok, ((Value(Left(Trim(txtHNPFinSa.Text), 2)) * 60 + Value(Right(Trim(txtHNPFinSa.Text), 2))) - (Value(Left(Trim(txtHNPDebSa.Text), 2)) * 60 + Value(Right(Trim(txtHNPDebSa.Text), 2)))) - If((code in ["T", "FOR", "REU"]), (Max(0, Min((Value(Left(Trim(txtFin.Text), 2)) * 60 + Value(Right(Trim(txtFin.Text), 2))), (Value(Left(Trim(txtHNPFinSa.Text), 2)) * 60 + Value(Right(Trim(txtHNPFinSa.Text), 2)))) - Max((Value(Left(Trim(txtDebut.Text), 2)) * 60 + Value(Right(Trim(txtDebut.Text), 2))), (Value(Left(Trim(txtHNPDebSa.Text), 2)) * 60 + Value(Right(Trim(txtHNPDebSa.Text), 2))))) - If((IsMatch(Trim(txtPauseDebut.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtPauseFin.Text), "\d{2}:\d{2}")), Max(0, Min((Value(Left(Trim(txtPauseFin.Text), 2)) * 60 + Value(Right(Trim(txtPauseFin.Text), 2))), (Value(Left(Trim(txtHNPFinSa.Text), 2)) * 60 + Value(Right(Trim(txtHNPFinSa.Text), 2)))) - Max((Value(Left(Trim(txtPauseDebut.Text), 2)) * 60 + Value(Right(Trim(txtPauseDebut.Text), 2))), (Value(Left(Trim(txtHNPDebSa.Text), 2)) * 60 + Value(Right(Trim(txtHNPDebSa.Text), 2))))), 0)), 0), 0)) / 60, 2), w: code in ["T", "FOR", "REU"]},
-                          Patch('Planning - Horaires',
+                          With({r_: Patch('Planning - Horaires',
                               If(IsBlank(varRec), Defaults('Planning - Horaires'), LookUp('Planning - Horaires', ID = varRec.ID)),
                               {Title: varMagasin & "|" & Text(varLundi, "yyyy-mm-dd") & "|" & varCID & "|" & varJ,
                                Magasin: varMagasin, Lundi: varLundi, Jour: varJ, CollabID: varCID, Statut: code,
                                Debut: If(w, Trim(txtDebut.Text), ""), PauseDebut: If(w, Trim(txtPauseDebut.Text), ""), PauseFin: If(w, Trim(txtPauseFin.Text), ""), Fin: If(w, Trim(txtFin.Text), ""),
                                Note: txtNote.Text, Heures: h,
                                HNPDebut: If(hok, Trim(txtHNPDebSa.Text), ""), HNPFin: If(hok, Trim(txtHNPFinSa.Text), ""), HNPMotif: If(hok, drpHNPSa.Selected.Value, ""),
-                               HeuresHNP: If(hok, Round(((Value(Left(Trim(txtHNPFinSa.Text), 2)) * 60 + Value(Right(Trim(txtHNPFinSa.Text), 2))) - (Value(Left(Trim(txtHNPDebSa.Text), 2)) * 60 + Value(Right(Trim(txtHNPDebSa.Text), 2)))) / 60, 2), 0)});
-                          ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
+                               HeuresHNP: If(hok, Round(((Value(Left(Trim(txtHNPFinSa.Text), 2)) * 60 + Value(Right(Trim(txtHNPFinSa.Text), 2))) - (Value(Left(Trim(txtHNPDebSa.Text), 2)) * 60 + Value(Right(Trim(txtHNPDebSa.Text), 2)))) / 60, 2), 0)})},
+                              RemoveIf(colH, ID = r_.ID); Collect(colH, r_));
                           Notify("Enregistré", NotificationType.Success);
                           Back())))))
             Fill: =RGBA(118, 121, 196, 1)
@@ -4507,6 +4703,20 @@ Screens:
             RadiusTopRight: =(27) * fS
             RadiusBottomLeft: =(27) * fS
             RadiusBottomRight: =(27) * fS
+      - lblSansHorSa:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({l: drpStatut.Selected.lib}, l & " : pas d'horaires à saisir, la journée compte 0 h travaillée." & If(l = "Repos", " Une HNP (réunion, gestion) reste possible ci-dessous.", ""))
+            X: =(72) * fS + fX
+            Y: =(234) * fS + fY
+            Width: =(900) * fS
+            Height: =(60) * fS
+            Size: =(14) * fS
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Visible: =!(LookUp(colStatuts, lib = drpStatut.Selected.lib).code in ["T", "FOR", "REU"])
   scrEquipe:
     Properties:
       Fill: =RGBA(246, 246, 250, 1)
@@ -4538,7 +4748,7 @@ Screens:
       - lblVerE:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
@@ -4843,7 +5053,7 @@ Screens:
       - sideVerE:
           Control: Label@2.5.1
           Properties:
-            Text: ="Version 1.0.1"
+            Text: ="Version 1.1.0"
             X: =20
             Y: =App.Height - 30
             Width: =MW - 30
@@ -5070,8 +5280,23 @@ Screens:
             Height: =(44) * fS
             Items: =["CDI", "CDD", "Intérim", "Apprentissage", "Étudiant"]
             Default: =Coalesce(varEdit.TypeContrat, "CDI")
-            Fill: =RGBA(255, 255, 255, 0.8)
-            BorderColor: =RGBA(203, 213, 225, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(199, 202, 232, 1)
+            Color: =RGBA(30, 41, 59, 1)
+            BorderThickness: =1
+            FocusedBorderColor: =RGBA(118, 121, 196, 1)
+            FocusedBorderThickness: =2
+            HoverFill: =RGBA(246, 246, 252, 1)
+            HoverBorderColor: =RGBA(118, 121, 196, 0.8)
+            PressedFill: =RGBA(238, 238, 250, 1)
+            ChevronBackground: =RGBA(255, 255, 255, 1)
+            ChevronFill: =RGBA(118, 121, 196, 1)
+            ChevronHoverBackground: =RGBA(238, 238, 250, 1)
+            ChevronHoverFill: =RGBA(84, 86, 150, 1)
+            SelectionFill: =RGBA(118, 121, 196, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =(14) * fS
+            FontWeight: =FontWeight.Semibold
             Size: =(12) * fS
       - lblDebLE:
           Control: Label@2.5.1
@@ -5150,8 +5375,23 @@ Screens:
             Height: =(44) * fS
             Items: =["Aucun", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche", "Jours fixes"]
             Default: =If(IsBlank(varEdit), "Aucun", !IsBlank(varEdit.JoursTravail), "Jours fixes", IsBlank(varEdit.JourRepos), "Aucun", Index(["Aucun", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"], varEdit.JourRepos + 2).Value)
-            Fill: =RGBA(255, 255, 255, 0.8)
-            BorderColor: =RGBA(203, 213, 225, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(199, 202, 232, 1)
+            Color: =RGBA(30, 41, 59, 1)
+            BorderThickness: =1
+            FocusedBorderColor: =RGBA(118, 121, 196, 1)
+            FocusedBorderThickness: =2
+            HoverFill: =RGBA(246, 246, 252, 1)
+            HoverBorderColor: =RGBA(118, 121, 196, 0.8)
+            PressedFill: =RGBA(238, 238, 250, 1)
+            ChevronBackground: =RGBA(255, 255, 255, 1)
+            ChevronFill: =RGBA(118, 121, 196, 1)
+            ChevronHoverBackground: =RGBA(238, 238, 250, 1)
+            ChevronHoverFill: =RGBA(84, 86, 150, 1)
+            SelectionFill: =RGBA(118, 121, 196, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =(14) * fS
+            FontWeight: =FontWeight.Semibold
             Size: =(12) * fS
       - galJTE:
           Control: Gallery@2.15.0
@@ -5240,9 +5480,9 @@ Screens:
         ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='1366' height='768' viewBox='0 0 1366 768'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f6f6fa'/><stop offset='0.5' stop-color='#f7f6fa'/><stop offset='1' stop-color='#faf6f7'/></linearGradient><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='70'/></filter></defs><rect width='1366' height='768' fill='url(#g)'/><g filter='url(#b)' opacity='0.55'><circle cx='180' cy='140' r='220' fill='#cdd0ea'/><circle cx='1180' cy='120' r='200' fill='#ecd6df'/><circle cx='1100' cy='640' r='240' fill='#d3e7ea'/><circle cx='380' cy='660' r='200' fill='#f1e3d2'/><circle cx='700' cy='380' r='160' fill='#dcd6ee'/></g></svg>")
       ImagePosition: =ImagePosition.Fill
       OnVisible: |-
-        =ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-        ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-        Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+        =Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+            Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
     Children:
       - cardHeadC:
           Control: Classic/Button@2.2.0
@@ -5266,7 +5506,7 @@ Screens:
       - lblVerC:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
@@ -5571,7 +5811,7 @@ Screens:
       - sideVerC:
           Control: Label@2.5.1
           Properties:
-            Text: ="Version 1.0.1"
+            Text: ="Version 1.1.0"
             X: =20
             Y: =App.Height - 30
             Width: =MW - 30
@@ -5608,9 +5848,9 @@ Screens:
             Height: =(38) * fS
             OnSelect: |-
               =Set(varLundi, DateAdd(varLundi, -7));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -5634,9 +5874,9 @@ Screens:
             Height: =(38) * fS
             OnSelect: |-
               =Set(varLundi, DateAdd(Today(), -(Weekday(Today(), StartOfWeek.Monday) - 1)));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -5660,9 +5900,9 @@ Screens:
             Height: =(38) * fS
             OnSelect: |-
               =Set(varLundi, DateAdd(varLundi, 7));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -5944,7 +6184,7 @@ Screens:
       - lblVerI:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
@@ -6249,7 +6489,7 @@ Screens:
       - sideVerI:
           Control: Label@2.5.1
           Properties:
-            Text: ="Version 1.0.1"
+            Text: ="Version 1.1.0"
             X: =20
             Y: =App.Height - 30
             Width: =MW - 30
@@ -6391,9 +6631,9 @@ Screens:
                        Obj0: Value(Index(Table(j.o), 1).Value), Obj1: Value(Index(Table(j.o), 2).Value), Obj2: Value(Index(Table(j.o), 3).Value), Obj3: Value(Index(Table(j.o), 4).Value), Obj4: Value(Index(Table(j.o), 5).Value), Obj5: Value(Index(Table(j.o), 6).Value), Obj6: Value(Index(Table(j.o), 7).Value),
                        N1_0: Value(Index(Table(j.n), 1).Value), N1_1: Value(Index(Table(j.n), 2).Value), N1_2: Value(Index(Table(j.n), 3).Value), N1_3: Value(Index(Table(j.n), 4).Value), N1_4: Value(Index(Table(j.n), 5).Value), N1_5: Value(Index(Table(j.n), 6).Value), N1_6: Value(Index(Table(j.n), 7).Value)})));
                 Set(varLundi, L);
-                ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi));
+                Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)));
                 Reset(txtCodeI);
                 Notify("Semaine S" & ISOWeekNum(L) & " importée dans " & varMagasin, NotificationType.Success);
                 Navigate(scrSemaine, ScreenTransition.None)))
@@ -6465,7 +6705,7 @@ Screens:
       - lblVerK:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
@@ -6770,7 +7010,7 @@ Screens:
       - sideVerK:
           Control: Label@2.5.1
           Properties:
-            Text: ="Version 1.0.1"
+            Text: ="Version 1.1.0"
             X: =20
             Y: =App.Height - 30
             Width: =MW - 30
@@ -6818,8 +7058,23 @@ Screens:
             Height: =(40) * fS
             Items: =SortByColumns(colEquipe, "Ordre").Title
             OnChange: =ClearCollect(colMois, Filter('Planning - Horaires', Magasin = varMagasin, CollabID = LookUp(colEquipe, Title = drpCollabCal.Selected.Title).ID, Lundi >= DateAdd(varMois, -7), Lundi <= DateAdd(varMois, 42)))
-            Fill: =RGBA(255, 255, 255, 0.8)
-            BorderColor: =RGBA(203, 213, 225, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(199, 202, 232, 1)
+            Color: =RGBA(30, 41, 59, 1)
+            BorderThickness: =1
+            FocusedBorderColor: =RGBA(118, 121, 196, 1)
+            FocusedBorderThickness: =2
+            HoverFill: =RGBA(246, 246, 252, 1)
+            HoverBorderColor: =RGBA(118, 121, 196, 0.8)
+            PressedFill: =RGBA(238, 238, 250, 1)
+            ChevronBackground: =RGBA(255, 255, 255, 1)
+            ChevronFill: =RGBA(118, 121, 196, 1)
+            ChevronHoverBackground: =RGBA(238, 238, 250, 1)
+            ChevronHoverFill: =RGBA(84, 86, 150, 1)
+            SelectionFill: =RGBA(118, 121, 196, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =(14) * fS
+            FontWeight: =FontWeight.Semibold
             Size: =(12) * fS
       - btnMoisPrec:
           Control: Classic/Button@2.2.0
@@ -7012,7 +7267,7 @@ Screens:
       - lblVerT:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
@@ -7317,7 +7572,7 @@ Screens:
       - sideVerT:
           Control: Label@2.5.1
           Properties:
-            Text: ="Version 1.0.1"
+            Text: ="Version 1.1.0"
             X: =20
             Y: =App.Height - 30
             Width: =MW - 30
@@ -7919,7 +8174,7 @@ Screens:
       - lblVerU:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =(84) * fS + fX
             Y: =(58) * fS + fY
             Width: =(120) * fS
@@ -8224,7 +8479,7 @@ Screens:
       - sideVerU:
           Control: Label@2.5.1
           Properties:
-            Text: ="Version 1.0.1"
+            Text: ="Version 1.1.0"
             X: =20
             Y: =App.Height - 30
             Width: =MW - 30
@@ -8796,12 +9051,27 @@ Screens:
             Text: ="Statut"
             X: =28
             Y: =96
-            Width: =200
+            Width: =90
             Height: =24
             Size: =11
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
+      - lblZoneSM:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJ), F >= DateAdd(varLundi, varJ)), "Z", SortOrder.Descending))}, If(IsBlank(z), "✓ CP autorisés ce jour", If(z.Z = "R", "⛔ CP interdits · ", "⚠ CP à valider DR · ") & z.Op) & If(!IsBlank(z) && drpStatutM.Selected.lib = "Congés payés", " — attention", ""))
+            X: =110
+            Y: =94
+            Width: =Parent.Width - 138
+            Height: =26
+            Size: =10
+            Color: |-
+              =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJ), F >= DateAdd(varLundi, varJ)), "Z", SortOrder.Descending))}, If(IsBlank(z), RGBA(84, 148, 122, 1), z.Z = "R", RGBA(170, 88, 88, 1), RGBA(160, 114, 64, 1)))
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Right
       - drpStatutM:
           Control: Classic/DropDown@2.3.1
           Properties:
@@ -8811,8 +9081,23 @@ Screens:
             Height: =44
             Items: =colStatuts.lib
             Default: =Coalesce(LookUp(colStatuts, code = varRec.Statut).lib, "Travail")
-            Fill: =RGBA(255, 255, 255, 0.7)
-            BorderColor: =RGBA(203, 213, 225, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(199, 202, 232, 1)
+            Color: =RGBA(30, 41, 59, 1)
+            BorderThickness: =1
+            FocusedBorderColor: =RGBA(118, 121, 196, 1)
+            FocusedBorderThickness: =2
+            HoverFill: =RGBA(246, 246, 252, 1)
+            HoverBorderColor: =RGBA(118, 121, 196, 0.8)
+            PressedFill: =RGBA(238, 238, 250, 1)
+            ChevronBackground: =RGBA(255, 255, 255, 1)
+            ChevronFill: =RGBA(118, 121, 196, 1)
+            ChevronHoverBackground: =RGBA(238, 238, 250, 1)
+            ChevronHoverFill: =RGBA(84, 86, 150, 1)
+            SelectionFill: =RGBA(118, 121, 196, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =14
+            FontWeight: =FontWeight.Semibold
       - lbltxtDebutM:
           Control: Label@2.5.1
           Properties:
@@ -8824,6 +9109,7 @@ Screens:
             Size: =12
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - btnMtxtDebutM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -8847,6 +9133,7 @@ Screens:
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - txtDebutM:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -8864,6 +9151,7 @@ Screens:
             RadiusBottomLeft: =10
             RadiusBottomRight: =10
             Align: =Align.Center
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - btnPtxtDebutM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -8887,6 +9175,7 @@ Screens:
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - lbltxtPauseDebutM:
           Control: Label@2.5.1
           Properties:
@@ -8898,6 +9187,7 @@ Screens:
             Size: =12
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - btnMtxtPauseDebutM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -8921,6 +9211,7 @@ Screens:
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - txtPauseDebutM:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -8938,6 +9229,7 @@ Screens:
             RadiusBottomLeft: =10
             RadiusBottomRight: =10
             Align: =Align.Center
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - btnPtxtPauseDebutM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -8961,6 +9253,7 @@ Screens:
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - lbltxtPauseFinM:
           Control: Label@2.5.1
           Properties:
@@ -8972,6 +9265,7 @@ Screens:
             Size: =12
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - btnMtxtPauseFinM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -8995,6 +9289,7 @@ Screens:
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - txtPauseFinM:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -9012,6 +9307,7 @@ Screens:
             RadiusBottomLeft: =10
             RadiusBottomRight: =10
             Align: =Align.Center
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - btnPtxtPauseFinM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -9035,6 +9331,7 @@ Screens:
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - lbltxtFinM:
           Control: Label@2.5.1
           Properties:
@@ -9046,6 +9343,7 @@ Screens:
             Size: =12
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - btnMtxtFinM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -9069,6 +9367,7 @@ Screens:
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - txtFinM:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -9086,6 +9385,7 @@ Screens:
             RadiusBottomLeft: =10
             RadiusBottomRight: =10
             Align: =Align.Center
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - btnPtxtFinM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -9109,6 +9409,7 @@ Screens:
             RadiusBottomLeft: =12
             RadiusBottomRight: =12
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - lblCalcSM:
           Control: Label@2.5.1
           Properties:
@@ -9123,6 +9424,7 @@ Screens:
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
             Align: =Align.Center
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - drpHNPM:
           Control: Classic/DropDown@2.3.1
           Properties:
@@ -9133,9 +9435,24 @@ Screens:
             Size: =12
             Items: =["Aucune", "Réunion", "Gestion magasin"]
             Default: =If(IsBlank(varRec) || IsBlank(varRec.HNPMotif), "Aucune", varRec.HNPMotif)
-            Fill: =RGBA(255, 255, 255, 0.7)
-            BorderColor: =RGBA(203, 213, 225, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(199, 202, 232, 1)
             Tooltip: ="3e tranche HNP (heures non productives)"
+            Color: =RGBA(30, 41, 59, 1)
+            BorderThickness: =1
+            FocusedBorderColor: =RGBA(118, 121, 196, 1)
+            FocusedBorderThickness: =2
+            HoverFill: =RGBA(246, 246, 252, 1)
+            HoverBorderColor: =RGBA(118, 121, 196, 0.8)
+            PressedFill: =RGBA(238, 238, 250, 1)
+            ChevronBackground: =RGBA(255, 255, 255, 1)
+            ChevronFill: =RGBA(118, 121, 196, 1)
+            ChevronHoverBackground: =RGBA(238, 238, 250, 1)
+            ChevronHoverFill: =RGBA(84, 86, 150, 1)
+            SelectionFill: =RGBA(118, 121, 196, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =14
+            FontWeight: =FontWeight.Semibold
       - txtHNPDebM:
           Control: Classic/TextInput@2.3.2
           Properties:
@@ -9211,6 +9528,7 @@ Screens:
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - btnPM2:
           Control: Classic/Button@2.2.0
           Properties:
@@ -9234,6 +9552,7 @@ Screens:
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - btnPM3:
           Control: Classic/Button@2.2.0
           Properties:
@@ -9257,6 +9576,7 @@ Screens:
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - btnPM4:
           Control: Classic/Button@2.2.0
           Properties:
@@ -9280,6 +9600,7 @@ Screens:
             RadiusBottomLeft: =20
             RadiusBottomRight: =20
             BorderColor: =RGBA(118, 121, 196, 0.55)
+            Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
       - btnSaveSM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -9296,15 +9617,15 @@ Screens:
                       Notify("HNP : indiquez un début et une fin valides (HH:MM)", NotificationType.Error),
                       With({hok: (drpHNPM.Selected.Value <> "Aucune" && IsMatch(Trim(txtHNPDebM.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtHNPFinM.Text), "\d{2}:\d{2}") && !(code in ["CP", "MAL", "FER"]))},
                       With({h: Round((If((code in ["T", "FOR", "REU"]), ((Value(Left(Trim(txtFinM.Text), 2)) * 60 + Value(Right(Trim(txtFinM.Text), 2))) - (Value(Left(Trim(txtDebutM.Text), 2)) * 60 + Value(Right(Trim(txtDebutM.Text), 2))) - If((IsMatch(Trim(txtPauseDebutM.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtPauseFinM.Text), "\d{2}:\d{2}")), (Value(Left(Trim(txtPauseFinM.Text), 2)) * 60 + Value(Right(Trim(txtPauseFinM.Text), 2))) - (Value(Left(Trim(txtPauseDebutM.Text), 2)) * 60 + Value(Right(Trim(txtPauseDebutM.Text), 2))), 0)), 0) + If(hok, ((Value(Left(Trim(txtHNPFinM.Text), 2)) * 60 + Value(Right(Trim(txtHNPFinM.Text), 2))) - (Value(Left(Trim(txtHNPDebM.Text), 2)) * 60 + Value(Right(Trim(txtHNPDebM.Text), 2)))) - If((code in ["T", "FOR", "REU"]), (Max(0, Min((Value(Left(Trim(txtFinM.Text), 2)) * 60 + Value(Right(Trim(txtFinM.Text), 2))), (Value(Left(Trim(txtHNPFinM.Text), 2)) * 60 + Value(Right(Trim(txtHNPFinM.Text), 2)))) - Max((Value(Left(Trim(txtDebutM.Text), 2)) * 60 + Value(Right(Trim(txtDebutM.Text), 2))), (Value(Left(Trim(txtHNPDebM.Text), 2)) * 60 + Value(Right(Trim(txtHNPDebM.Text), 2))))) - If((IsMatch(Trim(txtPauseDebutM.Text), "\d{2}:\d{2}") && IsMatch(Trim(txtPauseFinM.Text), "\d{2}:\d{2}")), Max(0, Min((Value(Left(Trim(txtPauseFinM.Text), 2)) * 60 + Value(Right(Trim(txtPauseFinM.Text), 2))), (Value(Left(Trim(txtHNPFinM.Text), 2)) * 60 + Value(Right(Trim(txtHNPFinM.Text), 2)))) - Max((Value(Left(Trim(txtPauseDebutM.Text), 2)) * 60 + Value(Right(Trim(txtPauseDebutM.Text), 2))), (Value(Left(Trim(txtHNPDebM.Text), 2)) * 60 + Value(Right(Trim(txtHNPDebM.Text), 2))))), 0)), 0), 0)) / 60, 2), w: code in ["T", "FOR", "REU"]},
-                          Patch('Planning - Horaires',
+                          With({r_: Patch('Planning - Horaires',
                               If(IsBlank(varRec), Defaults('Planning - Horaires'), LookUp('Planning - Horaires', ID = varRec.ID)),
                               {Title: varMagasin & "|" & Text(varLundi, "yyyy-mm-dd") & "|" & varCID & "|" & varJ,
                                Magasin: varMagasin, Lundi: varLundi, Jour: varJ, CollabID: varCID, Statut: code,
                                Debut: If(w, Trim(txtDebutM.Text), ""), PauseDebut: If(w, Trim(txtPauseDebutM.Text), ""), PauseFin: If(w, Trim(txtPauseFinM.Text), ""), Fin: If(w, Trim(txtFinM.Text), ""),
                                Note: txtNoteM.Text, Heures: h,
                                HNPDebut: If(hok, Trim(txtHNPDebM.Text), ""), HNPFin: If(hok, Trim(txtHNPFinM.Text), ""), HNPMotif: If(hok, drpHNPM.Selected.Value, ""),
-                               HeuresHNP: If(hok, Round(((Value(Left(Trim(txtHNPFinM.Text), 2)) * 60 + Value(Right(Trim(txtHNPFinM.Text), 2))) - (Value(Left(Trim(txtHNPDebM.Text), 2)) * 60 + Value(Right(Trim(txtHNPDebM.Text), 2)))) / 60, 2), 0)});
-                          ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
+                               HeuresHNP: If(hok, Round(((Value(Left(Trim(txtHNPFinM.Text), 2)) * 60 + Value(Right(Trim(txtHNPFinM.Text), 2))) - (Value(Left(Trim(txtHNPDebM.Text), 2)) * 60 + Value(Right(Trim(txtHNPDebM.Text), 2)))) / 60, 2), 0)})},
+                              RemoveIf(colH, ID = r_.ID); Collect(colH, r_));
                           Notify("Enregistré", NotificationType.Success);
                           Back())))))
             Fill: =RGBA(118, 121, 196, 1)
@@ -9343,6 +9664,21 @@ Screens:
             RadiusTopRight: =22
             RadiusBottomLeft: =22
             RadiusBottomRight: =22
+      - lblSansHorSM:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({l: drpStatutM.Selected.lib}, l & " : pas d'horaires à saisir." & Char(10) & "La journée compte 0 h travaillée.")
+            X: =28
+            Y: =176
+            Width: =Parent.Width - 56
+            Height: =80
+            Size: =14
+            Color: =RGBA(106, 112, 130, 1)
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Visible: =!(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
   scrMobile:
     Properties:
       Fill: =RGBA(246, 246, 250, 1)
@@ -9355,7 +9691,7 @@ Screens:
             Set(varJour, Weekday(Today(), StartOfWeek.Monday) - 1);
             // magasin reconnu depuis le compte Microsoft (colonne Comptes de la liste Magasins)
             // directeurs régionaux : accès à tous les magasins
-            Set(varDR, Lower(User().Email) in ["dcourtin@caroll.com", "fadoukonou@groupe-beaumanoir.fr"]);
+            Set(varDR, !IsBlank(LookUp('Planning - DR', Lower(Title) = Lower(User().Email))));
             If(!varDR, With({mc: LookUp('Planning - Magasins', (";" & Lower(User().Email) & ";") in (";" & Lower(Substitute(Substitute(Substitute(Coalesce(Comptes, ""), " ", ""), ",", ";"), Char(10), ";")) & ";"))},
                 If(!IsBlank(mc), Set(varMagasin, mc.Title); Set(varVerrou, true); Set(varRecoCompte, true))));
             // sinon : magasin détecté depuis le canal Teams (nom du canal = nom du magasin)
@@ -9363,10 +9699,11 @@ Screens:
                 If(!IsBlank(c) && !StartsWith(c, "{") && !IsBlank(g) && !StartsWith(g, "{"),
                     With({n: Trim(IfError(MicrosoftTeams.GetChannel(g, c).displayName, ""))},
                         If(!IsBlank(n) && n <> "General" && n <> "Général",
+                            If(varDR || !IsBlank(LookUp('Planning - Magasins', Title = n)),
                             If(IsBlank(LookUp('Planning - Magasins', Title = n)),
                                 Patch('Planning - Magasins', Defaults('Planning - Magasins'), {Title: n, Ouvertures: "[[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[,]]"}));
                             Set(varMagasin, n);
-                            Set(varVerrou, true))))));
+                            Set(varVerrou, true)))))));
             If(IsBlank(varMagasin), Set(varMagasin, First(Sort('Planning - Magasins', Title)).Title))
         );
         ClearCollect(colStatuts,
@@ -9378,9 +9715,10 @@ Screens:
             {code: "REU", lib: "Réunion",      coul: RGBA(222, 176, 104, 1), fond: RGBA(222, 176, 104, 0.16), ink: RGBA(160, 114, 64, 1)},
             {code: "FER", lib: "Férié",        coul: RGBA(214, 140, 176, 1), fond: RGBA(214, 140, 176, 0.15), ink: RGBA(170, 96, 130, 1)}
         );
-        ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-        ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-        Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi));
+        Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+            Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)));
+        If(IsEmpty(colZonesCP), ClearCollect(colZonesCP, {M: "Morgan", S: "S36", D: Date(2026, 9, 2), F: Date(2026, 9, 6), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S37", D: Date(2026, 9, 7), F: Date(2026, 9, 13), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S40", D: Date(2026, 10, 1), F: Date(2026, 10, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2026, 10, 12), F: Date(2026, 10, 18), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S43", D: Date(2026, 10, 19), F: Date(2026, 10, 25), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S40", D: Date(2026, 10, 2), F: Date(2026, 10, 4), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S41", D: Date(2026, 10, 5), F: Date(2026, 10, 11), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S49", D: Date(2026, 12, 3), F: Date(2026, 12, 4), Z: "R", Op: "Soirées VIP"}, {M: "Caroll", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 2), Z: "R", Op: "Journée VIP"}, {M: "Caroll", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S23", D: Date(2027, 6, 7), F: Date(2027, 6, 13), Z: "R", Op: "VP haut de fichier"}, {M: "Caroll", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Caroll", S: "S39", D: Date(2027, 9, 27), F: Date(2027, 10, 3), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S40", D: Date(2027, 10, 4), F: Date(2027, 10, 10), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S48", D: Date(2027, 12, 2), F: Date(2027, 12, 3), Z: "R", Op: "Soirée VIP"}, {M: "Caroll", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Caroll", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 2), F: Date(2027, 4, 4), Z: "O", Op: "Morgan Days"}, {M: "Morgan", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S22", D: Date(2027, 5, 31), F: Date(2027, 6, 6), Z: "R", Op: "Ventes Privées"}, {M: "Morgan", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S35", D: Date(2027, 9, 1), F: Date(2027, 9, 5), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S36", D: Date(2027, 9, 6), F: Date(2027, 9, 12), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S39", D: Date(2027, 9, 30), F: Date(2027, 9, 30), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2027, 10, 18), F: Date(2027, 10, 24), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S43", D: Date(2027, 10, 25), F: Date(2027, 10, 31), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Morgan", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}));
         Set(varConfirmAutoM, false)
     Children:
       - cardHeadM:
@@ -9461,7 +9799,7 @@ Screens:
       - lblVerM:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =Parent.Width - 96
             Y: =63
             Width: =72
@@ -9481,12 +9819,27 @@ Screens:
             Default: =varMagasin
             OnChange: |-
               =Set(varMagasin, drpMagM.Selected.Title);
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             DisplayMode: =If(varVerrou, DisplayMode.View, DisplayMode.Edit)
-            Fill: =RGBA(255, 255, 255, 0.8)
-            BorderColor: =RGBA(203, 213, 225, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(199, 202, 232, 1)
+            Color: =RGBA(30, 41, 59, 1)
+            BorderThickness: =1
+            FocusedBorderColor: =RGBA(118, 121, 196, 1)
+            FocusedBorderThickness: =2
+            HoverFill: =RGBA(246, 246, 252, 1)
+            HoverBorderColor: =RGBA(118, 121, 196, 0.8)
+            PressedFill: =RGBA(238, 238, 250, 1)
+            ChevronBackground: =RGBA(255, 255, 255, 1)
+            ChevronFill: =RGBA(118, 121, 196, 1)
+            ChevronHoverBackground: =RGBA(238, 238, 250, 1)
+            ChevronHoverFill: =RGBA(84, 86, 150, 1)
+            SelectionFill: =RGBA(118, 121, 196, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =14
+            FontWeight: =FontWeight.Semibold
       - btnPrecM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -9497,9 +9850,9 @@ Screens:
             Height: =40
             OnSelect: |-
               =Set(varLundi, DateAdd(varLundi, -7));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -9523,9 +9876,9 @@ Screens:
             Height: =40
             OnSelect: |-
               =Set(varLundi, DateAdd(Today(), -(Weekday(Today(), StartOfWeek.Monday) - 1))); Set(varJour, Weekday(Today(), StartOfWeek.Monday) - 1);
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -9549,9 +9902,9 @@ Screens:
             Height: =40
             OnSelect: |-
               =Set(varLundi, DateAdd(varLundi, 7));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -9592,14 +9945,15 @@ Screens:
                   HoverFill: =ColorFade(If(varJour = ThisItem.Value, RGBA(118, 121, 196, 1), RGBA(255, 255, 255, 0.5)), -8%)
                   HoverColor: =If(varJour = ThisItem.Value, RGBA(255, 255, 255, 1), RGBA(44, 48, 66, 1))
                   PressedFill: =ColorFade(If(varJour = ThisItem.Value, RGBA(118, 121, 196, 1), RGBA(255, 255, 255, 0.5)), -15%)
-                  BorderThickness: =1
+                  BorderThickness: =If(IsBlank(First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, ThisItem.Value), F >= DateAdd(varLundi, ThisItem.Value)), "Z", SortOrder.Descending))), 1, 3)
                   Size: =11
                   FontWeight: =FontWeight.Semibold
                   RadiusTopLeft: =14
                   RadiusTopRight: =14
                   RadiusBottomLeft: =14
                   RadiusBottomRight: =14
-                  BorderColor: =RGBA(255, 255, 255, 0.7)
+                  BorderColor: |-
+                    =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, ThisItem.Value), F >= DateAdd(varLundi, ThisItem.Value)), "Z", SortOrder.Descending))}, If(IsBlank(z), RGBA(255, 255, 255, 0.7), z.Z = "R", RGBA(196, 102, 102, 1), RGBA(190, 144, 76, 1)))
                   PaddingLeft: =0
                   PaddingRight: =0
       - cardResumeM:
@@ -9621,6 +9975,21 @@ Screens:
             RadiusTopRight: =18
             RadiusBottomLeft: =18
             RadiusBottomRight: =18
+      - lblZoneM:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJour), F >= DateAdd(varLundi, varJour)), "Z", SortOrder.Descending))}, If(IsBlank(z), "✓ CP autorisés", z.Z = "R", "⛔ CP interdits", "⚠ CP à valider DR"))
+            X: =Parent.Width - 170
+            Y: =256
+            Width: =150
+            Height: =26
+            Size: =10
+            Color: |-
+              =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJour), F >= DateAdd(varLundi, varJour)), "Z", SortOrder.Descending))}, If(IsBlank(z), RGBA(84, 148, 122, 1), z.Z = "R", RGBA(170, 88, 88, 1), RGBA(160, 114, 64, 1)))
+            VerticalAlign: =VerticalAlign.Middle
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Right
       - lblResumeM:
           Control: Label@2.5.1
           Properties:
@@ -9779,13 +10148,13 @@ Screens:
             - lblCumulM:
                 Control: Label@2.5.1
                 Properties:
-                  Text: ="Sem. " & Round(Sum(Filter(colH, CollabID = ThisItem.ID), Heures), 2) & " / " & ThisItem.Contrat & " h"
+                  Text: ="Sem. " & Round(Sum(Filter(colH, CollabID = ThisItem.ID), Heures), 2) & If(Coalesce(ThisItem.Contrat, 0) = 0, " h · contrat à renseigner", " / " & ThisItem.Contrat & " h")
                   X: =Parent.TemplateWidth - 214
                   Y: =94
                   Width: =200
                   Height: =20
                   Size: =10
-                  Color: =If(Abs(Sum(Filter(colH, CollabID = ThisItem.ID), Heures) - ThisItem.Contrat) < 0.01, RGBA(84, 148, 122, 1), Sum(Filter(colH, CollabID = ThisItem.ID), Heures) > ThisItem.Contrat, RGBA(196, 102, 102, 1), RGBA(190, 144, 76, 1))
+                  Color: =If(Coalesce(ThisItem.Contrat, 0) = 0, RGBA(106, 112, 130, 1), Abs(Sum(Filter(colH, CollabID = ThisItem.ID), Heures) - ThisItem.Contrat) < 0.01, RGBA(84, 148, 122, 1), Sum(Filter(colH, CollabID = ThisItem.ID), Heures) > ThisItem.Contrat, RGBA(196, 102, 102, 1), RGBA(190, 144, 76, 1))
                   VerticalAlign: =VerticalAlign.Middle
                   Align: =Align.Right
                   OnSelect: =Select(btnCarteM)
@@ -9814,7 +10183,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
-                  X: =14 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * (Parent.TemplateWidth - 28) / 780
+                  X: =Max(0, 14 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * (Parent.TemplateWidth - 28) / 780)
                   Y: =64
                   Width: =Max(0, (If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))), (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2)))) - (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2)))) * (Parent.TemplateWidth - 28) / 780)
                   Height: =28
@@ -9836,7 +10205,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: =""
-                  X: =14 + ((Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) - 480) * (Parent.TemplateWidth - 28) / 780
+                  X: =Max(0, 14 + ((Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) - 480) * (Parent.TemplateWidth - 28) / 780)
                   Y: =64
                   Width: =Max(0, ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2)))) * (Parent.TemplateWidth - 28) / 780)
                   Height: =28
@@ -10097,7 +10466,7 @@ Screens:
                             Patch('Planning - Horaires', Defaults('Planning - Horaires'), {
                               Title: varMagasin & "|" & Text(varLundi, "yyyy-mm-dd") & "|" & e.ID & "|" & d.Value,
                               Magasin: varMagasin, Lundi: varLundi, Jour: d.Value, CollabID: e.ID, Statut: "R",
-                              Debut: "", PauseDebut: "", PauseFin: "", Fin: "", Note: "Auto", Heures: Coalesce(oh.HeuresHNP, 0),
+                              Debut: "", PauseDebut: "", PauseFin: "", Fin: "", Note: "", Heures: Coalesce(oh.HeuresHNP, 0),
                               HNPDebut: oh.HNPDebut, HNPFin: oh.HNPFin, HNPMotif: oh.HNPMotif, HeuresHNP: oh.HeuresHNP}),
                             With({o: (Value(Left(r.Ouv, 2)) * 60 + Value(Right(r.Ouv, 2))), c: (Value(Left(r.Fer, 2)) * 60 + Value(Right(r.Fer, 2))), h: Max(3, Min(10, Round(e.Contrat * r.W / sw * 4, 0) / 4))},
                             With({pd: If(h > 6, 60, 0)},
@@ -10108,7 +10477,7 @@ Screens:
                                 Title: varMagasin & "|" & Text(varLundi, "yyyy-mm-dd") & "|" & e.ID & "|" & d.Value,
                                 Magasin: varMagasin, Lundi: varLundi, Jour: d.Value, CollabID: e.ID, Statut: "T",
                                 Debut: Text(Time(Int((st) / 60), Mod(st, 60), 0), "hh:mm"), PauseDebut: If(pd > 0, Text(Time(Int((ps) / 60), Mod(ps, 60), 0), "hh:mm"), ""), PauseFin: If(pd > 0, Text(Time(Int((ps + 60) / 60), Mod(ps + 60, 60), 0), "hh:mm"), ""),
-                                Fin: Text(Time(Int((st + sp) / 60), Mod(st + sp, 60), 0), "hh:mm"), Note: "Auto", Heures: Round((sp - pd) / 60 + Coalesce(oh.HeuresHNP, 0), 2),
+                                Fin: Text(Time(Int((st + sp) / 60), Mod(st + sp, 60), 0), "hh:mm"), Note: "", Heures: Round((sp - pd) / 60 + Coalesce(oh.HeuresHNP, 0), 2),
                                 HNPDebut: oh.HNPDebut, HNPFin: oh.HNPFin, HNPMotif: oh.HNPMotif, HeuresHNP: oh.HeuresHNP}))))))))))))))))));
                   ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
                   Set(varConfirmAutoM, false);
@@ -10162,7 +10531,7 @@ Screens:
             Set(varJour, Weekday(Today(), StartOfWeek.Monday) - 1);
             // magasin reconnu depuis le compte Microsoft (colonne Comptes de la liste Magasins)
             // directeurs régionaux : accès à tous les magasins
-            Set(varDR, Lower(User().Email) in ["dcourtin@caroll.com", "fadoukonou@groupe-beaumanoir.fr"]);
+            Set(varDR, !IsBlank(LookUp('Planning - DR', Lower(Title) = Lower(User().Email))));
             If(!varDR, With({mc: LookUp('Planning - Magasins', (";" & Lower(User().Email) & ";") in (";" & Lower(Substitute(Substitute(Substitute(Coalesce(Comptes, ""), " ", ""), ",", ";"), Char(10), ";")) & ";"))},
                 If(!IsBlank(mc), Set(varMagasin, mc.Title); Set(varVerrou, true); Set(varRecoCompte, true))));
             // sinon : magasin détecté depuis le canal Teams (nom du canal = nom du magasin)
@@ -10170,10 +10539,11 @@ Screens:
                 If(!IsBlank(c) && !StartsWith(c, "{") && !IsBlank(g) && !StartsWith(g, "{"),
                     With({n: Trim(IfError(MicrosoftTeams.GetChannel(g, c).displayName, ""))},
                         If(!IsBlank(n) && n <> "General" && n <> "Général",
+                            If(varDR || !IsBlank(LookUp('Planning - Magasins', Title = n)),
                             If(IsBlank(LookUp('Planning - Magasins', Title = n)),
                                 Patch('Planning - Magasins', Defaults('Planning - Magasins'), {Title: n, Ouvertures: "[[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[,]]"}));
                             Set(varMagasin, n);
-                            Set(varVerrou, true))))));
+                            Set(varVerrou, true)))))));
             If(IsBlank(varMagasin), Set(varMagasin, First(Sort('Planning - Magasins', Title)).Title))
         );
         ClearCollect(colStatuts,
@@ -10185,9 +10555,10 @@ Screens:
             {code: "REU", lib: "Réunion",      coul: RGBA(222, 176, 104, 1), fond: RGBA(222, 176, 104, 0.16), ink: RGBA(160, 114, 64, 1)},
             {code: "FER", lib: "Férié",        coul: RGBA(214, 140, 176, 1), fond: RGBA(214, 140, 176, 0.15), ink: RGBA(170, 96, 130, 1)}
         );
-        ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-        ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-        Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+        Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+            Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)));
+        If(IsEmpty(colZonesCP), ClearCollect(colZonesCP, {M: "Morgan", S: "S36", D: Date(2026, 9, 2), F: Date(2026, 9, 6), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S37", D: Date(2026, 9, 7), F: Date(2026, 9, 13), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S40", D: Date(2026, 10, 1), F: Date(2026, 10, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2026, 10, 12), F: Date(2026, 10, 18), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S43", D: Date(2026, 10, 19), F: Date(2026, 10, 25), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S40", D: Date(2026, 10, 2), F: Date(2026, 10, 4), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S41", D: Date(2026, 10, 5), F: Date(2026, 10, 11), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S49", D: Date(2026, 12, 3), F: Date(2026, 12, 4), Z: "R", Op: "Soirées VIP"}, {M: "Caroll", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 2), Z: "R", Op: "Journée VIP"}, {M: "Caroll", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S23", D: Date(2027, 6, 7), F: Date(2027, 6, 13), Z: "R", Op: "VP haut de fichier"}, {M: "Caroll", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Caroll", S: "S39", D: Date(2027, 9, 27), F: Date(2027, 10, 3), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S40", D: Date(2027, 10, 4), F: Date(2027, 10, 10), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S48", D: Date(2027, 12, 2), F: Date(2027, 12, 3), Z: "R", Op: "Soirée VIP"}, {M: "Caroll", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Caroll", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 2), F: Date(2027, 4, 4), Z: "O", Op: "Morgan Days"}, {M: "Morgan", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S22", D: Date(2027, 5, 31), F: Date(2027, 6, 6), Z: "R", Op: "Ventes Privées"}, {M: "Morgan", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S35", D: Date(2027, 9, 1), F: Date(2027, 9, 5), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S36", D: Date(2027, 9, 6), F: Date(2027, 9, 12), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S39", D: Date(2027, 9, 30), F: Date(2027, 9, 30), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2027, 10, 18), F: Date(2027, 10, 24), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S43", D: Date(2027, 10, 25), F: Date(2027, 10, 31), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Morgan", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}))
     Children:
       - cardHeadWM:
           Control: Classic/Button@2.2.0
@@ -10230,9 +10601,9 @@ Screens:
             Height: =40
             OnSelect: |-
               =Set(varLundi, DateAdd(varLundi, -7));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -10269,9 +10640,9 @@ Screens:
             Height: =40
             OnSelect: |-
               =Set(varLundi, DateAdd(varLundi, 7));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -10322,7 +10693,8 @@ Screens:
             - lblJourWM:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =Proper(Text(DateAdd(varLundi, ThisItem.Value), "dddd dd/mm", "fr-FR"))
+                  Text: |-
+                    =Proper(Text(DateAdd(varLundi, ThisItem.Value), "dddd dd/mm", "fr-FR")) & With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, ThisItem.Value), F >= DateAdd(varLundi, ThisItem.Value)), "Z", SortOrder.Descending))}, If(IsBlank(z), "", If(z.Z = "R", "  ⛔ CP", "  ⚠ CP")))
                   X: =16
                   Y: =10
                   Width: =Parent.TemplateWidth - 150
@@ -10515,7 +10887,7 @@ Screens:
             Set(varJour, Weekday(Today(), StartOfWeek.Monday) - 1);
             // magasin reconnu depuis le compte Microsoft (colonne Comptes de la liste Magasins)
             // directeurs régionaux : accès à tous les magasins
-            Set(varDR, Lower(User().Email) in ["dcourtin@caroll.com", "fadoukonou@groupe-beaumanoir.fr"]);
+            Set(varDR, !IsBlank(LookUp('Planning - DR', Lower(Title) = Lower(User().Email))));
             If(!varDR, With({mc: LookUp('Planning - Magasins', (";" & Lower(User().Email) & ";") in (";" & Lower(Substitute(Substitute(Substitute(Coalesce(Comptes, ""), " ", ""), ",", ";"), Char(10), ";")) & ";"))},
                 If(!IsBlank(mc), Set(varMagasin, mc.Title); Set(varVerrou, true); Set(varRecoCompte, true))));
             // sinon : magasin détecté depuis le canal Teams (nom du canal = nom du magasin)
@@ -10523,10 +10895,11 @@ Screens:
                 If(!IsBlank(c) && !StartsWith(c, "{") && !IsBlank(g) && !StartsWith(g, "{"),
                     With({n: Trim(IfError(MicrosoftTeams.GetChannel(g, c).displayName, ""))},
                         If(!IsBlank(n) && n <> "General" && n <> "Général",
+                            If(varDR || !IsBlank(LookUp('Planning - Magasins', Title = n)),
                             If(IsBlank(LookUp('Planning - Magasins', Title = n)),
                                 Patch('Planning - Magasins', Defaults('Planning - Magasins'), {Title: n, Ouvertures: "[[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[,]]"}));
                             Set(varMagasin, n);
-                            Set(varVerrou, true))))));
+                            Set(varVerrou, true)))))));
             If(IsBlank(varMagasin), Set(varMagasin, First(Sort('Planning - Magasins', Title)).Title))
         );
         ClearCollect(colStatuts,
@@ -10538,9 +10911,10 @@ Screens:
             {code: "REU", lib: "Réunion",      coul: RGBA(222, 176, 104, 1), fond: RGBA(222, 176, 104, 0.16), ink: RGBA(160, 114, 64, 1)},
             {code: "FER", lib: "Férié",        coul: RGBA(214, 140, 176, 1), fond: RGBA(214, 140, 176, 0.15), ink: RGBA(170, 96, 130, 1)}
         );
-        ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-        ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-        Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi));
+        Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+            Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)));
+        If(IsEmpty(colZonesCP), ClearCollect(colZonesCP, {M: "Morgan", S: "S36", D: Date(2026, 9, 2), F: Date(2026, 9, 6), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S37", D: Date(2026, 9, 7), F: Date(2026, 9, 13), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S40", D: Date(2026, 10, 1), F: Date(2026, 10, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2026, 10, 12), F: Date(2026, 10, 18), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S43", D: Date(2026, 10, 19), F: Date(2026, 10, 25), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S40", D: Date(2026, 10, 2), F: Date(2026, 10, 4), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S41", D: Date(2026, 10, 5), F: Date(2026, 10, 11), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S49", D: Date(2026, 12, 3), F: Date(2026, 12, 4), Z: "R", Op: "Soirées VIP"}, {M: "Caroll", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 2), Z: "R", Op: "Journée VIP"}, {M: "Caroll", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S23", D: Date(2027, 6, 7), F: Date(2027, 6, 13), Z: "R", Op: "VP haut de fichier"}, {M: "Caroll", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Caroll", S: "S39", D: Date(2027, 9, 27), F: Date(2027, 10, 3), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S40", D: Date(2027, 10, 4), F: Date(2027, 10, 10), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S48", D: Date(2027, 12, 2), F: Date(2027, 12, 3), Z: "R", Op: "Soirée VIP"}, {M: "Caroll", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Caroll", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 2), F: Date(2027, 4, 4), Z: "O", Op: "Morgan Days"}, {M: "Morgan", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S22", D: Date(2027, 5, 31), F: Date(2027, 6, 6), Z: "R", Op: "Ventes Privées"}, {M: "Morgan", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S35", D: Date(2027, 9, 1), F: Date(2027, 9, 5), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S36", D: Date(2027, 9, 6), F: Date(2027, 9, 12), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S39", D: Date(2027, 9, 30), F: Date(2027, 9, 30), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2027, 10, 18), F: Date(2027, 10, 24), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S43", D: Date(2027, 10, 25), F: Date(2027, 10, 31), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Morgan", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}));
         Set(varFormEM, false)
     Children:
       - cardHeadEM:
@@ -10599,7 +10973,7 @@ Screens:
       - lblVerEM:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =Parent.Width - 96
             Y: =63
             Width: =72
@@ -11025,9 +11399,23 @@ Screens:
             Size: =12
             Items: =["CDI", "CDD", "Intérim", "Apprentissage", "Étudiant"]
             Default: =Coalesce(varEditEM.TypeContrat, "CDI")
-            Fill: =RGBA(255, 255, 255, 0.8)
-            BorderColor: =RGBA(203, 213, 225, 1)
-            ChevronBackground: =RGBA(118, 121, 196, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(199, 202, 232, 1)
+            ChevronBackground: =RGBA(255, 255, 255, 1)
+            Color: =RGBA(30, 41, 59, 1)
+            BorderThickness: =1
+            FocusedBorderColor: =RGBA(118, 121, 196, 1)
+            FocusedBorderThickness: =2
+            HoverFill: =RGBA(246, 246, 252, 1)
+            HoverBorderColor: =RGBA(118, 121, 196, 0.8)
+            PressedFill: =RGBA(238, 238, 250, 1)
+            ChevronFill: =RGBA(118, 121, 196, 1)
+            ChevronHoverBackground: =RGBA(238, 238, 250, 1)
+            ChevronHoverFill: =RGBA(84, 86, 150, 1)
+            SelectionFill: =RGBA(118, 121, 196, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =14
+            FontWeight: =FontWeight.Semibold
       - lblDebLEM:
           Control: Label@2.5.1
           Properties:
@@ -11113,9 +11501,23 @@ Screens:
             Size: =12
             Items: =["Aucun", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche", "Jours fixes"]
             Default: =If(IsBlank(varEditEM), "Aucun", !IsBlank(varEditEM.JoursTravail), "Jours fixes", IsBlank(varEditEM.JourRepos), "Aucun", Index(["Aucun", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche", "Jours fixes"], varEditEM.JourRepos + 2).Value)
-            Fill: =RGBA(255, 255, 255, 0.8)
-            BorderColor: =RGBA(203, 213, 225, 1)
-            ChevronBackground: =RGBA(118, 121, 196, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(199, 202, 232, 1)
+            ChevronBackground: =RGBA(255, 255, 255, 1)
+            Color: =RGBA(30, 41, 59, 1)
+            BorderThickness: =1
+            FocusedBorderColor: =RGBA(118, 121, 196, 1)
+            FocusedBorderThickness: =2
+            HoverFill: =RGBA(246, 246, 252, 1)
+            HoverBorderColor: =RGBA(118, 121, 196, 0.8)
+            PressedFill: =RGBA(238, 238, 250, 1)
+            ChevronFill: =RGBA(118, 121, 196, 1)
+            ChevronHoverBackground: =RGBA(238, 238, 250, 1)
+            ChevronHoverFill: =RGBA(84, 86, 150, 1)
+            SelectionFill: =RGBA(118, 121, 196, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =14
+            FontWeight: =FontWeight.Semibold
       - galJTEMw:
           Control: Gallery@2.15.0
           Variant: Horizontal
@@ -11210,7 +11612,7 @@ Screens:
             Set(varJour, Weekday(Today(), StartOfWeek.Monday) - 1);
             // magasin reconnu depuis le compte Microsoft (colonne Comptes de la liste Magasins)
             // directeurs régionaux : accès à tous les magasins
-            Set(varDR, Lower(User().Email) in ["dcourtin@caroll.com", "fadoukonou@groupe-beaumanoir.fr"]);
+            Set(varDR, !IsBlank(LookUp('Planning - DR', Lower(Title) = Lower(User().Email))));
             If(!varDR, With({mc: LookUp('Planning - Magasins', (";" & Lower(User().Email) & ";") in (";" & Lower(Substitute(Substitute(Substitute(Coalesce(Comptes, ""), " ", ""), ",", ";"), Char(10), ";")) & ";"))},
                 If(!IsBlank(mc), Set(varMagasin, mc.Title); Set(varVerrou, true); Set(varRecoCompte, true))));
             // sinon : magasin détecté depuis le canal Teams (nom du canal = nom du magasin)
@@ -11218,10 +11620,11 @@ Screens:
                 If(!IsBlank(c) && !StartsWith(c, "{") && !IsBlank(g) && !StartsWith(g, "{"),
                     With({n: Trim(IfError(MicrosoftTeams.GetChannel(g, c).displayName, ""))},
                         If(!IsBlank(n) && n <> "General" && n <> "Général",
+                            If(varDR || !IsBlank(LookUp('Planning - Magasins', Title = n)),
                             If(IsBlank(LookUp('Planning - Magasins', Title = n)),
                                 Patch('Planning - Magasins', Defaults('Planning - Magasins'), {Title: n, Ouvertures: "[[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[,]]"}));
                             Set(varMagasin, n);
-                            Set(varVerrou, true))))));
+                            Set(varVerrou, true)))))));
             If(IsBlank(varMagasin), Set(varMagasin, First(Sort('Planning - Magasins', Title)).Title))
         );
         ClearCollect(colStatuts,
@@ -11233,9 +11636,10 @@ Screens:
             {code: "REU", lib: "Réunion",      coul: RGBA(222, 176, 104, 1), fond: RGBA(222, 176, 104, 0.16), ink: RGBA(160, 114, 64, 1)},
             {code: "FER", lib: "Férié",        coul: RGBA(214, 140, 176, 1), fond: RGBA(214, 140, 176, 0.15), ink: RGBA(170, 96, 130, 1)}
         );
-        ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-        ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-        Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+        Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+            Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)));
+        If(IsEmpty(colZonesCP), ClearCollect(colZonesCP, {M: "Morgan", S: "S36", D: Date(2026, 9, 2), F: Date(2026, 9, 6), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S37", D: Date(2026, 9, 7), F: Date(2026, 9, 13), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S40", D: Date(2026, 10, 1), F: Date(2026, 10, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2026, 10, 12), F: Date(2026, 10, 18), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S43", D: Date(2026, 10, 19), F: Date(2026, 10, 25), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S40", D: Date(2026, 10, 2), F: Date(2026, 10, 4), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S41", D: Date(2026, 10, 5), F: Date(2026, 10, 11), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S49", D: Date(2026, 12, 3), F: Date(2026, 12, 4), Z: "R", Op: "Soirées VIP"}, {M: "Caroll", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 2), Z: "R", Op: "Journée VIP"}, {M: "Caroll", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S23", D: Date(2027, 6, 7), F: Date(2027, 6, 13), Z: "R", Op: "VP haut de fichier"}, {M: "Caroll", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Caroll", S: "S39", D: Date(2027, 9, 27), F: Date(2027, 10, 3), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S40", D: Date(2027, 10, 4), F: Date(2027, 10, 10), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S48", D: Date(2027, 12, 2), F: Date(2027, 12, 3), Z: "R", Op: "Soirée VIP"}, {M: "Caroll", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Caroll", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 2), F: Date(2027, 4, 4), Z: "O", Op: "Morgan Days"}, {M: "Morgan", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S22", D: Date(2027, 5, 31), F: Date(2027, 6, 6), Z: "R", Op: "Ventes Privées"}, {M: "Morgan", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S35", D: Date(2027, 9, 1), F: Date(2027, 9, 5), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S36", D: Date(2027, 9, 6), F: Date(2027, 9, 12), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S39", D: Date(2027, 9, 30), F: Date(2027, 9, 30), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2027, 10, 18), F: Date(2027, 10, 24), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S43", D: Date(2027, 10, 25), F: Date(2027, 10, 31), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Morgan", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}))
     Children:
       - cardHeadCM:
           Control: Classic/Button@2.2.0
@@ -11293,7 +11697,7 @@ Screens:
       - lblVerCM:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =Parent.Width - 96
             Y: =63
             Width: =72
@@ -11312,9 +11716,9 @@ Screens:
             Height: =40
             OnSelect: |-
               =Set(varLundi, DateAdd(varLundi, -7));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -11351,9 +11755,9 @@ Screens:
             Height: =40
             OnSelect: |-
               =Set(varLundi, DateAdd(varLundi, 7));
-              ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-              ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-              Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi))
+              Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+                  ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+                  Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)))
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
             HoverFill: =RGBA(118, 121, 196, 0.12)
@@ -11702,7 +12106,7 @@ Screens:
             Set(varJour, Weekday(Today(), StartOfWeek.Monday) - 1);
             // magasin reconnu depuis le compte Microsoft (colonne Comptes de la liste Magasins)
             // directeurs régionaux : accès à tous les magasins
-            Set(varDR, Lower(User().Email) in ["dcourtin@caroll.com", "fadoukonou@groupe-beaumanoir.fr"]);
+            Set(varDR, !IsBlank(LookUp('Planning - DR', Lower(Title) = Lower(User().Email))));
             If(!varDR, With({mc: LookUp('Planning - Magasins', (";" & Lower(User().Email) & ";") in (";" & Lower(Substitute(Substitute(Substitute(Coalesce(Comptes, ""), " ", ""), ",", ";"), Char(10), ";")) & ";"))},
                 If(!IsBlank(mc), Set(varMagasin, mc.Title); Set(varVerrou, true); Set(varRecoCompte, true))));
             // sinon : magasin détecté depuis le canal Teams (nom du canal = nom du magasin)
@@ -11710,10 +12114,11 @@ Screens:
                 If(!IsBlank(c) && !StartsWith(c, "{") && !IsBlank(g) && !StartsWith(g, "{"),
                     With({n: Trim(IfError(MicrosoftTeams.GetChannel(g, c).displayName, ""))},
                         If(!IsBlank(n) && n <> "General" && n <> "Général",
+                            If(varDR || !IsBlank(LookUp('Planning - Magasins', Title = n)),
                             If(IsBlank(LookUp('Planning - Magasins', Title = n)),
                                 Patch('Planning - Magasins', Defaults('Planning - Magasins'), {Title: n, Ouvertures: "[[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[""10:00"",""19:00""],[,]]"}));
                             Set(varMagasin, n);
-                            Set(varVerrou, true))))));
+                            Set(varVerrou, true)))))));
             If(IsBlank(varMagasin), Set(varMagasin, First(Sort('Planning - Magasins', Title)).Title))
         );
         ClearCollect(colStatuts,
@@ -11725,9 +12130,10 @@ Screens:
             {code: "REU", lib: "Réunion",      coul: RGBA(222, 176, 104, 1), fond: RGBA(222, 176, 104, 0.16), ink: RGBA(160, 114, 64, 1)},
             {code: "FER", lib: "Férié",        coul: RGBA(214, 140, 176, 1), fond: RGBA(214, 140, 176, 0.15), ink: RGBA(170, 96, 130, 1)}
         );
-        ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin));
-        ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
-        Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi));
+        Concurrent(ClearCollect(colEquipe, Filter('Planning - Equipe', Magasin = varMagasin)),
+            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi)),
+            Set(varSem, LookUp('Planning - Semaines', Magasin = varMagasin && Lundi = varLundi)));
+        If(IsEmpty(colZonesCP), ClearCollect(colZonesCP, {M: "Morgan", S: "S36", D: Date(2026, 9, 2), F: Date(2026, 9, 6), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S37", D: Date(2026, 9, 7), F: Date(2026, 9, 13), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S40", D: Date(2026, 10, 1), F: Date(2026, 10, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2026, 10, 12), F: Date(2026, 10, 18), Z: "R", Op: "Morgan Mania"}, {M: "Morgan", S: "S43", D: Date(2026, 10, 19), F: Date(2026, 10, 25), Z: "O", Op: "Morgan Mania"}, {M: "Morgan", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S40", D: Date(2026, 10, 2), F: Date(2026, 10, 4), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S41", D: Date(2026, 10, 5), F: Date(2026, 10, 11), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S48", D: Date(2026, 11, 23), F: Date(2026, 11, 29), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S49", D: Date(2026, 12, 3), F: Date(2026, 12, 4), Z: "R", Op: "Soirées VIP"}, {M: "Caroll", S: "S51-52", D: Date(2026, 12, 14), F: Date(2026, 12, 24), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S1-2", D: Date(2027, 1, 4), F: Date(2027, 1, 17), Z: "R", Op: "Soldes d'hiver"}, {M: "Caroll", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 2), Z: "R", Op: "Journée VIP"}, {M: "Caroll", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S23", D: Date(2027, 6, 7), F: Date(2027, 6, 13), Z: "R", Op: "VP haut de fichier"}, {M: "Caroll", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Caroll", S: "S39", D: Date(2027, 9, 27), F: Date(2027, 10, 3), Z: "R", Op: "Caroll Days"}, {M: "Caroll", S: "S40", D: Date(2027, 10, 4), F: Date(2027, 10, 10), Z: "O", Op: "Caroll Days"}, {M: "Caroll", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Caroll", S: "S48", D: Date(2027, 12, 2), F: Date(2027, 12, 3), Z: "R", Op: "Soirée VIP"}, {M: "Caroll", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Offres Privées / Noël"}, {M: "Caroll", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Caroll", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Caroll", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S10", D: Date(2027, 3, 8), F: Date(2027, 3, 14), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S11", D: Date(2027, 3, 15), F: Date(2027, 3, 21), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 1), F: Date(2027, 4, 1), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S13", D: Date(2027, 4, 2), F: Date(2027, 4, 4), Z: "O", Op: "Morgan Days"}, {M: "Morgan", S: "S16", D: Date(2027, 4, 19), F: Date(2027, 4, 25), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S17", D: Date(2027, 4, 26), F: Date(2027, 5, 2), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S22", D: Date(2027, 5, 31), F: Date(2027, 6, 6), Z: "R", Op: "Ventes Privées"}, {M: "Morgan", S: "S25-26", D: Date(2027, 6, 21), F: Date(2027, 7, 4), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S27", D: Date(2027, 7, 5), F: Date(2027, 7, 11), Z: "O", Op: "Soldes"}, {M: "Morgan", S: "S35", D: Date(2027, 9, 1), F: Date(2027, 9, 5), Z: "R", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S36", D: Date(2027, 9, 6), F: Date(2027, 9, 12), Z: "O", Op: "Morgan Mania 1"}, {M: "Morgan", S: "S39", D: Date(2027, 9, 30), F: Date(2027, 9, 30), Z: "R", Op: "Soirée VIP"}, {M: "Morgan", S: "S42", D: Date(2027, 10, 18), F: Date(2027, 10, 24), Z: "R", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S43", D: Date(2027, 10, 25), F: Date(2027, 10, 31), Z: "O", Op: "Morgan Mania 2"}, {M: "Morgan", S: "S47", D: Date(2027, 11, 22), F: Date(2027, 11, 28), Z: "R", Op: "Black Friday"}, {M: "Morgan", S: "S49-50", D: Date(2027, 12, 11), F: Date(2027, 12, 19), Z: "R", Op: "Ventes Privées / Noël"}, {M: "Morgan", S: "S51", D: Date(2027, 12, 20), F: Date(2027, 12, 24), Z: "O", Op: "Activité de Noël"}, {M: "Morgan", S: "S2", D: Date(2028, 1, 10), F: Date(2028, 1, 16), Z: "R", Op: "Soldes"}, {M: "Morgan", S: "S3", D: Date(2028, 1, 17), F: Date(2028, 1, 23), Z: "O", Op: "Soldes"}));
         If(IsBlank(varMois), Set(varMois, Date(Year(varLundi), Month(varLundi), 1)));
         ClearCollect(colMois, Filter('Planning - Horaires', Magasin = varMagasin, CollabID = LookUp(colEquipe, Title = drpCollabKM.Selected.Title).ID, Lundi >= DateAdd(varMois, -7), Lundi <= DateAdd(varMois, 42)))
     Children:
@@ -11787,7 +12193,7 @@ Screens:
       - lblVerKM:
           Control: Label@2.5.1
           Properties:
-            Text: ="v1.0.1"
+            Text: ="v1.1.0"
             X: =Parent.Width - 96
             Y: =63
             Width: =72
@@ -11806,9 +12212,23 @@ Screens:
             Size: =13
             Items: =SortByColumns(colEquipe, "Ordre").Title
             OnChange: =ClearCollect(colMois, Filter('Planning - Horaires', Magasin = varMagasin, CollabID = LookUp(colEquipe, Title = drpCollabKM.Selected.Title).ID, Lundi >= DateAdd(varMois, -7), Lundi <= DateAdd(varMois, 42)))
-            Fill: =RGBA(255, 255, 255, 0.8)
-            BorderColor: =RGBA(203, 213, 225, 1)
-            ChevronBackground: =RGBA(118, 121, 196, 1)
+            Fill: =RGBA(255, 255, 255, 1)
+            BorderColor: =RGBA(199, 202, 232, 1)
+            ChevronBackground: =RGBA(255, 255, 255, 1)
+            Color: =RGBA(30, 41, 59, 1)
+            BorderThickness: =1
+            FocusedBorderColor: =RGBA(118, 121, 196, 1)
+            FocusedBorderThickness: =2
+            HoverFill: =RGBA(246, 246, 252, 1)
+            HoverBorderColor: =RGBA(118, 121, 196, 0.8)
+            PressedFill: =RGBA(238, 238, 250, 1)
+            ChevronFill: =RGBA(118, 121, 196, 1)
+            ChevronHoverBackground: =RGBA(238, 238, 250, 1)
+            ChevronHoverFill: =RGBA(84, 86, 150, 1)
+            SelectionFill: =RGBA(118, 121, 196, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            PaddingLeft: =14
+            FontWeight: =FontWeight.Semibold
       - btnMoisPrecKM:
           Control: Classic/Button@2.2.0
           Properties:
@@ -12136,3 +12556,4 @@ Screens:
             PaddingBottom: =0
             PaddingLeft: =0
             PaddingRight: =0
+
