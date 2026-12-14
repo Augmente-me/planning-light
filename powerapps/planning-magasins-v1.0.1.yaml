@@ -5800,7 +5800,8 @@ Screens:
             - lblEvoCA:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =If(Value(txtN1CA.Text) > 0, Text(Value(txtObjCA.Text) / Value(txtN1CA.Text) - 1, "+0%;-0%"), "—")
+                  Text: |-
+                    =If(Value(txtN1CA.Text) > 0, With({e: Value(txtObjCA.Text) / Value(txtN1CA.Text) - 1}, If(e > 0, "+", "") & Text(e, "0%")), "—")
                   X: =(1130) * fS
                   Y: =(6) * fS
                   Width: =(160) * fS
@@ -11414,7 +11415,7 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
-                    =With({h: Sum(Filter(colH, Jour = ThisItem.J), Heures), hp: Sum(Filter(colH, Jour = ThisItem.J), Heures) - Sum(Filter(colH, Jour = ThisItem.J), Coalesce(HeuresHNP, 0))}, Round(h, 2) & " h" & If(hp > 0, "  ·  " & Text(Value(txtObjCAM.Text) / hp, "#,##0") & " €/h", "") & If(Value(txtN1CAM.Text) > 0, "  ·  vs N-1 " & Text(Value(txtObjCAM.Text) / Value(txtN1CAM.Text) - 1, "+0%;-0%"), ""))
+                    =With({h: Sum(Filter(colH, Jour = ThisItem.J), Heures), hp: Sum(Filter(colH, Jour = ThisItem.J), Heures) - Sum(Filter(colH, Jour = ThisItem.J), Coalesce(HeuresHNP, 0))}, Round(h, 2) & " h" & If(hp > 0, "  ·  " & Text(Value(txtObjCAM.Text) / hp, "#,##0") & " €/h", "") & If(Value(txtN1CAM.Text) > 0, "  ·  vs N-1 " & With({e: Value(txtObjCAM.Text) / Value(txtN1CAM.Text) - 1}, If(e > 0, "+", "") & Text(e, "0%")), ""))
                   X: =12
                   Y: =46
                   Width: =Parent.TemplateWidth - 24

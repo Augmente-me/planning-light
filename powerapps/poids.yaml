@@ -2160,7 +2160,8 @@ Screens:
             - lblEvoCA:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =If(Value(txtN1CA.Text) > 0, Text(Value(txtObjCA.Text) / Value(txtN1CA.Text) - 1, "+0%;-0%"), "—")
+                  Text: |-
+                    =If(Value(txtN1CA.Text) > 0, With({e: Value(txtObjCA.Text) / Value(txtN1CA.Text) - 1}, If(e > 0, "+", "") & Text(e, "0%")), "—")
                   X: =(1130) * fS
                   Y: =(6) * fS
                   Width: =(160) * fS
