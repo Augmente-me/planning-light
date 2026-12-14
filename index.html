@@ -290,6 +290,13 @@ h1{margin:2px 0 0;font-size:22px;font-weight:700;letter-spacing:-.02em}
 .day .n{font-size:17px;font-weight:700;margin:1px 0}
 .day .h{font-size:11px;color:var(--mut)}
 .day.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.zcp{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;line-height:1.3;vertical-align:middle}
+.zcp.zr{background:#fee2e2;color:#b91c1c}.zcp.zo{background:#ffedd5;color:#b45309}
+.day.zr{box-shadow:inset 0 -3px 0 #ef4444}.day.zo{box-shadow:inset 0 -3px 0 #f59e0b}
+th.zr{background:#fee2e2!important;color:#b91c1c}th.zo{background:#ffedd5!important;color:#b45309}
+.zbar{margin:8px 0 2px;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:600}.zbar.zr{background:#fee2e2;color:#b91c1c}.zbar.zo{background:#ffedd5;color:#b45309}.zbar.ok{background:#dcfce7;color:#15803d}
+.pza{position:absolute;top:50%;transform:translateY(-50%);width:20px;height:22px;border-radius:7px;border:1px solid #c7d2fe;background:#fff;color:#4f46e5;font-size:10px;font-style:normal;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;font-weight:700}.pza.l{left:2px}.pza.r{right:2px}.pza:hover{background:#e0e7ff}
+small.pw{display:block;font-size:10px;color:var(--mut);font-weight:600}
 .day.on .d,.day.on .h{color:#cfcfcf}
 .day .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--warn);margin-left:3px;vertical-align:middle}
 
@@ -1405,6 +1412,12 @@ function hnp(e){const h=hnpIv(e);return h?(h[1]-h[0])/60:0}
 const hnpLab=e=>{const h=hnpIv(e);return h?`${HNPM[e.hm]||'HNP'} ${hh(e.hd)}–${hh(e.hf)}`:''};
 function fh(h){if(!h)return '0h';const m=Math.round(h*60);const H=Math.floor(m/60),M=m%60;return H+'h'+(M?String(M).padStart(2,'0'):'')}
 function fe(h){const s=h>0?'+':h<0?'−':'';return s+fh(Math.abs(h))}
+/* ---------- Zones CP (rouge = interdit, orange = à valider DR) · AH26-27 et PE27/AH27 ---------- */
+const ZCP=[["Morgan","S36","2026-09-02","2026-09-06","R","Morgan Mania"],["Morgan","S37","2026-09-07","2026-09-13","O","Morgan Mania"],["Morgan","S40","2026-10-01","2026-10-01","R","Soirée VIP"],["Morgan","S42","2026-10-12","2026-10-18","R","Morgan Mania"],["Morgan","S43","2026-10-19","2026-10-25","O","Morgan Mania"],["Morgan","S48","2026-11-23","2026-11-29","R","Black Friday"],["Morgan","S51-52","2026-12-14","2026-12-24","R","Ventes Privées / Noël"],["Morgan","S1-2","2027-01-04","2027-01-17","R","Soldes d’hiver"],["Caroll","S40","2026-10-02","2026-10-04","R","Caroll Days"],["Caroll","S41","2026-10-05","2026-10-11","O","Caroll Days"],["Caroll","S48","2026-11-23","2026-11-29","R","Black Friday"],["Caroll","S49","2026-12-03","2026-12-04","R","Soirées VIP"],["Caroll","S51-52","2026-12-14","2026-12-24","R","Offres Privées / Noël"],["Caroll","S1-2","2027-01-04","2027-01-17","R","Soldes d’hiver"],["Caroll","S10","2027-03-08","2027-03-14","R","Caroll Days"],["Caroll","S11","2027-03-15","2027-03-21","O","Caroll Days"],["Caroll","S13","2027-04-01","2027-04-02","R","Journée VIP"],["Caroll","S16","2027-04-19","2027-04-25","R","Caroll Days"],["Caroll","S17","2027-04-26","2027-05-02","O","Caroll Days"],["Caroll","S23","2027-06-07","2027-06-13","R","VP haut de fichier"],["Caroll","S25-26","2027-06-21","2027-07-04","R","Soldes"],["Caroll","S27","2027-07-05","2027-07-11","O","Soldes"],["Caroll","S39","2027-09-27","2027-10-03","R","Caroll Days"],["Caroll","S40","2027-10-04","2027-10-10","O","Caroll Days"],["Caroll","S47","2027-11-22","2027-11-28","R","Black Friday"],["Caroll","S48","2027-12-02","2027-12-03","R","Soirée VIP"],["Caroll","S49-50","2027-12-11","2027-12-19","R","Offres Privées / Noël"],["Caroll","S51","2027-12-20","2027-12-24","O","Activité de Noël"],["Caroll","S2","2028-01-10","2028-01-16","R","Soldes"],["Caroll","S3","2028-01-17","2028-01-23","O","Soldes"],["Morgan","S10","2027-03-08","2027-03-14","R","Morgan Mania 1"],["Morgan","S11","2027-03-15","2027-03-21","O","Morgan Mania 1"],["Morgan","S13","2027-04-01","2027-04-01","R","Soirée VIP"],["Morgan","S13","2027-04-02","2027-04-04","O","Morgan Days"],["Morgan","S16","2027-04-19","2027-04-25","R","Morgan Mania 2"],["Morgan","S17","2027-04-26","2027-05-02","O","Morgan Mania 2"],["Morgan","S22","2027-05-31","2027-06-06","R","Ventes Privées"],["Morgan","S25-26","2027-06-21","2027-07-04","R","Soldes"],["Morgan","S27","2027-07-05","2027-07-11","O","Soldes"],["Morgan","S35","2027-09-01","2027-09-05","R","Morgan Mania 1"],["Morgan","S36","2027-09-06","2027-09-12","O","Morgan Mania 1"],["Morgan","S39","2027-09-30","2027-09-30","R","Soirée VIP"],["Morgan","S42","2027-10-18","2027-10-24","R","Morgan Mania 2"],["Morgan","S43","2027-10-25","2027-10-31","O","Morgan Mania 2"],["Morgan","S47","2027-11-22","2027-11-28","R","Black Friday"],["Morgan","S49-50","2027-12-11","2027-12-19","R","Ventes Privées / Noël"],["Morgan","S51","2027-12-20","2027-12-24","O","Activité de Noël"],["Morgan","S2","2028-01-10","2028-01-16","R","Soldes"],["Morgan","S3","2028-01-17","2028-01-23","O","Soldes"]];
+const zBrands=()=>{const n=(S.store||'').toLowerCase();return n.includes('sarenza')?['Caroll','Morgan']:n.includes('morgan')?['Morgan']:['Caroll']};
+function zoneOf(i){const d=ymd(dateOf(i)),b=zBrands();const z=ZCP.filter(r=>b.includes(r[0])&&r[2]<=d&&r[3]>=d).sort((a,b)=>a[4]===b[4]?0:a[4]==='R'?-1:1)[0];return z?{z:z[4],s:z[1],op:z[5]}:null}
+const zTxt=z=>z?(z.z==='R'?'⛔ CP interdits':'⚠ CP à valider DR')+' · '+z.op+' ('+z.s+')':'✓ CP autorisés';
+const zBadge=(i,short)=>{const z=zoneOf(i);return z?`<span class="zcp ${z.z==='R'?'zr':'zo'}" title="${esc(zTxt(z))}">${short?(z.z==='R'?'⛔':'⚠'):esc(zTxt(z))}</span>`:''};
 function dateOf(i){const d=new Date(WK().monday+'T12:00:00');d.setDate(d.getDate()+i);return d}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function colorOf(d){const m=toM(d);return m<660?'var(--v)':m<780?'var(--g)':'var(--c)'}
@@ -1500,7 +1513,7 @@ function renderHeader(){
     document.getElementById('hTot').textContent=fh(ks2.reduce((a,k)=>a+weekStats(k).h,0));}
   const dd=document.getElementById('days');
   dd.style.display=view==='jour'?'flex':'none';
-  dd.innerHTML=SH.map((s,i)=>{const al=dayAlerts(i).length;return `<button class="day ${i===day?'on':''}" data-d="${i}"><div class="d">${s}</div><div class="n">${dateOf(i).getDate()}</div><div class="h">${fh(dayTotal(i))}${al?'<span class="dot"></span>':''}</div></button>`}).join('');
+  dd.innerHTML=SH.map((s,i)=>{const al=dayAlerts(i).length,zc=zoneOf(i);return `<button class="day ${i===day?'on':''} ${zc?(zc.z==='R'?'zr':'zo'):''}" data-d="${i}" title="${esc(zTxt(zc))}"><div class="d">${s}${zc?(zc.z==='R'?' ⛔':' ⚠'):''}</div><div class="n">${dateOf(i).getDate()}</div><div class="h">${fh(dayTotal(i))}${al?'<span class="dot"></span>':''}</div></button>`}).join('');
   dd.querySelectorAll('.day').forEach(b=>b.onclick=()=>{day=+b.dataset.d;render()});
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
 }
@@ -1557,7 +1570,7 @@ function segsInner(e,A,span,trackPx){
   const lb=(x,y)=>x.replace(':00','h').replace(':','h')+'–'+y.replace(':00','h').replace(':','h');
   const seg=(x,y,part,hl,hr)=>{const w=W2(x,y),px=w/100*trackPx,l=lb(x,y);
     return `<div class="seg" data-part="${part}" style="left:${P2(toM(x))};width:${w}%;background:${col}">${px>l.length*6.6+14?`<span>${l}</span>`:''}<i class="hdl l" data-h="${hl}"></i><i class="hdl r" data-h="${hr}"></i></div>`};
-  if(e.pd&&e.pf)return seg(e.d,e.pd,'m','d','pd')+`<div class="gap" data-part="p" style="left:${P2(toM(e.pd))};width:${W2(e.pd,e.pf)}%"></div>`+seg(e.pf,e.f,'a','pf','f');
+  if(e.pd&&e.pf)return seg(e.d,e.pd,'m','d','pd')+`<div class="gap" data-part="p" style="left:${P2(toM(e.pd))};width:${W2(e.pd,e.pf)}%">${W2(e.pd,e.pf)/100*trackPx>=46?'<i class="pza l" data-pz="-15" title="Avancer la pause de 15 min">◀</i><i class="pza r" data-pz="15" title="Retarder la pause de 15 min">▶</i>':''}</div>`+seg(e.pf,e.f,'a','pf','f');
   return seg(e.d,e.f,'w','d','f');
 }
 function cumulTag(c,i){const pl=P(c);const upto=pl.slice(0,i+1).reduce((a,e)=>a+dur(e),0),w=pl.reduce((a,e)=>a+dur(e),0),ct=ctW(c);
@@ -1700,8 +1713,9 @@ function renderJour(){
   const d=dateOf(i);
   return `<div class="jgrid">
   <section class="card gcard ${compact?'compact':''}" style="--nw:${nw}px;--hw:${hw}px">
-    <div class="sh"><h2>${DAYS[i]} ${d.getDate()} ${MONTHS[d.getMonth()]}</h2>
+    <div class="sh"><h2>${DAYS[i]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${zBadge(i,true)}</h2>
       <button class="pill" id="hrsBtn">${h&&h[0]?'Ouvert '+h[0].replace(':','h')+' – '+h[1].replace(':','h'):'Magasin fermé'} ✎</button></div>
+    ${(()=>{const zc=zoneOf(i);return `<div class="zbar ${zc?(zc.z==='R'?'zr':'zo'):'ok'}">${esc(zTxt(zc))}</div>`})()}
     <div class="axis">${axis}</div>
     ${rows}
     <div class="legend">${hasT?'<span><i class="axh l1"></i><i class="axh l2"></i><i class="axh l3"></i>Trafic moyen → très fort</span>':''}<span><i class="lgpk"></i>Pic ${PEAKTXT(i)}</span><button class="lgbtn" id="trafBtn">${S.traffic?'Trafic ✎':'+ Trafic Excel'}</button><span><i style="background:var(--v)"></i>Arrivée avant 11h</span><span><i style="background:var(--g)"></i>11h – 13h</span><span><i style="background:var(--c)"></i>Après 13h</span>${TEAM().some(c=>hnpIv(P(c)[i]))?'<span><i class="lghnp"></i>HNP (réunion, gestion)</span>':''}</div>
@@ -1726,7 +1740,7 @@ function pauseTag(e){
   return `<div class="cpz none">Sans pause</div>`;
 }
 function renderSemaine(){
-  const head='<tr><th>Collaborateur</th>'+SH.map((s,i)=>`<th>${s} ${dateOf(i).getDate()}</th>`).join('')+'<th>Pauses</th><th>Total</th><th>Contrat</th><th>Écart</th></tr>';
+  const head='<tr><th>Collaborateur</th>'+SH.map((s,i)=>{const zc=zoneOf(i);return `<th class="${zc?(zc.z==='R'?'zr':'zo'):''}" title="${esc(zTxt(zc))}">${s} ${dateOf(i).getDate()}${zc?(zc.z==='R'?' ⛔':' ⚠'):''}</th>`}).join('')+'<th>Pauses</th><th>Total</th><th>Contrat</th><th>Écart</th></tr>';
   const body=TEAM().map((c,ci)=>{
     const cells=P(c).map((e,i)=>{
       let t;
@@ -1741,10 +1755,10 @@ function renderSemaine(){
     return `<tr><td><span class="nmc"><b>${esc(c.name)}</b>${any?`<button class="clr" data-clrw="${ci}" aria-label="Effacer la semaine de ${esc(c.name)}" title="Effacer la semaine">✕</button>`:''}</span></td>${cells}<td class="pz"><b>${pw?fh(pw):'—'}</b></td><td><b>${fh(w)}</b></td><td title="${esc(ctNote(c))}">${fh(ctW(c))}${ctNote(c)?'<small class="prr">prorata</small>':''}</td><td class="${ec>0?'pos':ec<0?'neg':''}"><b>${ec?fe(ec):'='}</b></td></tr>`;
   }).join('');
   const tot=TEAM().reduce((a,c)=>a+weekOf(c),0),ct=TEAM().reduce((a,c)=>a+ctW(c),0);
-  const foot=`<tr class="foot"><td>Total</td>${SH.map((s,i)=>`<td>${fh(dayTotal(i))}</td>`).join('')}<td class="pz">${fh(TEAM().reduce((a,c)=>a+P(c).reduce((x,e)=>x+pauseOf(e),0),0))}</td><td>${fh(tot)}</td><td>${fh(ct)}</td><td class="${tot-ct>0?'pos':tot-ct<0?'neg':''}">${tot-ct?fe(tot-ct):'='}</td></tr>`;
+  const foot=`<tr class="foot"><td>Total</td>${SH.map((s,i)=>`<td>${fh(dayTotal(i))}${tot?`<small class="pw">${Math.round(dayTotal(i)/tot*100)} % sem.</small>`:''}</td>`).join('')}<td class="pz">${fh(TEAM().reduce((a,c)=>a+P(c).reduce((x,e)=>x+pauseOf(e),0),0))}</td><td>${fh(tot)}</td><td>${fh(ct)}</td><td class="${tot-ct>0?'pos':tot-ct<0?'neg':''}">${tot-ct?fe(tot-ct):'='}</td></tr>`;
   const cw=CA(),wc=weekCA(),wp=div(wc.obj,wc.hp),eu=v=>v==null?'—':Math.round(v).toLocaleString('fr-FR')+' €';
   const objRow=`<tr class="foot ca"><td>Objectif CA</td>${SH.map((s,i)=>{const x=cw[i],e=x.obj!=null&&x.n1?x.obj/x.n1-1:null;
-      return `<td data-goday="${i}">${eu(x.obj)}${e==null?'':`<small class="${e>=0?'up':'down'}">${pct(e)} vs N-1</small>`}</td>`}).join('')}<td></td><td>${eu(wc.obj)}${wc.obj&&wc.n1?`<small class="${wc.obj>=wc.n1?'up':'down'}">${pct(wc.obj/wc.n1-1)} vs N-1</small>`:''}</td><td></td><td></td></tr>`;
+      return `<td data-goday="${i}">${eu(x.obj)}${wc.obj&&x.obj!=null?`<small class="pw">${Math.round(x.obj/wc.obj*100)} % sem.</small>`:''}${e==null?'':`<small class="${e>=0?'up':'down'}">${pct(e)} vs N-1</small>`}</td>`}).join('')}<td></td><td>${eu(wc.obj)}${wc.obj&&wc.n1?`<small class="${wc.obj>=wc.n1?'up':'down'}">${pct(wc.obj/wc.n1-1)} vs N-1</small>`:''}</td><td></td><td></td></tr>`;
   const prodRow=`<tr class="foot ca prod"><td>Productivité obj.</td>${SH.map((s,i)=>{const p=div(cw[i].obj,dayProd(i));
       const k=p==null||wp==null?'':p>=wp*1.05?'hi':p<=wp*0.95?'lo':'mid';
       return `<td data-goday="${i}">${p==null?'—':`<span class="ppl ${k}">${Math.round(p)} €/h</span>`}</td>`}).join('')}<td></td><td>${wp==null?'—':`<span class="ppl wk">${Math.round(wp)} €/h</span>`}</td><td></td><td></td></tr>`;
@@ -2447,6 +2461,7 @@ function openEditor(ci,di){
     sh.innerHTML=`<div class="grab"></div>
     <div class="muted" style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">${DAYS[di]} ${dateOf(di).getDate()} ${MONTHS[dateOf(di).getMonth()]}</div>
     <h3>${esc(c.name)}</h3>
+    ${(()=>{const zc=zoneOf(di);return zc?`<div class="zbar ${zc.z==='R'?'zr':'zo'}">${esc(zTxt(zc))}${e.s==='CP'?' — attention, vous posez un CP':''}</div>`:''})()}
     <label class="f">Statut</label>
     <div class="chips">${Object.keys(ST).map(k=>`<button class="chip ${e.s===k?'on':''}" data-s="${k}">${ST[k]}</button>`).join('')}</div>
     ${work?`<div class="row2"><div><label class="f">Début</label><select class="in" id="eD">${opts(e.d||'10:00')}</select></div><div><label class="f">Fin</label><select class="in" id="eF">${opts(e.f||'19:00')}</select></div></div>
@@ -3043,6 +3058,13 @@ function dragEnd(ev){
   toast(`${c.name.split(' ').slice(-1)[0]} : ${d.cur.d} → ${d.cur.f}`,{label:'Annuler',fn:()=>{const w=WK();P(c)[di]=orig;save();render();toast('Modification annulée')}});
 }
 addEventListener('pointerup',dragEnd);addEventListener('pointercancel',dragEnd);
+addEventListener('pointerdown',ev=>{if(ev.target.closest('.pza'))ev.stopPropagation()},true);
+addEventListener('click',ev=>{const b=ev.target.closest('.pza');if(!b)return;ev.stopPropagation();ev.preventDefault();
+  const tr=b.closest('.gtrack');if(!tr)return;const c=TEAM()[+tr.dataset.c];if(!c)return;const e=P(c)[day];if(!e.pd||!e.pf)return;
+  const dz=+b.dataset.pz,d=toM(e.d),f=toM(e.f),pd=toM(e.pd),pf=toM(e.pf);
+  if(pd+dz<d+30||pf+dz>f-30){toast('La pause doit rester à au moins 30 min du début et de la fin');return}
+  const orig={...e};e.pd=fromM(pd+dz);e.pf=fromM(pf+dz);save();flashAt={id:c.id,di:day};render();doFlash();
+  toast(`${c.name.split(' ').slice(-1)[0]} : pause ${e.pd}–${e.pf}`,{label:'Annuler',fn:()=>{P(c)[day]=orig;save();render()}})},true);
 /* redessiner seulement si la largeur change (rotation), jamais pendant la saisie : l'ouverture du clavier change la hauteur */
 let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
   if(Math.abs(innerWidth-lastW)<40)return;const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
