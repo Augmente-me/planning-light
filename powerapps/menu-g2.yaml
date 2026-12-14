@@ -2833,10 +2833,10 @@ Screens:
       - lblEnteteObjC:
           Control: Label@2.5.1
           Properties:
-            Text: ="Objectif CA (€)"
+            Text: ="Objectif CA (€) · poids"
             X: =(302) * fS + fX
             Y: =(146) * fS + fY
-            Width: =(200) * fS
+            Width: =(230) * fS
             Height: =(26) * fS
             Size: =(12) * fS
             Color: =RGBA(106, 112, 130, 1)
@@ -2845,10 +2845,10 @@ Screens:
       - lblEnteteN1C:
           Control: Label@2.5.1
           Properties:
-            Text: ="CA N-1 (€)"
-            X: =(522) * fS + fX
+            Text: ="CA N-1 (€) · poids"
+            X: =(542) * fS + fX
             Y: =(146) * fS + fY
-            Width: =(200) * fS
+            Width: =(230) * fS
             Height: =(26) * fS
             Size: =(12) * fS
             Color: =RGBA(106, 112, 130, 1)
@@ -2857,10 +2857,10 @@ Screens:
       - lblEnteteHC:
           Control: Label@2.5.1
           Properties:
-            Text: ="Heures"
-            X: =(742) * fS + fX
+            Text: ="Heures · poids"
+            X: =(782) * fS + fX
             Y: =(146) * fS + fY
-            Width: =(150) * fS
+            Width: =(160) * fS
             Height: =(26) * fS
             Size: =(12) * fS
             Color: =RGBA(106, 112, 130, 1)
@@ -2870,7 +2870,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: ="Productivité (hors HNP)"
-            X: =(902) * fS + fX
+            X: =(952) * fS + fX
             Y: =(146) * fS + fY
             Width: =(200) * fS
             Height: =(26) * fS
@@ -2882,9 +2882,9 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: ="Obj. vs N-1"
-            X: =(1112) * fS + fX
+            X: =(1162) * fS + fX
             Y: =(146) * fS + fY
-            Width: =(200) * fS
+            Width: =(160) * fS
             Height: =(26) * fS
             Size: =(12) * fS
             Color: =RGBA(106, 112, 130, 1)
@@ -2923,7 +2923,7 @@ Screens:
                 Properties:
                   X: =(270) * fS
                   Y: =(6) * fS
-                  Width: =(190) * fS
+                  Width: =(160) * fS
                   Height: =(46) * fS
                   Default: =If(IsBlank(ThisItem.Obj), "", Text(ThisItem.Obj))
                   HintText: ="0"
@@ -2935,12 +2935,25 @@ Screens:
                   RadiusBottomLeft: =(10) * fS
                   RadiusBottomRight: =(10) * fS
                   Format: =TextFormat.Number
+            - lblPObjCA:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =With({t: (Coalesce(varSem.Obj0, 0) + Coalesce(varSem.Obj1, 0) + Coalesce(varSem.Obj2, 0) + Coalesce(varSem.Obj3, 0) + Coalesce(varSem.Obj4, 0) + Coalesce(varSem.Obj5, 0) + Coalesce(varSem.Obj6, 0))}, If(t > 0 && !IsBlank(ThisItem.Obj), Text(ThisItem.Obj / t, "0%"), ""))
+                  X: =(436) * fS
+                  Y: =(6) * fS
+                  Width: =(64) * fS
+                  Height: =(46) * fS
+                  Size: =(12) * fS
+                  Color: =RGBA(118, 121, 196, 1)
+                  VerticalAlign: =VerticalAlign.Middle
+                  FontWeight: =FontWeight.Semibold
             - txtN1CA:
                 Control: Classic/TextInput@2.3.2
                 Properties:
-                  X: =(490) * fS
+                  X: =(510) * fS
                   Y: =(6) * fS
-                  Width: =(190) * fS
+                  Width: =(160) * fS
                   Height: =(46) * fS
                   Default: =If(IsBlank(ThisItem.N1), "", Text(ThisItem.N1))
                   HintText: ="0"
@@ -2952,23 +2965,49 @@ Screens:
                   RadiusBottomLeft: =(10) * fS
                   RadiusBottomRight: =(10) * fS
                   Format: =TextFormat.Number
+            - lblPN1CA:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =With({t: (Coalesce(varSem.N1_0, 0) + Coalesce(varSem.N1_1, 0) + Coalesce(varSem.N1_2, 0) + Coalesce(varSem.N1_3, 0) + Coalesce(varSem.N1_4, 0) + Coalesce(varSem.N1_5, 0) + Coalesce(varSem.N1_6, 0))}, If(t > 0 && !IsBlank(ThisItem.N1), Text(ThisItem.N1 / t, "0%"), ""))
+                  X: =(676) * fS
+                  Y: =(6) * fS
+                  Width: =(64) * fS
+                  Height: =(46) * fS
+                  Size: =(12) * fS
+                  Color: =RGBA(118, 121, 196, 1)
+                  VerticalAlign: =VerticalAlign.Middle
+                  FontWeight: =FontWeight.Semibold
             - lblHCA:
                 Control: Label@2.5.1
                 Properties:
                   Text: =Round(Sum(Filter(colH, Jour = ThisItem.J), Heures), 2) & " h"
-                  X: =(710) * fS
+                  X: =(750) * fS
                   Y: =(6) * fS
-                  Width: =(150) * fS
+                  Width: =(100) * fS
                   Height: =(46) * fS
                   Size: =(13) * fS
                   Color: =RGBA(44, 48, 66, 1)
                   VerticalAlign: =VerticalAlign.Middle
+            - lblPHCA:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =With({t: Sum(colH, Heures)}, If(t > 0, Text(Sum(Filter(colH, Jour = ThisItem.J), Heures) / t, "0%"), ""))
+                  X: =(852) * fS
+                  Y: =(6) * fS
+                  Width: =(64) * fS
+                  Height: =(46) * fS
+                  Size: =(12) * fS
+                  Color: =RGBA(118, 121, 196, 1)
+                  VerticalAlign: =VerticalAlign.Middle
+                  FontWeight: =FontWeight.Semibold
             - lblProdCA:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
                     =With({h: Sum(Filter(colH, Jour = ThisItem.J), Heures) - Sum(Filter(colH, Jour = ThisItem.J), Coalesce(HeuresHNP, 0))}, If(h > 0, Text(Value(txtObjCA.Text) / h, "#,##0") & " €/h", "—"))
-                  X: =(870) * fS
+                  X: =(920) * fS
                   Y: =(6) * fS
                   Width: =(200) * fS
                   Height: =(46) * fS
@@ -2980,9 +3019,9 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: =If(Value(txtN1CA.Text) > 0, Text(Value(txtObjCA.Text) / Value(txtN1CA.Text) - 1, "+0%;-0%"), "—")
-                  X: =(1080) * fS
+                  X: =(1130) * fS
                   Y: =(6) * fS
-                  Width: =(180) * fS
+                  Width: =(160) * fS
                   Height: =(46) * fS
                   Size: =(13) * fS
                   Color: =RGBA(44, 48, 66, 1)
