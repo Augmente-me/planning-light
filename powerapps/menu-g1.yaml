@@ -1990,7 +1990,7 @@ Screens:
             - lblCAJourS:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =Text(ThisItem.Obj, "#,##0") & " €" & If(IsBlank(ThisItem.PO), "", "  ·  " & Text(ThisItem.PO, "0%")) & Char(10) & Text(ThisItem.N1, "#,##0") & " €" & If(IsBlank(ThisItem.PN), "", "  ·  " & Text(ThisItem.PN, "0%")) & Char(10) & Round(ThisItem.Hrs, 2) & " h" & If(IsBlank(ThisItem.PH), "", "  ·  " & Text(ThisItem.PH, "0%"))
+                  Text: =Text(ThisItem.Obj, "#,##0") & " €" & If(IsBlank(ThisItem.PO), "", "  ·  " & Text(Round(100 * (ThisItem.PO), 0)) & " %") & Char(10) & Text(ThisItem.N1, "#,##0") & " €" & If(IsBlank(ThisItem.PN), "", "  ·  " & Text(Round(100 * (ThisItem.PN), 0)) & " %") & Char(10) & Round(ThisItem.Hrs, 2) & " h" & If(IsBlank(ThisItem.PH), "", "  ·  " & Text(Round(100 * (ThisItem.PH), 0)) & " %")
                   X: =0
                   Y: =(58) * fS
                   Width: =(140) * fS

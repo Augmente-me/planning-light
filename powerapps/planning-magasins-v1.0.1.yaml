@@ -3491,6 +3491,70 @@ Screens:
                   PaddingLeft: =0
                   PaddingRight: =0
                   Visible: =!IsBlank(ThisItem.H) && ThisItem.H.Statut in ["T", "FOR", "REU"] && !IsBlank(ThisItem.H.Debut)
+            - btnPauseMoinsJ:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="◀"
+                  X: =(230 + ((Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))) - 480) * 1000/780 + 3) * fS
+                  Y: =(13) * fS
+                  Width: =(22) * fS
+                  Height: =(26) * fS
+                  OnSelect: |-
+                    =With({d0: (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))), f0: (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))), p0: (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))) + -15, p1: (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) + -15},
+                        If(p0 < d0 + 30 || p1 > f0 - 30,
+                            Notify("La pause doit rester à au moins 30 min du début et de la fin", NotificationType.Warning),
+                            Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
+                                {PauseDebut: Text(Time(Int((p0) / 60), Mod(p0, 60), 0), "hh:mm"), PauseFin: Text(Time(Int((p1) / 60), Mod(p1, 60), 0), "hh:mm")});
+                            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi))))
+                  Fill: =RGBA(255, 255, 255, 0.95)
+                  Color: =RGBA(118, 121, 196, 1)
+                  HoverFill: =RGBA(224, 231, 255, 1)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
+                  BorderThickness: =1
+                  Size: =(9) * fS
+                  FontWeight: =FontWeight.Semibold
+                  RadiusTopLeft: =(8) * fS
+                  RadiusTopRight: =(8) * fS
+                  RadiusBottomLeft: =(8) * fS
+                  RadiusBottomRight: =(8) * fS
+                  BorderColor: =RGBA(214, 216, 238, 1)
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  Visible: =!IsBlank(ThisItem.H) && ThisItem.H.Statut in ["T", "FOR", "REU"] && !IsBlank(ThisItem.H.Debut) && !IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin)
+                  Tooltip: ="Avancer la pause de 15 min"
+            - btnPausePlusJ:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: ="▶"
+                  X: =(230 + ((Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) - 480) * 1000/780 - 25) * fS
+                  Y: =(13) * fS
+                  Width: =(22) * fS
+                  Height: =(26) * fS
+                  OnSelect: |-
+                    =With({d0: (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))), f0: (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))), p0: (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))) + 15, p1: (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) + 15},
+                        If(p0 < d0 + 30 || p1 > f0 - 30,
+                            Notify("La pause doit rester à au moins 30 min du début et de la fin", NotificationType.Warning),
+                            Patch('Planning - Horaires', LookUp('Planning - Horaires', ID = ThisItem.H.ID),
+                                {PauseDebut: Text(Time(Int((p0) / 60), Mod(p0, 60), 0), "hh:mm"), PauseFin: Text(Time(Int((p1) / 60), Mod(p1, 60), 0), "hh:mm")});
+                            ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi))))
+                  Fill: =RGBA(255, 255, 255, 0.95)
+                  Color: =RGBA(118, 121, 196, 1)
+                  HoverFill: =RGBA(224, 231, 255, 1)
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
+                  BorderThickness: =1
+                  Size: =(9) * fS
+                  FontWeight: =FontWeight.Semibold
+                  RadiusTopLeft: =(8) * fS
+                  RadiusTopRight: =(8) * fS
+                  RadiusBottomLeft: =(8) * fS
+                  RadiusBottomRight: =(8) * fS
+                  BorderColor: =RGBA(214, 216, 238, 1)
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  Visible: =!IsBlank(ThisItem.H) && ThisItem.H.Statut in ["T", "FOR", "REU"] && !IsBlank(ThisItem.H.Debut) && !IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin)
+                  Tooltip: ="Retarder la pause de 15 min"
             - btnHNPJ:
                 Control: Classic/Button@2.2.0
                 Properties:
