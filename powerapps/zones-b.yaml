@@ -587,7 +587,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="◀"
-                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780) - 24) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780 + (-24))) * fS
                   Y: =(13) * fS
                   Width: =(22) * fS
                   Height: =(26) * fS
@@ -619,7 +619,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="▶"
-                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780) + 2) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780 + (2))) * fS
                   Y: =(13) * fS
                   Width: =(22) * fS
                   Height: =(26) * fS
@@ -651,7 +651,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="◀"
-                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - 480) * 1000/780) - 24) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - 480) * 1000/780 + (-24))) * fS
                   Y: =(13) * fS
                   Width: =(22) * fS
                   Height: =(26) * fS
@@ -683,7 +683,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="▶"
-                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - 480) * 1000/780) + 2) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - 480) * 1000/780 + (2))) * fS
                   Y: =(13) * fS
                   Width: =(22) * fS
                   Height: =(26) * fS
@@ -715,7 +715,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="◀"
-                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))) - 480) * 1000/780) + 3) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))) - 480) * 1000/780 + (3))) * fS
                   Y: =(13) * fS
                   Width: =(22) * fS
                   Height: =(26) * fS
@@ -747,7 +747,7 @@ Screens:
                 Control: Classic/Button@2.2.0
                 Properties:
                   Text: ="▶"
-                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) - 480) * 1000/780) - 25) * fS
+                  X: =(Max(0, 230 + ((Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) - 480) * 1000/780 + (-25))) * fS
                   Y: =(13) * fS
                   Width: =(22) * fS
                   Height: =(26) * fS
