@@ -4679,9 +4679,9 @@ Screens:
           Properties:
             Text: ="Enregistrer"
             X: =(72) * fS + fX
-            Y: =(620) * fS + fY
-            Width: =(280) * fS
-            Height: =(54) * fS
+            Y: =(627) * fS + fY
+            Width: =(200) * fS
+            Height: =(40) * fS
             OnSelect: |-
               =With({code: LookUp(colStatuts, lib = drpStatut.Selected.lib).code},
                   If(code in ["T", "FOR", "REU"] && (!IsMatch(Trim(txtDebut.Text), "\d{2}:\d{2}") || !IsMatch(Trim(txtFin.Text), "\d{2}:\d{2}")),
@@ -4707,20 +4707,20 @@ Screens:
             HoverColor: =RGBA(255, 255, 255, 1)
             PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
             BorderThickness: =0
-            Size: =(15) * fS
+            Size: =(13) * fS
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(27) * fS
-            RadiusTopRight: =(27) * fS
-            RadiusBottomLeft: =(27) * fS
-            RadiusBottomRight: =(27) * fS
+            RadiusTopLeft: =(20) * fS
+            RadiusTopRight: =(20) * fS
+            RadiusBottomLeft: =(20) * fS
+            RadiusBottomRight: =(20) * fS
       - btnEffacerSa:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="Effacer ce jour"
-            X: =(368) * fS + fX
-            Y: =(620) * fS + fY
-            Width: =(220) * fS
-            Height: =(54) * fS
+            X: =(284) * fS + fX
+            Y: =(627) * fS + fY
+            Width: =(170) * fS
+            Height: =(40) * fS
             OnSelect: |-
               =If(!IsBlank(varRec), Remove('Planning - Horaires', LookUp('Planning - Horaires', ID = varRec.ID)));
               ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
@@ -4731,12 +4731,12 @@ Screens:
             HoverColor: =RGBA(170, 88, 88, 1)
             PressedFill: =ColorFade(RGBA(250, 234, 234, 0.9), -15%)
             BorderThickness: =0
-            Size: =(14) * fS
+            Size: =(12) * fS
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(27) * fS
-            RadiusTopRight: =(27) * fS
-            RadiusBottomLeft: =(27) * fS
-            RadiusBottomRight: =(27) * fS
+            RadiusTopLeft: =(20) * fS
+            RadiusTopRight: =(20) * fS
+            RadiusBottomLeft: =(20) * fS
+            RadiusBottomRight: =(20) * fS
       - lblSansHorSa:
           Control: Label@2.5.1
           Properties:
@@ -5480,9 +5480,9 @@ Screens:
           Properties:
             Text: ="Enregistrer"
             X: =(624) * fS + fX
-            Y: =(600) * fS + fY
-            Width: =(260) * fS
-            Height: =(54) * fS
+            Y: =(607) * fS + fY
+            Width: =(200) * fS
+            Height: =(40) * fS
             OnSelect: |-
               =If(IsBlank(Trim(txtNomE.Text)), Notify("Saisissez le nom", NotificationType.Warning),
                   drpReposE.Selected.Value = "Jours fixes" && CountRows(colJT) = 0, Notify("Choisissez au moins un jour de travail", NotificationType.Warning),
@@ -5501,12 +5501,12 @@ Screens:
             HoverColor: =RGBA(255, 255, 255, 1)
             PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
             BorderThickness: =0
-            Size: =(15) * fS
+            Size: =(13) * fS
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(27) * fS
-            RadiusTopRight: =(27) * fS
-            RadiusBottomLeft: =(27) * fS
-            RadiusBottomRight: =(27) * fS
+            RadiusTopLeft: =(20) * fS
+            RadiusTopRight: =(20) * fS
+            RadiusBottomLeft: =(20) * fS
+            RadiusBottomRight: =(20) * fS
   scrCA:
     Properties:
       Fill: =RGBA(246, 246, 250, 1)
@@ -6163,11 +6163,11 @@ Screens:
       - btnSaveCA:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Enregistrer les objectifs"
+            Text: ="Enregistrer"
             X: =(44) * fS + fX
-            Y: =(648) * fS + fY
-            Width: =(300) * fS
-            Height: =(54) * fS
+            Y: =(655) * fS + fY
+            Width: =(200) * fS
+            Height: =(40) * fS
             OnSelect: |-
               =Patch('Planning - Semaines', If(IsBlank(varSem), Defaults('Planning - Semaines'), LookUp('Planning - Semaines', ID = varSem.ID)),
                   {Title: varMagasin & "|" & Text(varLundi, "yyyy-mm-dd"), Magasin: varMagasin, Lundi: varLundi, NumSemaine: ISOWeekNum(varLundi),
@@ -6181,12 +6181,12 @@ Screens:
             HoverColor: =RGBA(255, 255, 255, 1)
             PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
             BorderThickness: =0
-            Size: =(14) * fS
+            Size: =(13) * fS
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(27) * fS
-            RadiusTopRight: =(27) * fS
-            RadiusBottomLeft: =(27) * fS
-            RadiusBottomRight: =(27) * fS
+            RadiusTopLeft: =(20) * fS
+            RadiusTopRight: =(20) * fS
+            RadiusBottomLeft: =(20) * fS
+            RadiusBottomRight: =(20) * fS
   scrImport:
     Properties:
       Fill: =RGBA(246, 246, 250, 1)
@@ -7824,9 +7824,9 @@ Screens:
           Properties:
             Text: ="Enregistrer le " & Lower(Index(["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"], varJourT + 1).Value)
             X: =(40) * fS + fX
-            Y: =(688) * fS + fY
-            Width: =(300) * fS
-            Height: =(46) * fS
+            Y: =(692) * fS + fY
+            Width: =(240) * fS
+            Height: =(40) * fS
             OnSelect: |-
               =RemoveIf(colTrafic, J = varJourT);
               Collect(colTrafic, ForAll(Filter(galTrafic.AllItems, Value(txtVT.Text) > 0) As r, {J: varJourT, Hr: r.Value, V: Value(r.txtVT.Text)}));
@@ -7839,20 +7839,20 @@ Screens:
             HoverColor: =RGBA(255, 255, 255, 1)
             PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
             BorderThickness: =0
-            Size: =(13) * fS
+            Size: =(12) * fS
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =(23) * fS
-            RadiusTopRight: =(23) * fS
-            RadiusBottomLeft: =(23) * fS
-            RadiusBottomRight: =(23) * fS
+            RadiusTopLeft: =(20) * fS
+            RadiusTopRight: =(20) * fS
+            RadiusBottomLeft: =(20) * fS
+            RadiusBottomRight: =(20) * fS
       - btnClrT:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="Effacer ce jour"
-            X: =(352) * fS + fX
-            Y: =(688) * fS + fY
-            Width: =(200) * fS
-            Height: =(46) * fS
+            X: =(292) * fS + fX
+            Y: =(692) * fS + fY
+            Width: =(170) * fS
+            Height: =(40) * fS
             OnSelect: |-
               =RemoveIf(colTrafic, J = varJourT);
               Patch('Planning - Magasins', LookUp('Planning - Magasins', Title = varMagasin),
@@ -9011,10 +9011,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: =""
-            X: =12
-            Y: =12
-            Width: =Parent.Width - 24
-            Height: =64
+            X: =8
+            Y: =6
+            Width: =Parent.Width - 16
+            Height: =50
             Fill: =RGBA(255, 255, 255, 0.55)
             HoverFill: =RGBA(255, 255, 255, 0.55)
             PressedFill: =RGBA(255, 255, 255, 0.55)
@@ -9022,18 +9022,18 @@ Screens:
             BorderThickness: =1
             DisplayMode: =DisplayMode.View
             OnSelect: =false
-            RadiusTopLeft: =20
-            RadiusTopRight: =20
-            RadiusBottomLeft: =20
-            RadiusBottomRight: =20
+            RadiusTopLeft: =16
+            RadiusTopRight: =16
+            RadiusBottomLeft: =16
+            RadiusBottomRight: =16
       - btnRetourSM:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="←"
-            X: =22
-            Y: =22
-            Width: =44
-            Height: =44
+            X: =16
+            Y: =12
+            Width: =38
+            Height: =38
             OnSelect: =Back()
             Fill: =RGBA(255, 255, 255, 0.96)
             Color: =RGBA(84, 86, 150, 1)
@@ -9041,22 +9041,22 @@ Screens:
             HoverColor: =RGBA(84, 86, 150, 1)
             PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
-            Size: =16
+            Size: =14
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =22
-            RadiusTopRight: =22
-            RadiusBottomLeft: =22
-            RadiusBottomRight: =22
+            RadiusTopLeft: =19
+            RadiusTopRight: =19
+            RadiusBottomLeft: =19
+            RadiusBottomRight: =19
             BorderColor: =RGBA(118, 121, 196, 0.55)
       - lblTitreSM:
           Control: Label@2.5.1
           Properties:
             Text: =varNomCollab & Char(10) & Proper(Text(DateAdd(varLundi, varJ), "dddd dd mmmm", "fr-FR"))
-            X: =76
-            Y: =16
-            Width: =Parent.Width - 100
-            Height: =56
-            Size: =14
+            X: =62
+            Y: =8
+            Width: =Parent.Width - 80
+            Height: =46
+            Size: =12
             Color: =RGBA(44, 48, 66, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
@@ -9064,10 +9064,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: =""
-            X: =12
-            Y: =86
-            Width: =Parent.Width - 24
-            Height: =Parent.Height - 98
+            X: =8
+            Y: =62
+            Width: =Parent.Width - 16
+            Height: =Parent.Height - 124
             Fill: =RGBA(255, 255, 255, 0.55)
             HoverFill: =RGBA(255, 255, 255, 0.55)
             PressedFill: =RGBA(255, 255, 255, 0.55)
@@ -9075,18 +9075,18 @@ Screens:
             BorderThickness: =1
             DisplayMode: =DisplayMode.View
             OnSelect: =false
-            RadiusTopLeft: =22
-            RadiusTopRight: =22
-            RadiusBottomLeft: =22
-            RadiusBottomRight: =22
+            RadiusTopLeft: =18
+            RadiusTopRight: =18
+            RadiusBottomLeft: =18
+            RadiusBottomRight: =18
       - lblStatutSM:
           Control: Label@2.5.1
           Properties:
             Text: ="Statut"
-            X: =28
-            Y: =96
+            X: =20
+            Y: =66
             Width: =90
-            Height: =24
+            Height: =22
             Size: =11
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
@@ -9097,9 +9097,9 @@ Screens:
             Text: |-
               =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJ), F >= DateAdd(varLundi, varJ)), "Z", SortOrder.Descending))}, If(IsBlank(z), "✓ CP autorisés ce jour", If(z.Z = "R", "⛔ CP interdits · ", "⚠ CP à valider DR · ") & z.Op) & If(!IsBlank(z) && drpStatutM.Selected.lib = "Congés payés", " — attention", ""))
             X: =110
-            Y: =94
-            Width: =Parent.Width - 138
-            Height: =26
+            Y: =64
+            Width: =Parent.Width - 130
+            Height: =24
             Size: =10
             Color: |-
               =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, varJ), F >= DateAdd(varLundi, varJ)), "Z", SortOrder.Descending))}, If(IsBlank(z), RGBA(84, 148, 122, 1), z.Z = "R", RGBA(170, 88, 88, 1), RGBA(160, 114, 64, 1)))
@@ -9109,10 +9109,10 @@ Screens:
       - drpStatutM:
           Control: Classic/DropDown@2.3.1
           Properties:
-            X: =28
-            Y: =120
-            Width: =Parent.Width - 56
-            Height: =44
+            X: =20
+            Y: =88
+            Width: =Parent.Width - 40
+            Height: =38
             Items: =colStatuts.lib
             Default: =Coalesce(LookUp(colStatuts, code = varRec.Statut).lib, "Travail")
             Fill: =RGBA(255, 255, 255, 1)
@@ -9136,10 +9136,10 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: ="Début"
-            X: =28
-            Y: =176
+            X: =20
+            Y: =132
             Width: =120
-            Height: =44
+            Height: =38
             Size: =12
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
@@ -9148,10 +9148,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="−"
-            X: =Parent.Width - 214
-            Y: =176
-            Width: =48
-            Height: =44
+            X: =Parent.Width - 206
+            Y: =132
+            Width: =44
+            Height: =38
             OnSelect: |-
               =Set(varPresetM, {a: If(IsMatch(Trim(txtDebutM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtDebutM.Text), 2)) * 60 + Value(Right(Trim(txtDebutM.Text), 2))) + (-15)) / 60), Mod((Value(Left(Trim(txtDebutM.Text), 2)) * 60 + Value(Right(Trim(txtDebutM.Text), 2))) + (-15), 60), 0), "hh:mm"), "09:30"), b: txtPauseDebutM.Text, c: txtPauseFinM.Text, z: txtFinM.Text})
             Fill: =RGBA(255, 255, 255, 0.96)
@@ -9160,7 +9160,7 @@ Screens:
             HoverColor: =RGBA(84, 86, 150, 1)
             PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
-            Size: =18
+            Size: =16
             FontWeight: =FontWeight.Semibold
             RadiusTopLeft: =12
             RadiusTopRight: =12
@@ -9171,10 +9171,10 @@ Screens:
       - txtDebutM:
           Control: Classic/TextInput@2.3.2
           Properties:
-            X: =Parent.Width - 160
-            Y: =176
+            X: =Parent.Width - 156
+            Y: =132
             Width: =84
-            Height: =44
+            Height: =38
             Default: =If(IsBlank(varPresetM), varRec.Debut, varPresetM.a)
             HintText: ="09:30"
             Size: =13
@@ -9190,10 +9190,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="+"
-            X: =Parent.Width - 70
-            Y: =176
-            Width: =48
-            Height: =44
+            X: =Parent.Width - 66
+            Y: =132
+            Width: =44
+            Height: =38
             OnSelect: |-
               =Set(varPresetM, {a: If(IsMatch(Trim(txtDebutM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtDebutM.Text), 2)) * 60 + Value(Right(Trim(txtDebutM.Text), 2))) + (15)) / 60), Mod((Value(Left(Trim(txtDebutM.Text), 2)) * 60 + Value(Right(Trim(txtDebutM.Text), 2))) + (15), 60), 0), "hh:mm"), "09:30"), b: txtPauseDebutM.Text, c: txtPauseFinM.Text, z: txtFinM.Text})
             Fill: =RGBA(255, 255, 255, 0.96)
@@ -9202,7 +9202,7 @@ Screens:
             HoverColor: =RGBA(84, 86, 150, 1)
             PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
-            Size: =18
+            Size: =16
             FontWeight: =FontWeight.Semibold
             RadiusTopLeft: =12
             RadiusTopRight: =12
@@ -9214,10 +9214,10 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: ="Début pause"
-            X: =28
-            Y: =228
+            X: =20
+            Y: =176
             Width: =120
-            Height: =44
+            Height: =38
             Size: =12
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
@@ -9226,10 +9226,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="−"
-            X: =Parent.Width - 214
-            Y: =228
-            Width: =48
-            Height: =44
+            X: =Parent.Width - 206
+            Y: =176
+            Width: =44
+            Height: =38
             OnSelect: |-
               =Set(varPresetM, {a: txtDebutM.Text, b: If(IsMatch(Trim(txtPauseDebutM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtPauseDebutM.Text), 2)) * 60 + Value(Right(Trim(txtPauseDebutM.Text), 2))) + (-15)) / 60), Mod((Value(Left(Trim(txtPauseDebutM.Text), 2)) * 60 + Value(Right(Trim(txtPauseDebutM.Text), 2))) + (-15), 60), 0), "hh:mm"), "12:30"), c: txtPauseFinM.Text, z: txtFinM.Text})
             Fill: =RGBA(255, 255, 255, 0.96)
@@ -9238,7 +9238,7 @@ Screens:
             HoverColor: =RGBA(84, 86, 150, 1)
             PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
-            Size: =18
+            Size: =16
             FontWeight: =FontWeight.Semibold
             RadiusTopLeft: =12
             RadiusTopRight: =12
@@ -9249,10 +9249,10 @@ Screens:
       - txtPauseDebutM:
           Control: Classic/TextInput@2.3.2
           Properties:
-            X: =Parent.Width - 160
-            Y: =228
+            X: =Parent.Width - 156
+            Y: =176
             Width: =84
-            Height: =44
+            Height: =38
             Default: =If(IsBlank(varPresetM), varRec.PauseDebut, varPresetM.b)
             HintText: ="12:30"
             Size: =13
@@ -9268,10 +9268,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="+"
-            X: =Parent.Width - 70
-            Y: =228
-            Width: =48
-            Height: =44
+            X: =Parent.Width - 66
+            Y: =176
+            Width: =44
+            Height: =38
             OnSelect: |-
               =Set(varPresetM, {a: txtDebutM.Text, b: If(IsMatch(Trim(txtPauseDebutM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtPauseDebutM.Text), 2)) * 60 + Value(Right(Trim(txtPauseDebutM.Text), 2))) + (15)) / 60), Mod((Value(Left(Trim(txtPauseDebutM.Text), 2)) * 60 + Value(Right(Trim(txtPauseDebutM.Text), 2))) + (15), 60), 0), "hh:mm"), "12:30"), c: txtPauseFinM.Text, z: txtFinM.Text})
             Fill: =RGBA(255, 255, 255, 0.96)
@@ -9280,7 +9280,7 @@ Screens:
             HoverColor: =RGBA(84, 86, 150, 1)
             PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
-            Size: =18
+            Size: =16
             FontWeight: =FontWeight.Semibold
             RadiusTopLeft: =12
             RadiusTopRight: =12
@@ -9292,10 +9292,10 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: ="Fin pause"
-            X: =28
-            Y: =280
+            X: =20
+            Y: =220
             Width: =120
-            Height: =44
+            Height: =38
             Size: =12
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
@@ -9304,10 +9304,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="−"
-            X: =Parent.Width - 214
-            Y: =280
-            Width: =48
-            Height: =44
+            X: =Parent.Width - 206
+            Y: =220
+            Width: =44
+            Height: =38
             OnSelect: |-
               =Set(varPresetM, {a: txtDebutM.Text, b: txtPauseDebutM.Text, c: If(IsMatch(Trim(txtPauseFinM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtPauseFinM.Text), 2)) * 60 + Value(Right(Trim(txtPauseFinM.Text), 2))) + (-15)) / 60), Mod((Value(Left(Trim(txtPauseFinM.Text), 2)) * 60 + Value(Right(Trim(txtPauseFinM.Text), 2))) + (-15), 60), 0), "hh:mm"), "13:30"), z: txtFinM.Text})
             Fill: =RGBA(255, 255, 255, 0.96)
@@ -9316,7 +9316,7 @@ Screens:
             HoverColor: =RGBA(84, 86, 150, 1)
             PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
-            Size: =18
+            Size: =16
             FontWeight: =FontWeight.Semibold
             RadiusTopLeft: =12
             RadiusTopRight: =12
@@ -9327,10 +9327,10 @@ Screens:
       - txtPauseFinM:
           Control: Classic/TextInput@2.3.2
           Properties:
-            X: =Parent.Width - 160
-            Y: =280
+            X: =Parent.Width - 156
+            Y: =220
             Width: =84
-            Height: =44
+            Height: =38
             Default: =If(IsBlank(varPresetM), varRec.PauseFin, varPresetM.c)
             HintText: ="13:30"
             Size: =13
@@ -9346,10 +9346,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="+"
-            X: =Parent.Width - 70
-            Y: =280
-            Width: =48
-            Height: =44
+            X: =Parent.Width - 66
+            Y: =220
+            Width: =44
+            Height: =38
             OnSelect: |-
               =Set(varPresetM, {a: txtDebutM.Text, b: txtPauseDebutM.Text, c: If(IsMatch(Trim(txtPauseFinM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtPauseFinM.Text), 2)) * 60 + Value(Right(Trim(txtPauseFinM.Text), 2))) + (15)) / 60), Mod((Value(Left(Trim(txtPauseFinM.Text), 2)) * 60 + Value(Right(Trim(txtPauseFinM.Text), 2))) + (15), 60), 0), "hh:mm"), "13:30"), z: txtFinM.Text})
             Fill: =RGBA(255, 255, 255, 0.96)
@@ -9358,7 +9358,7 @@ Screens:
             HoverColor: =RGBA(84, 86, 150, 1)
             PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
-            Size: =18
+            Size: =16
             FontWeight: =FontWeight.Semibold
             RadiusTopLeft: =12
             RadiusTopRight: =12
@@ -9370,10 +9370,10 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: ="Fin"
-            X: =28
-            Y: =332
+            X: =20
+            Y: =264
             Width: =120
-            Height: =44
+            Height: =38
             Size: =12
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
@@ -9382,10 +9382,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="−"
-            X: =Parent.Width - 214
-            Y: =332
-            Width: =48
-            Height: =44
+            X: =Parent.Width - 206
+            Y: =264
+            Width: =44
+            Height: =38
             OnSelect: |-
               =Set(varPresetM, {a: txtDebutM.Text, b: txtPauseDebutM.Text, c: txtPauseFinM.Text, z: If(IsMatch(Trim(txtFinM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtFinM.Text), 2)) * 60 + Value(Right(Trim(txtFinM.Text), 2))) + (-15)) / 60), Mod((Value(Left(Trim(txtFinM.Text), 2)) * 60 + Value(Right(Trim(txtFinM.Text), 2))) + (-15), 60), 0), "hh:mm"), "19:30")})
             Fill: =RGBA(255, 255, 255, 0.96)
@@ -9394,7 +9394,7 @@ Screens:
             HoverColor: =RGBA(84, 86, 150, 1)
             PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
-            Size: =18
+            Size: =16
             FontWeight: =FontWeight.Semibold
             RadiusTopLeft: =12
             RadiusTopRight: =12
@@ -9405,10 +9405,10 @@ Screens:
       - txtFinM:
           Control: Classic/TextInput@2.3.2
           Properties:
-            X: =Parent.Width - 160
-            Y: =332
+            X: =Parent.Width - 156
+            Y: =264
             Width: =84
-            Height: =44
+            Height: =38
             Default: =If(IsBlank(varPresetM), varRec.Fin, varPresetM.z)
             HintText: ="19:30"
             Size: =13
@@ -9424,10 +9424,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="+"
-            X: =Parent.Width - 70
-            Y: =332
-            Width: =48
-            Height: =44
+            X: =Parent.Width - 66
+            Y: =264
+            Width: =44
+            Height: =38
             OnSelect: |-
               =Set(varPresetM, {a: txtDebutM.Text, b: txtPauseDebutM.Text, c: txtPauseFinM.Text, z: If(IsMatch(Trim(txtFinM.Text), "\d{2}:\d{2}"), Text(Time(Int(((Value(Left(Trim(txtFinM.Text), 2)) * 60 + Value(Right(Trim(txtFinM.Text), 2))) + (15)) / 60), Mod((Value(Left(Trim(txtFinM.Text), 2)) * 60 + Value(Right(Trim(txtFinM.Text), 2))) + (15), 60), 0), "hh:mm"), "19:30")})
             Fill: =RGBA(255, 255, 255, 0.96)
@@ -9436,7 +9436,7 @@ Screens:
             HoverColor: =RGBA(84, 86, 150, 1)
             PressedFill: =RGBA(118, 121, 196, 0.22)
             BorderThickness: =1
-            Size: =18
+            Size: =16
             FontWeight: =FontWeight.Semibold
             RadiusTopLeft: =12
             RadiusTopRight: =12
@@ -9449,11 +9449,11 @@ Screens:
           Properties:
             Text: |-
               ="= " & With({a: Trim(txtDebutM.Text), b: Trim(txtPauseDebutM.Text), c: Trim(txtPauseFinM.Text), z: Trim(txtFinM.Text)}, If(IsMatch(a, "\d{2}:\d{2}") && IsMatch(z, "\d{2}:\d{2}"), Round(((Value(Left(z, 2)) * 60 + Value(Right(z, 2))) - (Value(Left(a, 2)) * 60 + Value(Right(a, 2))) - If(IsMatch(b, "\d{2}:\d{2}") && IsMatch(c, "\d{2}:\d{2}"), (Value(Left(c, 2)) * 60 + Value(Right(c, 2))) - (Value(Left(b, 2)) * 60 + Value(Right(b, 2))), 0)) / 60, 2), 0)) & " h travaillées" & If(drpHNPM.Selected.Value <> "Aucune", " + HNP", "")
-            X: =28
-            Y: =386
-            Width: =Parent.Width - 56
-            Height: =36
-            Size: =16
+            X: =20
+            Y: =308
+            Width: =Parent.Width - 40
+            Height: =30
+            Size: =14
             Color: =RGBA(118, 121, 196, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
@@ -9462,10 +9462,10 @@ Screens:
       - drpHNPM:
           Control: Classic/DropDown@2.3.1
           Properties:
-            X: =28
-            Y: =430
-            Width: =(Parent.Width - 56) * 0.44
-            Height: =44
+            X: =20
+            Y: =342
+            Width: =(Parent.Width - 40) * 0.44
+            Height: =38
             Size: =12
             Items: =["Aucune", "Réunion", "Gestion magasin"]
             Default: =If(IsBlank(varRec) || IsBlank(varRec.HNPMotif), "Aucune", varRec.HNPMotif)
@@ -9490,10 +9490,10 @@ Screens:
       - txtHNPDebM:
           Control: Classic/TextInput@2.3.2
           Properties:
-            X: =36 + (Parent.Width - 56) * 0.44
-            Y: =430
-            Width: =(Parent.Width - 56) * 0.28 - 8
-            Height: =44
+            X: =28 + (Parent.Width - 40) * 0.44
+            Y: =342
+            Width: =(Parent.Width - 40) * 0.28 - 8
+            Height: =38
             Default: =varRec.HNPDebut
             HintText: ="HNP début"
             Size: =13
@@ -9508,10 +9508,10 @@ Screens:
       - txtHNPFinM:
           Control: Classic/TextInput@2.3.2
           Properties:
-            X: =36 + (Parent.Width - 56) * 0.72
-            Y: =430
-            Width: =(Parent.Width - 56) * 0.28 - 8
-            Height: =44
+            X: =28 + (Parent.Width - 40) * 0.72
+            Y: =342
+            Width: =(Parent.Width - 40) * 0.28 - 8
+            Height: =38
             Default: =varRec.HNPFin
             HintText: ="HNP fin"
             Size: =13
@@ -9526,10 +9526,10 @@ Screens:
       - txtNoteM:
           Control: Classic/TextInput@2.3.2
           Properties:
-            X: =28
-            Y: =482
-            Width: =Parent.Width - 56
-            Height: =44
+            X: =20
+            Y: =386
+            Width: =Parent.Width - 40
+            Height: =38
             Default: =varRec.Note
             HintText: ="Note (facultatif)"
             Size: =13
@@ -9543,10 +9543,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="Matin 9h30–14h"
-            X: =28
-            Y: =536
-            Width: =(Parent.Width - 64) / 2
-            Height: =40
+            X: =20
+            Y: =430
+            Width: =(Parent.Width - 48) / 2
+            Height: =34
             OnSelect: |-
               =Set(varPresetM, {a: "09:30", b: "", c: "", z: "14:00"})
             Fill: =RGBA(255, 255, 255, 0.96)
@@ -9567,10 +9567,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="Aprem 14h–19h30"
-            X: =36 + (Parent.Width - 64) / 2
-            Y: =536
-            Width: =(Parent.Width - 64) / 2
-            Height: =40
+            X: =28 + (Parent.Width - 48) / 2
+            Y: =430
+            Width: =(Parent.Width - 48) / 2
+            Height: =34
             OnSelect: |-
               =Set(varPresetM, {a: "14:00", b: "", c: "", z: "19:30"})
             Fill: =RGBA(255, 255, 255, 0.96)
@@ -9591,10 +9591,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="10h–19h"
-            X: =28
-            Y: =582
-            Width: =(Parent.Width - 64) / 2
-            Height: =40
+            X: =20
+            Y: =468
+            Width: =(Parent.Width - 48) / 2
+            Height: =34
             OnSelect: |-
               =Set(varPresetM, {a: "10:00", b: "13:00", c: "14:00", z: "19:00"})
             Fill: =RGBA(255, 255, 255, 0.96)
@@ -9615,10 +9615,10 @@ Screens:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="9h30–19h30"
-            X: =36 + (Parent.Width - 64) / 2
-            Y: =582
-            Width: =(Parent.Width - 64) / 2
-            Height: =40
+            X: =28 + (Parent.Width - 48) / 2
+            Y: =468
+            Width: =(Parent.Width - 48) / 2
+            Height: =34
             OnSelect: |-
               =Set(varPresetM, {a: "09:30", b: "12:30", c: "13:30", z: "19:30"})
             Fill: =RGBA(255, 255, 255, 0.96)
@@ -9635,14 +9635,33 @@ Screens:
             RadiusBottomRight: =20
             BorderColor: =RGBA(118, 121, 196, 0.55)
             Visible: =(LookUp(colStatuts, lib = drpStatutM.Selected.lib).code in ["T", "FOR", "REU"])
+      - cardBasSM:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: =""
+            X: =8
+            Y: =Parent.Height - 56
+            Width: =Parent.Width - 16
+            Height: =50
+            Fill: =RGBA(255, 255, 255, 0.55)
+            HoverFill: =RGBA(255, 255, 255, 0.55)
+            PressedFill: =RGBA(255, 255, 255, 0.55)
+            BorderColor: =RGBA(255, 255, 255, 0.7)
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            OnSelect: =false
+            RadiusTopLeft: =18
+            RadiusTopRight: =18
+            RadiusBottomLeft: =18
+            RadiusBottomRight: =18
       - btnSaveSM:
           Control: Classic/Button@2.2.0
           Properties:
             Text: ="Enregistrer"
-            X: =28
-            Y: =Parent.Height - 130
-            Width: =Parent.Width - 56
-            Height: =52
+            X: =(Parent.Width - 16) * 0.4 + 12
+            Y: =Parent.Height - 51
+            Width: =(Parent.Width - 16) * 0.6 - 8
+            Height: =40
             OnSelect: |-
               =With({code: LookUp(colStatuts, lib = drpStatutM.Selected.lib).code},
                   If(code in ["T", "FOR", "REU"] && (!IsMatch(Trim(txtDebutM.Text), "\d{2}:\d{2}") || !IsMatch(Trim(txtFinM.Text), "\d{2}:\d{2}")),
@@ -9668,20 +9687,20 @@ Screens:
             HoverColor: =RGBA(255, 255, 255, 1)
             PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
             BorderThickness: =0
-            Size: =15
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =26
-            RadiusTopRight: =26
-            RadiusBottomLeft: =26
-            RadiusBottomRight: =26
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
       - btnEffSM:
           Control: Classic/Button@2.2.0
           Properties:
-            Text: ="Effacer ce jour"
-            X: =28
-            Y: =Parent.Height - 70
-            Width: =Parent.Width - 56
-            Height: =44
+            Text: ="Effacer"
+            X: =12
+            Y: =Parent.Height - 51
+            Width: =(Parent.Width - 16) * 0.4 - 4
+            Height: =40
             OnSelect: |-
               =If(!IsBlank(varRec), Remove('Planning - Horaires', LookUp('Planning - Horaires', ID = varRec.ID)));
               ClearCollect(colH, Filter('Planning - Horaires', Magasin = varMagasin, Lundi = varLundi));
@@ -9692,20 +9711,20 @@ Screens:
             HoverColor: =RGBA(170, 88, 88, 1)
             PressedFill: =ColorFade(RGBA(250, 234, 234, 0.9), -15%)
             BorderThickness: =0
-            Size: =13
+            Size: =12
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =22
-            RadiusTopRight: =22
-            RadiusBottomLeft: =22
-            RadiusBottomRight: =22
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
       - lblSansHorSM:
           Control: Label@2.5.1
           Properties:
             Text: |-
               =With({l: drpStatutM.Selected.lib}, l & " : pas d'horaires à saisir." & Char(10) & "La journée compte 0 h travaillée.")
-            X: =28
-            Y: =176
-            Width: =Parent.Width - 56
+            X: =20
+            Y: =132
+            Width: =Parent.Width - 40
             Height: =80
             Size: =14
             Color: =RGBA(106, 112, 130, 1)
@@ -11597,7 +11616,7 @@ Screens:
             X: =28
             Y: =534
             Width: =Parent.Width - 56
-            Height: =52
+            Height: =40
             OnSelect: |-
               =If(IsBlank(Trim(txtNomEM.Text)), Notify("Saisissez le nom", NotificationType.Warning),
                   drpReposEM.Selected.Value = "Jours fixes" && CountRows(colJT) = 0, Notify("Choisissez au moins un jour de travail", NotificationType.Warning),
@@ -11616,19 +11635,19 @@ Screens:
             HoverColor: =RGBA(255, 255, 255, 1)
             PressedFill: =ColorFade(RGBA(118, 121, 196, 1), -15%)
             BorderThickness: =0
-            Size: =15
+            Size: =13
             FontWeight: =FontWeight.Semibold
-            RadiusTopLeft: =26
-            RadiusTopRight: =26
-            RadiusBottomLeft: =26
-            RadiusBottomRight: =26
+            RadiusTopLeft: =20
+            RadiusTopRight: =20
+            RadiusBottomLeft: =20
+            RadiusBottomRight: =20
             Visible: =varFormEM
       - lblAideEM:
           Control: Label@2.5.1
           Properties:
             Text: ="Une fois la date de fin passée, la personne sort du planning mais reste visible avec « Voir contrats terminés »."
             X: =28
-            Y: =594
+            Y: =582
             Width: =Parent.Width - 56
             Height: =60
             Size: =10
