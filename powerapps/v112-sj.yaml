@@ -560,19 +560,21 @@ Screens:
                   X: =(4) * fS
                   Y: =(3 * (galSemaine.TemplateHeight / 66 / fS)) * fS
                   Width: =(190) * fS
-                  Height: =(40 * (galSemaine.TemplateHeight / 66 / fS)) * fS
-                  Size: =(13 * Min(1.5, (galSemaine.TemplateHeight / 66 / fS))) * fS
+                  Height: =(44 * (galSemaine.TemplateHeight / 66 / fS)) * fS
+                  Size: =(12.5 * Min(1.5, (galSemaine.TemplateHeight / 66 / fS))) * fS
                   Color: =RGBA(44, 48, 66, 1)
                   VerticalAlign: =VerticalAlign.Top
                   FontWeight: =FontWeight.Semibold
+                  PaddingTop: =0
+                  PaddingBottom: =0
             - lblContratS:
                 Control: Label@2.5.1
                 Properties:
                   Text: =Coalesce(ThisItem.TypeContrat, "") & " · " & ThisItem.Contrat & " h"
                   X: =(4) * fS
-                  Y: =(44 * (galSemaine.TemplateHeight / 66 / fS)) * fS
+                  Y: =(47 * (galSemaine.TemplateHeight / 66 / fS)) * fS
                   Width: =(190) * fS
-                  Height: =(18 * (galSemaine.TemplateHeight / 66 / fS)) * fS
+                  Height: =(17 * (galSemaine.TemplateHeight / 66 / fS)) * fS
                   Size: =(11 * Min(1.5, (galSemaine.TemplateHeight / 66 / fS))) * fS
                   Color: =RGBA(106, 112, 130, 1)
                   VerticalAlign: =VerticalAlign.Middle
@@ -606,13 +608,17 @@ Screens:
                         PressedFill: =ColorFade(If(IsBlank(ThisItem.H), RGBA(255, 255, 255, 0.35), LookUp(colStatuts, code = ThisItem.H.Statut).fond), -15%)
                         BorderThickness: =1
                         Size: |-
-                          =(With({n: If(IsBlank(ThisItem.H), 0, If(IsBlank(ThisItem.H.PauseDebut) || !(ThisItem.H.Statut in ["T", "FOR", "REU"]), 0, 1) + If(IsBlank(ThisItem.H.HNPDebut), 0, 1))}, Switch(n, 0, 15 * Min(1.6, (galSemaine.TemplateHeight / 66 / fS)), 1, 12 * Min(1.5, (galSemaine.TemplateHeight / 66 / fS)), 10.5 * Min(1.15, (galSemaine.TemplateHeight / 66 / fS))))) * fS
+                          =(With({n: If(IsBlank(ThisItem.H), 0, If(IsBlank(ThisItem.H.PauseDebut) || !(ThisItem.H.Statut in ["T", "FOR", "REU"]), 0, 1) + If(IsBlank(ThisItem.H.HNPDebut), 0, 1))}, Switch(n, 0, 15 * Min(1.6, (galSemaine.TemplateHeight / 66 / fS)), 1, 11 * Min(1.4, (galSemaine.TemplateHeight / 66 / fS)), 9.5 * Min(1.15, (galSemaine.TemplateHeight / 66 / fS))))) * fS
                         FontWeight: =FontWeight.Semibold
                         RadiusTopLeft: =(12) * fS
                         RadiusTopRight: =(12) * fS
                         RadiusBottomLeft: =(12) * fS
                         RadiusBottomRight: =(12) * fS
                         BorderColor: =RGBA(255, 255, 255, 0.9)
+                        PaddingTop: =(2) * fS
+                        PaddingBottom: =(2) * fS
+                        PaddingLeft: =(3) * fS
+                        PaddingRight: =(3) * fS
             - lblTotalS:
                 Control: Label@2.5.1
                 Properties:
