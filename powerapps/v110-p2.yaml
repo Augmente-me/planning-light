@@ -1510,7 +1510,7 @@ Screens:
           Properties:
             Text: ="Comptes Microsoft du magasin (séparés par ;) — ouvrent l'app directement sur ce magasin"
             X: =(72) * fS + fX
-            Y: =(292 + fE / fS / 2) * fS + fY
+            Y: =(292) * fS + fY
             Width: =(600) * fS
             Height: =(22) * fS
             Size: =(10) * fS
@@ -1522,7 +1522,7 @@ Screens:
           Control: Classic/TextInput@2.3.2
           Properties:
             X: =(72) * fS + fX
-            Y: =(316 + fE / fS / 2) * fS + fY
+            Y: =(316) * fS + fY
             Width: =(520) * fS
             Height: =(38) * fS
             Default: =LookUp('Planning - Magasins', Title = varMagasin).Comptes
@@ -1540,7 +1540,7 @@ Screens:
           Properties:
             Text: ="Enregistrer"
             X: =(604) * fS + fX
-            Y: =(316 + fE / fS / 2) * fS + fY
+            Y: =(316) * fS + fY
             Width: =(164) * fS
             Height: =(38) * fS
             OnSelect: |-
@@ -1927,7 +1927,7 @@ Screens:
           Properties:
             Text: ="🗑  Supprimer"
             X: =(414) * fS + fX
-            Y: =(240 + fE / fS / 2) * fS + fY
+            Y: =(240) * fS + fY
             Width: =(150) * fS
             Height: =(44) * fS
             OnSelect: =Reset(txtConfSupprA); Set(varSupprA, true)
@@ -1950,7 +1950,7 @@ Screens:
           Properties:
             Text: ="＋  Nouveau magasin"
             X: =(576) * fS + fX
-            Y: =(240 + fE / fS / 2) * fS + fY
+            Y: =(240) * fS + fY
             Width: =(192) * fS
             Height: =(44) * fS
             OnSelect: =Reset(txtNomNouvA); Reset(txtComptesNouvA); Set(varNouvA, true)
