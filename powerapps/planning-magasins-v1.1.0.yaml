@@ -1787,7 +1787,7 @@ Screens:
                   Y: =0
                   Width: =(134) * fS
                   Height: =(30) * fS
-                  Size: =(12) * fS
+                  Size: =(14) * fS
                   Color: |-
                     =With({z: First(SortByColumns(Filter(colZonesCP, M in If(StartsWith(varMagasin, "Morgan"), ["Morgan"], StartsWith(varMagasin, "Sarenza"), ["Caroll", "Morgan"], ["Caroll"]), D <= DateAdd(varLundi, ThisItem.Value), F >= DateAdd(varLundi, ThisItem.Value)), "Z", SortOrder.Descending))}, If(IsBlank(z), RGBA(106, 112, 130, 1), z.Z = "R", RGBA(170, 88, 88, 1), RGBA(160, 114, 64, 1)))
                   VerticalAlign: =VerticalAlign.Middle
@@ -1805,7 +1805,7 @@ Screens:
             Y: =(138) * fS + fY
             Width: =(110) * fS
             Height: =(30) * fS
-            Size: =(12) * fS
+            Size: =(14) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
@@ -1819,7 +1819,7 @@ Screens:
             Y: =(170) * fS + fY
             Width: =(1310) * fS
             Height: =(418 + fE / fS) * fS
-            TemplateSize: =(66) * fS
+            TemplateSize: =(66 * Min(1.5, Max(1, (418 + fE / fS) / Max(1, CountRows(SortByColumns(Filter(colEquipe, (IsBlank(DateDebut) || DateDebut <= DateAdd(varLundi, 6)) && (IsBlank(DateFin) || DateFin >= varLundi)), "Ordre"))) / 66))) * fS
             TemplatePadding: =0
           Children:
             - lblNomS:
@@ -1827,10 +1827,10 @@ Screens:
                 Properties:
                   Text: =ThisItem.Title
                   X: =(4) * fS
-                  Y: =(6) * fS
+                  Y: =(6 * (galSemaine.TemplateHeight / 66 / fS)) * fS
                   Width: =(190) * fS
-                  Height: =(28) * fS
-                  Size: =(13) * fS
+                  Height: =(28 * (galSemaine.TemplateHeight / 66 / fS)) * fS
+                  Size: =(15 * Min(1.25, (galSemaine.TemplateHeight / 66 / fS))) * fS
                   Color: =RGBA(44, 48, 66, 1)
                   VerticalAlign: =VerticalAlign.Middle
                   FontWeight: =FontWeight.Semibold
@@ -1839,10 +1839,10 @@ Screens:
                 Properties:
                   Text: =Coalesce(ThisItem.TypeContrat, "") & " · " & ThisItem.Contrat & " h"
                   X: =(4) * fS
-                  Y: =(32) * fS
+                  Y: =(32 * (galSemaine.TemplateHeight / 66 / fS)) * fS
                   Width: =(190) * fS
-                  Height: =(24) * fS
-                  Size: =(11) * fS
+                  Height: =(24 * (galSemaine.TemplateHeight / 66 / fS)) * fS
+                  Size: =(12 * Min(1.25, (galSemaine.TemplateHeight / 66 / fS))) * fS
                   Color: =RGBA(106, 112, 130, 1)
                   VerticalAlign: =VerticalAlign.Middle
             - galJoursSem:
@@ -1854,7 +1854,7 @@ Screens:
                   X: =(198) * fS
                   Y: =0
                   Width: =(980) * fS
-                  Height: =(66) * fS
+                  Height: =(66 * (galSemaine.TemplateHeight / 66 / fS)) * fS
                   TemplateSize: =(140) * fS
                   TemplatePadding: =0
                   ShowScrollbar: =false
@@ -1864,9 +1864,9 @@ Screens:
                       Properties:
                         Text: =If(IsBlank(ThisItem.H), "+", ThisItem.H.Statut in ["T", "FOR", "REU"] && !IsBlank(ThisItem.H.Debut), ThisItem.H.Debut & " – " & ThisItem.H.Fin & If(IsBlank(ThisItem.H.PauseDebut), "", Char(10) & "pause " & ThisItem.H.PauseDebut & "–" & ThisItem.H.PauseFin), LookUp(colStatuts, code = ThisItem.H.Statut).lib) & If(IsBlank(ThisItem.H) || IsBlank(ThisItem.H.HNPDebut), "", Char(10) & "+ " & If(ThisItem.H.HNPMotif = "Réunion", "Réunion", "Gestion") & " " & ThisItem.H.HNPDebut & "–" & ThisItem.H.HNPFin)
                         X: =(4) * fS
-                        Y: =(4) * fS
+                        Y: =(4 * (galSemaine.TemplateHeight / 66 / fS)) * fS
                         Width: =(132) * fS
-                        Height: =(58) * fS
+                        Height: =(58 * (galSemaine.TemplateHeight / 66 / fS)) * fS
                         OnSelect: =Set(varCID, ThisItem.CID); Set(varJ, ThisItem.J); Set(varNomCollab, ThisItem.Nom); Set(varRec, ThisItem.H); Navigate(scrSaisie, ScreenTransition.None)
                         Fill: =If(IsBlank(ThisItem.H), RGBA(255, 255, 255, 0.35), LookUp(colStatuts, code = ThisItem.H.Statut).fond)
                         Color: =If(IsBlank(ThisItem.H), RGBA(148, 163, 184, 1), LookUp(colStatuts, code = ThisItem.H.Statut).ink)
@@ -1874,7 +1874,7 @@ Screens:
                         HoverColor: =If(IsBlank(ThisItem.H), RGBA(148, 163, 184, 1), LookUp(colStatuts, code = ThisItem.H.Statut).ink)
                         PressedFill: =ColorFade(If(IsBlank(ThisItem.H), RGBA(255, 255, 255, 0.35), LookUp(colStatuts, code = ThisItem.H.Statut).fond), -15%)
                         BorderThickness: =1
-                        Size: =(If(!IsBlank(ThisItem.H) && !IsBlank(ThisItem.H.HNPDebut) && !IsBlank(ThisItem.H.PauseDebut), 9, 11)) * fS
+                        Size: =(If(!IsBlank(ThisItem.H) && !IsBlank(ThisItem.H.HNPDebut) && !IsBlank(ThisItem.H.PauseDebut), 10, 13) * Min(1.25, (galSemaine.TemplateHeight / 66 / fS))) * fS
                         FontWeight: =FontWeight.Semibold
                         RadiusTopLeft: =(12) * fS
                         RadiusTopRight: =(12) * fS
@@ -1886,10 +1886,10 @@ Screens:
                 Properties:
                   Text: =Round(Sum(Filter(colH, CollabID = ThisItem.ID), Heures), 2) & " h" & Char(10) & If(Coalesce(ThisItem.Contrat, 0) = 0, "contrat ?", "/ " & ThisItem.Contrat & " h")
                   X: =(1180) * fS
-                  Y: =(6) * fS
+                  Y: =(6 * (galSemaine.TemplateHeight / 66 / fS)) * fS
                   Width: =(108) * fS
-                  Height: =(56) * fS
-                  Size: =(12) * fS
+                  Height: =(56 * (galSemaine.TemplateHeight / 66 / fS)) * fS
+                  Size: =(14 * Min(1.25, (galSemaine.TemplateHeight / 66 / fS))) * fS
                   Color: =If(Coalesce(ThisItem.Contrat, 0) = 0, RGBA(106, 112, 130, 1), Abs(Sum(Filter(colH, CollabID = ThisItem.ID), Heures) - ThisItem.Contrat) < 0.01, RGBA(84, 148, 122, 1), Sum(Filter(colH, CollabID = ThisItem.ID), Heures) > ThisItem.Contrat, RGBA(196, 102, 102, 1), RGBA(190, 144, 76, 1))
                   VerticalAlign: =VerticalAlign.Middle
                   FontWeight: =FontWeight.Semibold
@@ -1968,7 +1968,7 @@ Screens:
             Y: =(670 + fE / fS) * fS + fY
             Width: =(180) * fS
             Height: =(80) * fS
-            Size: =(11) * fS
+            Size: =(12) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Top
             FontWeight: =FontWeight.Semibold
@@ -2019,7 +2019,7 @@ Screens:
                   Y: =(58) * fS
                   Width: =(140) * fS
                   Height: =(78) * fS
-                  Size: =(11) * fS
+                  Size: =(12) * fS
                   Color: =RGBA(106, 112, 130, 1)
                   VerticalAlign: =VerticalAlign.Top
                   Align: =Align.Center
@@ -2056,7 +2056,7 @@ Screens:
             Y: =(670 + fE / fS) * fS + fY
             Width: =(110) * fS
             Height: =(78) * fS
-            Size: =(11) * fS
+            Size: =(12) * fS
             Color: =RGBA(118, 121, 196, 1)
             VerticalAlign: =VerticalAlign.Top
             FontWeight: =FontWeight.Semibold
@@ -3287,7 +3287,7 @@ Screens:
                   HoverColor: =If(varJour = ThisItem.Value, RGBA(255, 255, 255, 1), RGBA(44, 48, 66, 1))
                   PressedFill: =ColorFade(If(varJour = ThisItem.Value, RGBA(118, 121, 196, 1), RGBA(255, 255, 255, 0.45)), -15%)
                   BorderThickness: =1
-                  Size: =(12) * fS
+                  Size: =(14) * fS
                   FontWeight: =FontWeight.Semibold
                   RadiusTopLeft: =(20) * fS
                   RadiusTopRight: =(20) * fS
@@ -3338,7 +3338,7 @@ Screens:
                   Y: =0
                   Width: =(60) * fS
                   Height: =(22) * fS
-                  Size: =(11) * fS
+                  Size: =(13) * fS
                   Color: =RGBA(106, 112, 130, 1)
                   VerticalAlign: =VerticalAlign.Middle
             - btnTraficJ:
@@ -3376,7 +3376,7 @@ Screens:
             Y: =(172) * fS + fY
             Width: =(1366) * fS
             Height: =(440 + fE / fS) * fS
-            TemplateSize: =(54) * fS
+            TemplateSize: =(54 * Min(1.6, Max(1, (440 + fE / fS) / Max(1, CountRows(SortByColumns(Filter(colEquipe, (IsBlank(DateDebut) || DateDebut <= DateAdd(varLundi, 6)) && (IsBlank(DateFin) || DateFin >= varLundi)), "Ordre"))) / 54))) * fS
             TemplatePadding: =0
           Children:
             - lblNomJ:
@@ -3384,10 +3384,10 @@ Screens:
                 Properties:
                   Text: =ThisItem.Title
                   X: =(36) * fS
-                  Y: =(4) * fS
+                  Y: =(4 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(190) * fS
-                  Height: =(26) * fS
-                  Size: =(13) * fS
+                  Height: =(26 * (galJour.TemplateHeight / 54 / fS)) * fS
+                  Size: =(15 * Min(1.25, (galJour.TemplateHeight / 54 / fS))) * fS
                   Color: =RGBA(44, 48, 66, 1)
                   VerticalAlign: =VerticalAlign.Middle
                   FontWeight: =FontWeight.Semibold
@@ -3396,10 +3396,10 @@ Screens:
                 Properties:
                   Text: =Round(Sum(Filter(colH, CollabID = ThisItem.ID), Heures), 2) & " h sem. / " & If(Coalesce(ThisItem.Contrat, 0) = 0, "contrat à renseigner", ThisItem.Contrat & " h")
                   X: =(36) * fS
-                  Y: =(28) * fS
+                  Y: =(28 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(190) * fS
-                  Height: =(20) * fS
-                  Size: =(10) * fS
+                  Height: =(20 * (galJour.TemplateHeight / 54 / fS)) * fS
+                  Size: =(11 * Min(1.25, (galJour.TemplateHeight / 54 / fS))) * fS
                   Color: =RGBA(106, 112, 130, 1)
                   VerticalAlign: =VerticalAlign.Middle
             - btnFondJ:
@@ -3407,9 +3407,9 @@ Screens:
                 Properties:
                   Text: =""
                   X: =(230) * fS
-                  Y: =(8) * fS
+                  Y: =(8 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(1000) * fS
-                  Height: =(38) * fS
+                  Height: =(38 * (galJour.TemplateHeight / 54 / fS)) * fS
                   OnSelect: =Set(varCID, ThisItem.ID); Set(varJ, varJour); Set(varNomCollab, ThisItem.Title); Set(varRec, ThisItem.H); Navigate(scrSaisie, ScreenTransition.None)
                   Fill: =RGBA(255, 255, 255, 0.4)
                   Color: =RGBA(44, 48, 66, 1)
@@ -3428,9 +3428,9 @@ Screens:
                 Properties:
                   Text: =ThisItem.H.Debut & "–" & If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), ThisItem.H.PauseDebut, ThisItem.H.Fin)
                   X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780)) * fS
-                  Y: =(10) * fS
+                  Y: =(10 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(Max(0, (If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))), (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2)))) - (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2)))) * 1000/780)) * fS
-                  Height: =(34) * fS
+                  Height: =(34 * (galJour.TemplateHeight / 54 / fS)) * fS
                   OnSelect: =Set(varCID, ThisItem.ID); Set(varJ, varJour); Set(varNomCollab, ThisItem.Title); Set(varRec, ThisItem.H); Navigate(scrSaisie, ScreenTransition.None)
                   Fill: =LookUp(colStatuts, code = ThisItem.H.Statut).coul
                   Color: =RGBA(255, 255, 255, 1)
@@ -3438,7 +3438,7 @@ Screens:
                   HoverColor: =RGBA(255, 255, 255, 1)
                   PressedFill: =ColorFade(LookUp(colStatuts, code = ThisItem.H.Statut).coul, -15%)
                   BorderThickness: =0
-                  Size: =(10) * fS
+                  Size: =(12 * Min(1.25, (galJour.TemplateHeight / 54 / fS))) * fS
                   FontWeight: =FontWeight.Semibold
                   RadiusTopLeft: =(10) * fS
                   RadiusTopRight: =(10) * fS
@@ -3450,9 +3450,9 @@ Screens:
                 Properties:
                   Text: =ThisItem.H.PauseFin & "–" & ThisItem.H.Fin
                   X: =(Max(0, 230 + ((Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) - 480) * 1000/780)) * fS
-                  Y: =(10) * fS
+                  Y: =(10 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(Max(0, ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2)))) * 1000/780)) * fS
-                  Height: =(34) * fS
+                  Height: =(34 * (galJour.TemplateHeight / 54 / fS)) * fS
                   OnSelect: =Set(varCID, ThisItem.ID); Set(varJ, varJour); Set(varNomCollab, ThisItem.Title); Set(varRec, ThisItem.H); Navigate(scrSaisie, ScreenTransition.None)
                   Fill: =LookUp(colStatuts, code = ThisItem.H.Statut).coul
                   Color: =RGBA(255, 255, 255, 1)
@@ -3460,7 +3460,7 @@ Screens:
                   HoverColor: =RGBA(255, 255, 255, 1)
                   PressedFill: =ColorFade(LookUp(colStatuts, code = ThisItem.H.Statut).coul, -15%)
                   BorderThickness: =0
-                  Size: =(10) * fS
+                  Size: =(12 * Min(1.25, (galJour.TemplateHeight / 54 / fS))) * fS
                   FontWeight: =FontWeight.Semibold
                   RadiusTopLeft: =(10) * fS
                   RadiusTopRight: =(10) * fS
@@ -3472,9 +3472,9 @@ Screens:
                 Properties:
                   Text: ="◀"
                   X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780 + (-24))) * fS
-                  Y: =(13) * fS
+                  Y: =(13 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(22) * fS
-                  Height: =(26) * fS
+                  Height: =(26 * (galJour.TemplateHeight / 54 / fS)) * fS
                   OnSelect: |-
                     =With({d0: (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))), f0: (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))), p0: If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))), 0), p1: If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))), 0)},
                     With({d1: d0 + -15, f1: f0},
@@ -3504,9 +3504,9 @@ Screens:
                 Properties:
                   Text: ="▶"
                   X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))) - 480) * 1000/780 + (2))) * fS
-                  Y: =(13) * fS
+                  Y: =(13 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(22) * fS
-                  Height: =(26) * fS
+                  Height: =(26 * (galJour.TemplateHeight / 54 / fS)) * fS
                   OnSelect: |-
                     =With({d0: (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))), f0: (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))), p0: If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))), 0), p1: If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))), 0)},
                     With({d1: d0 + 15, f1: f0},
@@ -3536,9 +3536,9 @@ Screens:
                 Properties:
                   Text: ="◀"
                   X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - 480) * 1000/780 + (-24))) * fS
-                  Y: =(13) * fS
+                  Y: =(13 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(22) * fS
-                  Height: =(26) * fS
+                  Height: =(26 * (galJour.TemplateHeight / 54 / fS)) * fS
                   OnSelect: |-
                     =With({d0: (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))), f0: (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))), p0: If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))), 0), p1: If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))), 0)},
                     With({d1: d0, f1: f0 + -15},
@@ -3568,9 +3568,9 @@ Screens:
                 Properties:
                   Text: ="▶"
                   X: =(Max(0, 230 + ((Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))) - 480) * 1000/780 + (2))) * fS
-                  Y: =(13) * fS
+                  Y: =(13 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(22) * fS
-                  Height: =(26) * fS
+                  Height: =(26 * (galJour.TemplateHeight / 54 / fS)) * fS
                   OnSelect: |-
                     =With({d0: (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))), f0: (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))), p0: If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))), 0), p1: If(!IsBlank(ThisItem.H.PauseDebut) && !IsBlank(ThisItem.H.PauseFin), (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))), 0)},
                     With({d1: d0, f1: f0 + 15},
@@ -3600,9 +3600,9 @@ Screens:
                 Properties:
                   Text: ="◀"
                   X: =(Max(0, 230 + ((Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))) - 480) * 1000/780 + (3))) * fS
-                  Y: =(13) * fS
+                  Y: =(13 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(22) * fS
-                  Height: =(26) * fS
+                  Height: =(26 * (galJour.TemplateHeight / 54 / fS)) * fS
                   OnSelect: |-
                     =With({d0: (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))), f0: (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))), p0: (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))) + -15, p1: (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) + -15},
                         If(p0 < d0 + 30 || p1 > f0 - 30,
@@ -3632,9 +3632,9 @@ Screens:
                 Properties:
                   Text: ="▶"
                   X: =(Max(0, 230 + ((Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) - 480) * 1000/780 + (-25))) * fS
-                  Y: =(13) * fS
+                  Y: =(13 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(22) * fS
-                  Height: =(26) * fS
+                  Height: =(26 * (galJour.TemplateHeight / 54 / fS)) * fS
                   OnSelect: |-
                     =With({d0: (Value(Left(ThisItem.H.Debut, 2)) * 60 + Value(Right(ThisItem.H.Debut, 2))), f0: (Value(Left(ThisItem.H.Fin, 2)) * 60 + Value(Right(ThisItem.H.Fin, 2))), p0: (Value(Left(ThisItem.H.PauseDebut, 2)) * 60 + Value(Right(ThisItem.H.PauseDebut, 2))) + 15, p1: (Value(Left(ThisItem.H.PauseFin, 2)) * 60 + Value(Right(ThisItem.H.PauseFin, 2))) + 15},
                         If(p0 < d0 + 30 || p1 > f0 - 30,
@@ -3664,9 +3664,9 @@ Screens:
                 Properties:
                   Text: =If(ThisItem.H.HNPMotif = "Réunion", "Réunion", "Gestion")
                   X: =(230 + (Max(480, (Value(Left(ThisItem.H.HNPDebut, 2)) * 60 + Value(Right(ThisItem.H.HNPDebut, 2)))) - 480) * 1000/780) * fS
-                  Y: =(6) * fS
+                  Y: =(6 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(Max(0, (Min(1260, (Value(Left(ThisItem.H.HNPFin, 2)) * 60 + Value(Right(ThisItem.H.HNPFin, 2)))) - Max(480, (Value(Left(ThisItem.H.HNPDebut, 2)) * 60 + Value(Right(ThisItem.H.HNPDebut, 2))))) * 1000/780)) * fS
-                  Height: =(42) * fS
+                  Height: =(42 * (galJour.TemplateHeight / 54 / fS)) * fS
                   OnSelect: =Set(varCID, ThisItem.ID); Set(varJ, varJour); Set(varNomCollab, ThisItem.Title); Set(varRec, ThisItem.H); Navigate(scrSaisie, ScreenTransition.None)
                   Fill: =RGBA(164, 138, 204, 0.55)
                   Color: =RGBA(84, 60, 140, 1)
@@ -3688,10 +3688,10 @@ Screens:
                 Properties:
                   Text: =If(IsBlank(ThisItem.H), "Non planifié — toucher pour saisir", LookUp(colStatuts, code = ThisItem.H.Statut).lib)
                   X: =(244) * fS
-                  Y: =(8) * fS
+                  Y: =(8 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(400) * fS
-                  Height: =(38) * fS
-                  Size: =(12) * fS
+                  Height: =(38 * (galJour.TemplateHeight / 54 / fS)) * fS
+                  Size: =(14 * Min(1.25, (galJour.TemplateHeight / 54 / fS))) * fS
                   Color: =RGBA(106, 112, 130, 1)
                   VerticalAlign: =VerticalAlign.Middle
                   Visible: =!(!IsBlank(ThisItem.H) && ThisItem.H.Statut in ["T", "FOR", "REU"] && !IsBlank(ThisItem.H.Debut)) && (IsBlank(ThisItem.H) || IsBlank(ThisItem.H.HNPDebut))
@@ -3700,10 +3700,10 @@ Screens:
                 Properties:
                   Text: =If(IsBlank(ThisItem.H), "", Round(ThisItem.H.Heures, 2) & " h" & If(Coalesce(ThisItem.H.HeuresHNP, 0) > 0, Char(10) & "dont " & ThisItem.H.HeuresHNP & " h HNP", ""))
                   X: =(1238) * fS
-                  Y: =(6) * fS
+                  Y: =(6 * (galJour.TemplateHeight / 54 / fS)) * fS
                   Width: =(124) * fS
-                  Height: =(42) * fS
-                  Size: =(11) * fS
+                  Height: =(42 * (galJour.TemplateHeight / 54 / fS)) * fS
+                  Size: =(13 * Min(1.25, (galJour.TemplateHeight / 54 / fS))) * fS
                   Color: =RGBA(44, 48, 66, 1)
                   VerticalAlign: =VerticalAlign.Middle
                   FontWeight: =FontWeight.Semibold
@@ -3715,7 +3715,7 @@ Screens:
             Y: =(628 + fE / fS) * fS + fY
             Width: =(190) * fS
             Height: =(46) * fS
-            Size: =(11) * fS
+            Size: =(12) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
             FontWeight: =FontWeight.Semibold
@@ -3767,7 +3767,7 @@ Screens:
             Y: =(684 + fE / fS) * fS + fY
             Width: =(1000) * fS
             Height: =(28) * fS
-            Size: =(12) * fS
+            Size: =(13) * fS
             Color: =RGBA(106, 112, 130, 1)
             VerticalAlign: =VerticalAlign.Middle
       - lblZoneJ:
@@ -12556,4 +12556,3 @@ Screens:
             PaddingBottom: =0
             PaddingLeft: =0
             PaddingRight: =0
-
